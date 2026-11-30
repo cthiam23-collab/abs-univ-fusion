@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowRight, CheckCircle2, GraduationCap, Newspaper, Users } from "lucide-react"
 import { ORGANIZATION } from "@/lib/constants"
+import ResearchExplorer from "@/components/research/research-explorer"
 
 const logoUrl = "/images/abs-logo.png"
 const heroUrl = "/images/campus/african-business-school-campus.jpg"
@@ -104,6 +105,9 @@ export default function HomePage() {
 
       {/* Nos domaines de formation — V3 §3.4 */}
       <section className="bg-white py-20"><div className="container mx-auto px-6 lg:px-8"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Nos domaines de formation</p><h2 className="mt-3 text-4xl font-bold tracking-tight text-slate-950">Cinq domaines, une même exigence.</h2></div><Link href="/academics/programs" className="inline-flex items-center font-semibold text-blue-700 hover:text-blue-900">Voir toutes les formations <ArrowRight className="ml-2 size-4" /></Link></div><p className="mt-5 max-w-3xl leading-7 text-slate-600">ABS développe des parcours dans les domaines du management, de l’ingénierie, du numérique, des relations internationales et de la communication. La liste des parcours effectivement ouverts pour chaque rentrée est affichée et mise à jour par l’administration.</p><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{domains.map(domain => <Card key={domain.title} className="border-slate-200 transition-shadow hover:shadow-lg"><CardHeader><div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-700"><GraduationCap className="size-4" />Licence · Master</div><CardTitle className="text-xl">{domain.title}</CardTitle></CardHeader><CardContent><p className="leading-7 text-slate-600">{domain.description}</p><Button asChild variant="link" className="mt-3 h-auto px-0 text-blue-700"><Link href={domain.href}>En savoir plus <ArrowRight className="ml-2 size-4" /></Link></Button></CardContent></Card>)}</div></div></section>
+
+      {/* Recherche appliquée — explorateur V3 §3.5 */}
+      <ResearchExplorer />
 
       {/* Bloc Admissions — V3 §3.5 */}
       <section className="bg-blue-950 py-20 text-white"><div className="container mx-auto px-6 text-center lg:px-8"><GraduationCap className="mx-auto size-10 text-cyan-300" /><h2 className="mt-5 text-4xl font-bold">Votre projet commence ici</h2><p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-blue-100">Vous souhaitez rejoindre ABS ? Découvrez les formations proposées, vérifiez les conditions d’accès et contactez l’équipe pour être orienté vers les étapes correspondant à votre situation. Les conditions, pièces, dates et frais applicables sont ceux communiqués officiellement par l’administration pour l’année académique concernée.</p><div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row"><Button asChild size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300"><Link href="/admissions">Comprendre les admissions</Link></Button><Button asChild size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10"><Link href="/contact">Contacter l’administration</Link></Button></div></div></section>
