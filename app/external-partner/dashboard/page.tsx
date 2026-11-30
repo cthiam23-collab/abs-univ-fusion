@@ -1,12 +1,12 @@
-"use client"
-
-import { SessionProvider } from "next-auth/react"
+import { redirect } from "next/navigation"
+import { getSession } from "@/lib/session-server"
 import { ExternalPartnerDashboard } from "@/components/external-partner-portal/external-partner-dashboard"
 
-export default function ExternalPartnerDashboardPage() {
-  return (
-    <SessionProvider>
-      <ExternalPartnerDashboard />
-    </SessionProvider>
-  )
+export const dynamic = "force-dynamic"
+
+export default async function ExternalPartnerDashboardPage() {
+  const user = await getSession()
+  if (!user) redirect("/login")
+
+  return <ExternalPartnerDashboard user={user} />
 }

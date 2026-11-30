@@ -1,12 +1,12 @@
-"use client"
-
-import { SessionProvider } from "next-auth/react"
+import { redirect } from "next/navigation"
+import { getSession } from "@/lib/session-server"
 import { ParentDashboard } from "@/components/parent-portal/parent-dashboard"
 
-export default function ParentDashboardPage() {
-  return (
-    <SessionProvider>
-      <ParentDashboard />
-    </SessionProvider>
-  )
+export const dynamic = "force-dynamic"
+
+export default async function ParentDashboardPage() {
+  const user = await getSession()
+  if (!user) redirect("/login")
+
+  return <ParentDashboard user={user} />
 }

@@ -1,12 +1,12 @@
-"use client"
-
-import { SessionProvider } from "next-auth/react"
+import { redirect } from "next/navigation"
+import { getSession } from "@/lib/session-server"
 import { StaffDashboard } from "@/components/staff-portal/staff-dashboard"
 
-export default function StaffDashboardPage() {
-  return (
-    <SessionProvider>
-      <StaffDashboard />
-    </SessionProvider>
-  )
+export const dynamic = "force-dynamic"
+
+export default async function StaffDashboardPage() {
+  const user = await getSession()
+  if (!user) redirect("/login")
+
+  return <StaffDashboard user={user} />
 }

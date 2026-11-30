@@ -5,16 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Briefcase, Users, FileText, MessageSquare } from "lucide-react"
 import Link from "next/link"
-import { useSession } from "next-auth/react"
+import type { SessionUser } from "@/lib/session-server"
 
-export function ExternalPartnerDashboard() {
+export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
   const [partnerData, setPartnerData] = useState<{
     activeProjects: number
     currentInterns: number
     activeAgreements: number
     unreadMessages: number
   } | null>(null)
-  const { data: session } = useSession()
 
   useEffect(() => {
     const fetchPartnerData = async () => {
@@ -33,7 +32,7 @@ export function ExternalPartnerDashboard() {
     return <div>Loading...</div>
   }
 
-  if (session?.user?.role !== "external_partner") {
+  if (user.role !== "external_partner") {
     return <div>Unauthorized access. Please log in as an external partner.</div>
   }
 

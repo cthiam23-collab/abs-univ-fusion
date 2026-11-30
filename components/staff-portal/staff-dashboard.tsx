@@ -5,16 +5,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Users, BookOpen, Calendar, MessageSquare } from "lucide-react"
 import Link from "next/link"
-import { useSession } from "next-auth/react"
+import type { SessionUser } from "@/lib/session-server"
 
-export function StaffDashboard() {
+export function StaffDashboard({ user }: { user: SessionUser }) {
   const [staffData, setStaffData] = useState<{
     totalStudents: number
     assignedCourses: number
     upcomingClasses: number
     unreadMessages: number
   } | null>(null)
-  const { data: session } = useSession()
 
   useEffect(() => {
     const fetchStaffData = async () => {
@@ -33,7 +32,7 @@ export function StaffDashboard() {
     return <div>Loading...</div>
   }
 
-  if (!session?.user?.role || !["admin", "staff", "teacher"].includes(session.user.role)) {
+  if (!user.role || !["admin", "staff", "teacher"].includes(user.role)) {
     return <div>Unauthorized access. Please log in as a staff member.</div>
   }
 

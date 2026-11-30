@@ -6,16 +6,15 @@ import { Button } from "@/components/ui/button"
 import { Users, BookOpen, CreditCard, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { formatCurrency } from "@/lib/helpers"
-import { useSession } from "next-auth/react"
+import type { SessionUser } from "@/lib/session-server"
 
-export function ParentDashboard() {
+export function ParentDashboard({ user }: { user: SessionUser }) {
   const [parentData, setParentData] = useState<{
     childrenCount: number
     averageGPA: number
     outstandingBalance: number
     unreadMessages: number
   } | null>(null)
-  const { data: session } = useSession()
 
   useEffect(() => {
     const fetchParentData = async () => {
@@ -34,7 +33,7 @@ export function ParentDashboard() {
     return <div>Loading...</div>
   }
 
-  if (session?.user?.role !== "parent") {
+  if (user.role !== "parent") {
     return <div>Unauthorized access. Please log in as a parent.</div>
   }
 
