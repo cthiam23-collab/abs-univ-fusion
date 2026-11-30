@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server"
+import { sql } from "@/lib/db"
 import { getAuthSession } from "@/lib/session-server"
-import { users } from "@/data/users" // Import simulated user data
-import type { UserRole } from "@/lib/types/user"
+import { isAssignableRole } from "@/lib/roles"
 
+const PAGE_SIZE = 10
+
+/**
+ * Liste les comptes réels de `users`. Cette route lisait auparavant un tableau en
+ * mémoire (`@/data/users`) : l'écran d'administration affichait quatre personnes
+ * fictives et n'avait donc aucun moyen de promouvoir un vrai compte, partenaire
+ * compris. Toute écriture passe par `PATCH /api/admin/users/role` ou par
+ * `/api/admin/users/[id]`.
+ */
 export async function GET(request: Request) {
   const session = await getAuthSession()
   if (!session || session.user.role !== "admin") {
@@ -11,59 +20,64 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url)
-    const page = Number(searchParams.get("page")) || 1
-    const roleFilter = searchParams.get("role") as UserRole | "all" | null
-    const searchTerm = searchParams.get("search") || ""
+    const page = Math.max(1, Number(searchParams.get("page")) || 1)
+    const role = searchParams.get("role")
+    const roleFilter = role && isAssignableRole(role) ? role : null
+    const term = (searchParams.get("search") || "").trim()
+    const like = `%${term}%`
 
-    const usersPerPage = 10
-    const filteredUsers = users.filter((user) => {
-      if (roleFilter && roleFilter !== "all" && user.role !== roleFilter) {
-        return false
-      }
-      if (searchTerm) {
-        const term = searchTerm.toLowerCase()
-        return (
-          user.name.toLowerCase().includes(term) ||
-          user.email.toLowerCase().includes(term) ||
-          ("department" in user && typeof user.department === "string" && user.department.toLowerCase().includes(term)) ||
-          ("specialization" in user && typeof user.specialization === "string" && user.specialization.toLowerCase().includes(term))
+    const rows = await sql`
+      SELECT id, email, full_name, role, is_active, created_at
+      FROM users
+      WHERE (${roleFilter}::text IS NULL OR role::text = ${roleFilter})
+        AND (
+          ${term} = ''
+          OR email ILIKE ${like}
+          OR full_name ILIKE ${like}
         )
-      }
-      return true
-    })
+      ORDER BY created_at DESC, email ASC
+      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}
+    `
 
-    const totalUsers = filteredUsers.length
-    const startIndex = (page - 1) * usersPerPage
-    const endIndex = Math.min(startIndex + usersPerPage, totalUsers)
-    const paginatedUsers = filteredUsers.slice(startIndex, endIndex)
+    const [{ count }] = await sql`
+      SELECT count(*)::int AS count
+      FROM users
+      WHERE (${roleFilter}::text IS NULL OR role::text = ${roleFilter})
+        AND (
+          ${term} = ''
+          OR email ILIKE ${like}
+          OR full_name ILIKE ${like}
+        )
+    `
 
     return NextResponse.json({
-      users: paginatedUsers,
-      total: totalUsers,
+      users: rows.map((row: any) => ({
+        id: row.id,
+        name: row.full_name,
+        email: row.email,
+        role: row.role,
+        isActive: row.is_active,
+        createdAt: row.created_at,
+      })),
+      total: count,
       page,
-      usersPerPage,
+      usersPerPage: PAGE_SIZE,
     })
   } catch (error) {
-    console.error("Error fetching users:", error)
+    console.error("[admin/users GET]", error)
     return NextResponse.json({ error: "Failed to fetch users" }, { status: 500 })
   }
 }
 
-export async function POST(request: Request) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
-
-  try {
-    const newUser = await request.json()
-    const id = (users.length + 1).toString()
-    const createdUser = { id, ...newUser }
-    users.push(createdUser)
-
-    return NextResponse.json(createdUser, { status: 201 })
-  } catch (error) {
-    console.error("Error adding user:", error)
-    return NextResponse.json({ error: "Failed to add user" }, { status: 500 })
-  }
+/**
+ * La création de compte n'appartient pas à cet écran : l'inscription est publique
+ * et fixe elle-même un mot de passe, alors qu'un compte créé ici sans mot de passe
+ * serait inutilisable jusqu'à une réinitialisation — donc inaccessible tant que
+ * l'envoi de mail n'est pas confirmé. L'écran ne propose plus ce bouton.
+ */
+export async function POST() {
+  return NextResponse.json(
+    { error: "Accounts are created through the public registration form." },
+    { status: 405 },
+  )
 }

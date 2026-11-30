@@ -28,13 +28,15 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
     fetchPartnerData()
   }, [])
 
-  if (!partnerData) {
-    return <div>Loading...</div>
-  }
+      // Le rôle se vérifie avant la requête : sinon un compte non partenaire voit
+    // « Loading... » le temps d'un 401, et indéfiniment si la requête échoue.
+    if (user.role !== "external_partner") {
+      return <div>Unauthorized access. Please log in as an external partner.</div>
+    }
 
-  if (user.role !== "external_partner") {
-    return <div>Unauthorized access. Please log in as an external partner.</div>
-  }
+    if (!partnerData || "error" in partnerData) {
+      return <div>Unable to load your partner data. Please try again.</div>
+    }
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

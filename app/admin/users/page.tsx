@@ -1,10 +1,8 @@
-// @ts-nocheck
 "use client"
 
-import type React from "react"
-
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import type { UserRole } from "@/lib/types/user"
+import { ASSIGNABLE_ROLES, ROLE_LABELS } from "@/lib/roles"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -13,58 +11,65 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Pagination } from "@/components/ui/pagination"
 import { useToast } from "@/components/ui/use-toast"
-import { Trash, Pencil, Plus } from "lucide-react"
+import { Trash, Pencil } from "lucide-react"
 
-interface User {
+interface AdminUser {
   id: string
   name: string
   email: string
   role: UserRole
-  department?: string
-  specialization?: string
-  profilePicture?: string
+  isActive: boolean
+}
+
+const PAGE_SIZE = 10
+
+const roleBadgeClass: Record<UserRole, string> = {
+  admin: "bg-red-100 text-red-800",
+  staff: "bg-gray-100 text-gray-800",
+  teacher: "bg-blue-100 text-blue-800",
+  student: "bg-green-100 text-green-800",
+  parent: "bg-amber-100 text-amber-800",
+  external_partner: "bg-purple-100 text-purple-800",
 }
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([])
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([])
-  const [newUser, setNewUser] = useState<Partial<User>>({ name: "", email: "", role: "student" })
-  const [editingUser, setEditingUser] = useState<User | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [selectedRoleFilter, setSelectedRoleFilter] = useState<UserRole | "all">("all")
-  const [currentPage, setCurrentPage] = useState(1)
-  const [usersPerPage] = useState(10)
-  const [totalUsers, setTotalUsers] = useState(0)
-  const [isAdding, setIsAdding] = useState(false)
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState("")
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all")
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
+  const [saving, setSaving] = useState(false)
   const { toast } = useToast()
 
   useEffect(() => {
-    fetchUsers()
-  }, [currentPage, selectedRoleFilter, searchTerm]) //Fixed useEffect dependency
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search)
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [search])
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const url = new URL("/api/admin/users", window.location.origin)
-      url.searchParams.set("page", currentPage.toString())
-      url.searchParams.set("role", selectedRoleFilter)
-      url.searchParams.set("search", searchTerm)
+      url.searchParams.set("page", String(page))
+      url.searchParams.set("role", roleFilter)
+      if (debouncedSearch) url.searchParams.set("search", debouncedSearch)
 
       const response = await fetch(url.toString())
-      if (!response.ok) {
-        throw new Error("Network response was not ok")
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const data = await response.json()
       setUsers(data.users)
-      setFilteredUsers(data.users)
-      setTotalUsers(data.total)
+      setTotal(data.total)
     } catch (error) {
       console.error("Error fetching users:", error)
       toast({
@@ -73,323 +78,92 @@ export default function UsersPage() {
         variant: "destructive",
       })
     }
-  }
+  }, [page, roleFilter, debouncedSearch, toast])
 
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value)
-    setCurrentPage(1) // Reset to first page when searching
-    filterUsers()
-  }
+  useEffect(() => {
+    fetchUsers()
+  }, [fetchUsers])
 
-  const filterUsers = () => {
-    const term = searchTerm.toLowerCase()
-    const filtered = users.filter((user) => {
-      if (selectedRoleFilter !== "all" && user.role !== selectedRoleFilter) return false
-      return (
-        user.name.toLowerCase().includes(term) ||
-        user.email.toLowerCase().includes(term) ||
-        (user.department && user.department.toLowerCase().includes(term)) ||
-        (user.specialization && user.specialization.toLowerCase().includes(term))
-      )
-    })
-    setFilteredUsers(filtered)
-  }
-
-  const handleRoleFilterChange = (role: UserRole | "all") => {
-    setSelectedRoleFilter(role)
-    setCurrentPage(1) // Reset to first page when filtering
-  }
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page)
-  }
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNewUser({ ...newUser, [e.target.name]: e.target.value })
-  }
-
-  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (editingUser) {
-      setEditingUser({ ...editingUser, [e.target.name]: e.target.value })
-    }
-  }
-
-  const handleRoleChange = (role: UserRole) => {
-    setNewUser({ ...newUser, role })
-  }
-
-  const handleEditRoleChange = (role: UserRole) => {
-    if (editingUser) {
-      setEditingUser({ ...editingUser, role })
-    }
-  }
-
-  const handleAddUser = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const saveUser = async () => {
+    if (!editingUser) return
+    setSaving(true)
     try {
-      const response = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newUser),
-      })
-      if (!response.ok) {
-        throw new Error("Network response was not ok")
-      }
-      const data = await response.json()
-      setUsers([...users, data])
-      setNewUser({ name: "", email: "", role: "student" })
-      toast({
-        title: "User Added",
-        description: "The new user has been successfully added.",
-      })
-      setIsAdding(false)
-    } catch (error) {
-      console.error("Error adding user:", error)
-      toast({
-        title: "Error",
-        description: "Failed to add user. Please try again.",
-        variant: "destructive",
-      })
-    }
-  }
-
-  const handleUpdateUser = async () => {
-    try {
-      if (!editingUser) return
-
       const response = await fetch(`/api/admin/users/${editingUser.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingUser),
+        body: JSON.stringify({ name: editingUser.name, role: editingUser.role }),
       })
-
+      const data = await response.json().catch(() => ({}))
       if (!response.ok) {
-        throw new Error("Network response was not ok")
+        throw new Error(data.error || "Failed to update user")
       }
-
-      const updatedUsers = users.map((user) => (user.id === editingUser.id ? editingUser : user))
-      setUsers(updatedUsers)
+      setUsers((current) => current.map((u) => (u.id === data.id ? data : u)))
       setEditingUser(null)
-      toast({
-        title: "User Updated",
-        description: "The user has been successfully updated.",
-      })
+      toast({ title: "User Updated", description: "The account has been updated." })
     } catch (error) {
-      console.error("Error updating user:", error)
       toast({
         title: "Error",
-        description: "Failed to update user. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to update user.",
         variant: "destructive",
       })
+    } finally {
+      setSaving(false)
     }
   }
 
-  const handleDeleteUser = async (id: string) => {
+  const deleteUser = async (user: AdminUser) => {
+    if (!window.confirm(`Delete ${user.email}? Their sessions and reset links go with the account.`)) {
+      return
+    }
     try {
-      const response = await fetch(`/api/admin/users/${id}`, {
-        method: "DELETE",
-      })
-
-      if (!response.ok) {
-        throw new Error("Network response was not ok")
-      }
-
-      setUsers(users.filter((user) => user.id !== id))
-      toast({
-        title: "User Deleted",
-        description: "The user has been successfully deleted.",
-      })
+      const response = await fetch(`/api/admin/users/${user.id}`, { method: "DELETE" })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || "Failed to delete user")
+      toast({ title: "User Deleted", description: `${user.email} has been deleted.` })
+      setUsers((current) => current.filter((u) => u.id !== user.id))
+      setTotal((current) => Math.max(0, current - 1))
     } catch (error) {
-      console.error("Error deleting user:", error)
       toast({
         title: "Error",
-        description: "Failed to delete user. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to delete user.",
         variant: "destructive",
       })
     }
   }
 
-  const indexOfLastUser = currentPage * usersPerPage
-  const indexOfFirstUser = indexOfLastUser - usersPerPage
-  const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser)
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">User Management</h1>
 
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-        <div className="flex items-center space-x-2 mb-2 md:mb-0">
-          <Input
-            placeholder="Search users..."
-            value={searchTerm}
-            onChange={handleSearch}
-            className="w-full md:w-auto"
-          />
-          <Select value={selectedRoleFilter} onValueChange={handleRoleFilterChange}>
-            <SelectTrigger>
-              <SelectValue placeholder="Filter by role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="student">Student</SelectItem>
-              <SelectItem value="teacher">Teacher</SelectItem>
-              <SelectItem value="staff">Staff</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
-              {/* Add other roles as needed */}
-            </SelectContent>
-          </Select>
-        </div>
-        <Dialog open={isAdding} onOpenChange={setIsAdding}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setIsAdding(true)}>
-              <Plus className="mr-2 h-4 w-4" /> Add New User
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Add New User</DialogTitle>
-              <DialogDescription>Add a new user to the system.</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleAddUser} className="grid gap-4 py-4">
-              <Input
-                type="text"
-                name="name"
-                placeholder="Name"
-                value={newUser.name || ""}
-                onChange={handleInputChange}
-                required
-              />
-              <Input
-                type="email"
-                name="email"
-                placeholder="Email"
-                value={newUser.email || ""}
-                onChange={handleInputChange}
-                required
-              />
-              <Input
-                type="text"
-                name="department"
-                placeholder="Department (Optional)"
-                value={newUser.department || ""}
-                onChange={handleInputChange}
-              />
-              <Input
-                type="text"
-                name="specialization"
-                placeholder="Specialization (Optional)"
-                value={newUser.specialization || ""}
-                onChange={handleInputChange}
-              />
-              <Input
-                type="text"
-                name="profilePicture"
-                placeholder="Profile Picture URL (Optional)"
-                value={newUser.profilePicture || ""}
-                onChange={handleInputChange}
-              />
-              <Select value={newUser.role || "student"} onValueChange={handleRoleChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="teacher">Teacher</SelectItem>
-                  <SelectItem value="staff">Staff</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  {/* Add other roles as needed */}
-                </SelectContent>
-              </Select>
-              <DialogFooter>
-                <Button type="submit">Add User</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+      <div className="flex flex-col md:flex-row md:items-center gap-2 mb-4">
+        <Input
+          placeholder="Search by name or email…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full md:w-auto"
+        />
+        <Select
+          value={roleFilter}
+          onValueChange={(value) => {
+            setRoleFilter(value as UserRole | "all")
+            setPage(1)
+          }}
+        >
+          <SelectTrigger className="w-full md:w-56">
+            <SelectValue placeholder="Filter by role" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Roles</SelectItem>
+            {ASSIGNABLE_ROLES.map((role) => (
+              <SelectItem key={role} value={role}>
+                {ROLE_LABELS[role]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-
-      {/* Edit User Dialog */}
-      <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Edit User</DialogTitle>
-            <DialogDescription>Edit user details.</DialogDescription>
-          </DialogHeader>
-          {editingUser && (
-            <form onSubmit={(e) => e.preventDefault()} className="grid gap-4 py-4">
-              <div>
-                <Label htmlFor="name">Name</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  name="name"
-                  value={editingUser.name}
-                  onChange={handleEditChange}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={editingUser.email}
-                  onChange={handleEditChange}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="department">Department</Label>
-                <Input
-                  id="department"
-                  type="text"
-                  name="department"
-                  value={editingUser.department || ""}
-                  onChange={handleEditChange}
-                />
-              </div>
-              <div>
-                <Label htmlFor="specialization">Specialization</Label>
-                <Input
-                  id="specialization"
-                  type="text"
-                  name="specialization"
-                  value={editingUser.specialization || ""}
-                  onChange={handleEditChange}
-                />
-              </div>
-              <div>
-                <Label htmlFor="profilePicture">Profile Picture URL</Label>
-                <Input
-                  id="profilePicture"
-                  type="text"
-                  name="profilePicture"
-                  value={editingUser.profilePicture || ""}
-                  onChange={handleEditChange}
-                />
-              </div>
-              <Select value={editingUser.role} onValueChange={handleEditRoleChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="teacher">Teacher</SelectItem>
-                  <SelectItem value="staff">Staff</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  {/* Add other roles as needed */}
-                </SelectContent>
-              </Select>
-              <DialogFooter>
-                <Button type="submit" onClick={handleUpdateUser}>
-                  Save Changes
-                </Button>
-              </DialogFooter>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
 
       <Table>
         <TableHeader>
@@ -397,49 +171,122 @@ export default function UsersPage() {
             <TableHead>Name</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Role</TableHead>
-            <TableHead>Department</TableHead>
-            <TableHead>Specialization</TableHead>
-            <TableHead>Profile Picture</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {currentUsers.map((user) => (
+          {users.map((user) => (
             <TableRow key={user.id}>
-              <TableCell>{user.name}</TableCell>
+              <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell>{user.email}</TableCell>
-              <TableCell>{user.role}</TableCell>
-              <TableCell>{user.department || "-"}</TableCell>
-              <TableCell>{user.specialization || "-"}</TableCell>
               <TableCell>
-                {user.profilePicture && (
-                  <img
-                    src={user.profilePicture || "/placeholder.svg"}
-                    alt="Profile"
-                    className="w-10 h-10 rounded-full"
-                  />
-                )}
+                <Badge variant="outline" className={roleBadgeClass[user.role]}>
+                  {ROLE_LABELS[user.role]}
+                </Badge>
               </TableCell>
+              <TableCell>{user.isActive ? "Active" : "Inactive"}</TableCell>
               <TableCell>
-                <Button variant="outline" size="sm" className="mr-2" onClick={() => setEditingUser(user)}>
-                  <Pencil className="h-4 w-4 mr-2" />
-                  Edit
-                </Button>
-                <Button variant="destructive" size="sm" onClick={() => handleDeleteUser(user.id)}>
-                  <Trash className="h-4 w-4 mr-2" />
-                  Delete
-                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setEditingUser({ ...user })}>
+                    <Pencil className="h-4 w-4 mr-1" />
+                    Edit
+                  </Button>
+                  <Button variant="destructive" size="sm" onClick={() => deleteUser(user)}>
+                    <Trash className="h-4 w-4 mr-1" />
+                    Delete
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}
+          {users.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                No accounts match this search.
+              </TableCell>
+            </TableRow>
+          )}
         </TableBody>
       </Table>
-      <Pagination
-        currentPage={currentPage}
-        onPageChange={handlePageChange}
-        totalItems={totalUsers}
-        itemsPerPage={usersPerPage}
-      />
+
+      <div className="flex items-center justify-between mt-4">
+        <p className="text-sm text-muted-foreground">
+          {total} account{total === 1 ? "" : "s"} · page {page} of {totalPages}
+        </p>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage((current) => Math.max(1, current - 1))}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage((current) => current + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+
+      <Dialog open={!!editingUser} onOpenChange={(open) => !open && setEditingUser(null)}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit User</DialogTitle>
+            <DialogDescription>
+              Changing the role takes effect on the account&apos;s next request:{" "}
+              {editingUser?.email}
+            </DialogDescription>
+          </DialogHeader>
+          {editingUser && (
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  value={editingUser.name}
+                  onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Role</Label>
+                <Select
+                  value={editingUser.role}
+                  onValueChange={(role) => setEditingUser({ ...editingUser, role: role as UserRole })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ASSIGNABLE_ROLES.map((role) => (
+                      <SelectItem key={role} value={role}>
+                        {ROLE_LABELS[role]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Partner access is this role and nothing else: an account cannot register as one.
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingUser(null)}>
+              Cancel
+            </Button>
+            <Button onClick={saveUser} disabled={saving}>
+              {saving ? "Saving…" : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

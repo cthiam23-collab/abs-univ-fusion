@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server"
 import { getAuthSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
+import { ASSIGNABLE_ROLES } from "@/lib/roles"
 
 /**
- * Les rôles qu'un admin peut attribuer. `external_partner` en fait partie alors
- * qu'il est volontairement absent d'`ALLOWED_ROLES` dans
- * app/api/auth/register/route.ts : personne ne peut se déclarer partenaire à
- * l'inscription, seul ce point d'entrée l'accorde, sous session admin.
+ * `external_partner` figure dans ASSIGNABLE_ROLES (lib/roles.ts) alors qu'il est
+ * volontairement absent de SELF_SERVICE_ROLES : personne ne peut se déclarer
+ * partenaire à l'inscription, ce point d'entrée l'accorde sous session admin.
  */
-const ASSIGNABLE_ROLES = ["admin", "staff", "teacher", "student", "parent", "external_partner"]
 
 export async function PATCH(request: Request) {
   const session = await getAuthSession()

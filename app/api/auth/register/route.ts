@@ -3,7 +3,11 @@ import { sql } from "@/lib/db"
 import { rateLimit, tooManyRequests } from "@/lib/rate-limit"
 import bcrypt from "bcryptjs"
 
-const ALLOWED_ROLES = ["student", "teacher", "parent", "staff"]
+import { SELF_SERVICE_ROLES } from "@/lib/roles"
+
+// `external_partner` et `admin` en sont absents : l'inscription est publique,
+// donc elle ne peut accorder qu'un rôle libre-service (voir lib/roles.ts).
+const ALLOWED_ROLES = SELF_SERVICE_ROLES
 
 export async function POST(request: NextRequest) {
   try {
