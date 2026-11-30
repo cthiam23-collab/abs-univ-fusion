@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WHATSAPP_NUMBER, WHATSAPP_URL } from "@/lib/constants"
+import { ADMISSION_FEES, ADMISSION_STEPS } from "@/lib/admissions-content"
 
 export const metadata: Metadata = buildMetadata({
   title: "Admissions et inscriptions | ABS",
@@ -42,33 +43,6 @@ export const metadata: Metadata = buildMetadata({
 })
 
 const CONTACT_EMAIL = "abs.mail1290@gmail.com"
-
-const steps = [
-  {
-    title: "Découvrir les formations ouvertes",
-    text: "Consulter l'offre de formation de l'ABS et identifier le programme souhaité (Licence ou Master), en vérifiant que le parcours est effectivement ouvert aux admissions pour la rentrée académique concernée.",
-  },
-  {
-    title: "Se renseigner sur les conditions d'admission",
-    text: "Prendre contact avec le Service de la Scolarité et des Admissions afin de vérifier les conditions d'accès, les prérequis académiques, les frais de formation et la liste officielle des pièces à fournir.",
-  },
-  {
-    title: "Constituer et déposer son dossier de candidature",
-    text: "Rassembler les documents requis et soumettre le dossier de candidature auprès de l'administration de l'ABS, conformément aux modalités et aux délais communiqués.",
-  },
-  {
-    title: "Étudier et suivre sa candidature",
-    text: "L'administration procède à la vérification des pièces et à l'examen du dossier académique. Le candidat reste disponible pour fournir tout document complémentaire ou toute information nécessaire à l'instruction de sa demande.",
-  },
-  {
-    title: "Recevoir la décision d'admission et finaliser son inscription",
-    text: "Après notification de la décision d'admission, le candidat retenu accomplit les formalités administratives et financières : paiement des frais requis, validation de son inscription et retrait des documents administratifs correspondants.",
-  },
-  {
-    title: "Préparer sa rentrée et intégrer la communauté ABS",
-    text: "Après confirmation de son inscription, le nouvel étudiant reçoit les informations relatives à la rentrée académique, au calendrier des cours, à l'organisation pédagogique, au règlement intérieur, à l'uniforme et aux activités d'intégration.",
-  },
-]
 
 const stepIcons = [Search, Phone, FolderOpen, FileText, BadgeCheck, GraduationCap]
 
@@ -200,10 +174,10 @@ export default function AdmissionsPage() {
           </div>
 
           <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {steps.map((step, index) => {
+            {ADMISSION_STEPS.map((step, index) => {
               const StepIcon = stepIcons[index]
               return (
-                <li key={step.title}>
+                <li key={step.id} id={step.id} className="scroll-mt-24">
                   <Card className="h-full border-t-4 border-t-blue-700 shadow-md">
                     <CardHeader>
                       <div className="mb-2 flex items-center gap-3">
@@ -345,7 +319,7 @@ export default function AdmissionsPage() {
       </section>
 
       {/* 6.4 Frais de formation */}
-      <section className="bg-white py-16 md:py-20">
+      <section id="frais" className="scroll-mt-20 bg-white py-16 md:py-20">
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-10 max-w-3xl text-center">
             <h2 className="mb-3 text-3xl font-bold text-blue-900 md:text-4xl">Frais de formation</h2>
@@ -366,18 +340,12 @@ export default function AdmissionsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow>
-                  <TableCell className="font-medium">Licence (L1, L2, L3)</TableCell>
-                  <TableCell className="text-right font-semibold">1 025 000 FCFA</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Master (M1, M2)</TableCell>
-                  <TableCell className="text-right font-semibold">1 500 000 FCFA</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-medium">Frais d&apos;ouverture de dossier</TableCell>
-                  <TableCell className="text-right font-semibold">15 000 FCFA</TableCell>
-                </TableRow>
+                {ADMISSION_FEES.map((fee) => (
+                  <TableRow key={fee.label}>
+                    <TableCell className="font-medium">{fee.label}</TableCell>
+                    <TableCell className="text-right font-semibold">{fee.amount}</TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
 

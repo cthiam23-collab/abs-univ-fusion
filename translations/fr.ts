@@ -17,6 +17,12 @@ export const fr = {
     menu: "Menu",
     login: "Connexion",
     apply: "Candidater",
+    search: "Rechercher",
+    searchQuick: "Accès rapide",
+    searchPages: "Pages",
+    searchPlaceholder: "Rechercher une formation, une page, une publication…",
+    searchEmpty: "Aucun résultat. Essayez un autre mot-clé.",
+    searchAllResults: "Tous les résultats pour « {query} »",
     // Titres de colonnes des menus déroulants
     colUniversite: "L'université",
     colCampus: "Campus & médias",

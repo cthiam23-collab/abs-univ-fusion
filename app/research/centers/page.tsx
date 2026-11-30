@@ -5,21 +5,9 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  ArrowRight,
-  Building2,
-  Coins,
-  Globe2,
-  Laptop,
-  LineChart,
-  Mail,
-  MapPin,
-  Newspaper,
-  Phone,
-  Pickaxe,
-  Sprout,
-} from "lucide-react"
+import { ArrowRight, Building2, Mail, MapPin, Phone } from "lucide-react"
 import { ORGANIZATION } from "@/lib/constants"
+import { RESEARCH_CENTERS, type CenterCategory } from "@/lib/research-catalog"
 
 export const metadata: Metadata = buildMetadata({
   title: "Centres de recherche | African Business School (ABS)",
@@ -27,102 +15,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/research/centers",
 })
 
-type Category = "tous" | "mgmt" | "ingenierie" | "medias"
-
-const centers: {
-  name: string
-  short: string
-  category: Exclude<Category, "tous">
-  image: string
-  mission: string
-  axes: string[]
-  activities: string[]
-}[] = [
-  {
-    name: "Centre d'Excellence en Management & Entrepreneuriat",
-    short: "CEME",
-    category: "mgmt",
-    image: "/images/campus/IMG-20250212-WA0016.jpg",
-    mission:
-      "Comprendre comment naissent, grandissent et résistent les entreprises maliennes et ouest-africaines. Le CEME accompagne les fondateurs, analyse l'écosystème startup de Bamako et travaille sur la formalisation du secteur informel, qui représente l'essentiel de l'économie malienne.",
-    axes: ["Écosystème startup", "Financement des PME", "Entrepreneuriat féminin", "Formalisation de l'informel"],
-    activities: [
-      "Cartographie annuelle de l'écosystème entrepreneurial de Bamako",
-      "Ateliers de business modelling avec les étudiants des masters",
-      "Études de cas d'entreprises maliennes diffusées en cours",
-    ],
-  },
-  {
-    name: "Observatoire des Industries Minières et du Développement Durable",
-    short: "OIMDD",
-    category: "ingenierie",
-    image: "/images/campus/IMG-20250212-WA0021.jpg",
-    mission:
-      "Le Mali est une terre d'or et de bauxite. L'Observatoire suit en continu les pratiques des compagnies extractives : contenu local, redevances versées aux collectivités, impact environnemental et dialogue communautaire, pour que la richesse minière se transforme en développement durable.",
-    axes: ["Gouvernance minière", "Contenu local", "RSE extractive", "Impact environnemental"],
-    activities: [
-      "Baromètre annuel de la gouvernance minière au Mali",
-      "Séminaires avec les opérateurs du secteur de l'or et de la bauxite",
-      "Mémoires étudiants sur les retombées locales des sites miniers",
-    ],
-  },
-  {
-    name: "Laboratoire Finance & Ingénierie Financière",
-    short: "LaFIF",
-    category: "mgmt",
-    image: "/images/gallery/IMG-20250216-WA0015.jpg",
-    mission:
-      "Connecter les acteurs économiques ouest-africains aux circuits de financement : microfinance, mobile money, marchés de capitaux de l'UEMOA et finance islamique — mourabaha, moucharaka, sukuk — appliquées au financement des entreprises et des infrastructures.",
-    axes: ["Finance islamique", "Mobile money", "Inclusion financière", "Marchés UEMOA"],
-    activities: [
-      "Études sur le financement des infrastructures par les sukuk en Afrique de l'Ouest",
-      "Suivi de l'inclusion financière des femmes entrepreneures au Sahel",
-      "Simulations de gestion de portefeuille avec les étudiants en finance",
-    ],
-  },
-  {
-    name: "Laboratoire Numérique & Intelligence Artificielle",
-    short: "LaNIA",
-    category: "ingenierie",
-    image: "/images/campus/IMG-20250212-WA0022.jpg",
-    mission:
-      "L'IA n'est pas réservée aux grandes capitals : le LaNIA prototype des outils accessibles aux dirigeants de PME maliennes — prévision de trésorerie, gestion des stocks, analyse client — et travaille sur la cybersécurité, la gouvernance des données et la digitalisation des services publics.",
-    axes: ["IA appliquée à la gestion", "Cybersécurité des PME", "Gouvernance des données", "E-gouvernement"],
-    activities: [
-      "Prototypage d'outils d'aide à la décision pour PME",
-      "Hackathons et projets étudiants sur des données réelles locales",
-      "Formations à la culture des données pour les managers",
-    ],
-  },
-  {
-    name: "Centre Médias & Communication",
-    short: "CMC",
-    category: "medias",
-    image: "/images/gallery/IMG-20250216-WA0060.jpg",
-    mission:
-      "Une opinion publique éclairée et des entreprises transparentes passent par une information de qualité. Le CMC travaille sur le journalisme économique et de données, la communication de crise et la liberté de la presse dans le contexte malien et sahélien.",
-    axes: ["Journalisme de données", "Information économique", "Communication de crise", "Liberté de la presse"],
-    activities: [
-      "Analyses de la couverture médiatique de l'économie malienne",
-      "Ateliers fact-checking avec les étudiants en communication",
-      "Rencontre annuelle médias-entreprises sur le campus ABS",
-    ],
-  },
-  {
-    name: "Chaire Relations Internationales & Intégration Africaine",
-    short: "CRIIA",
-    category: "medias",
-    image: "/images/gallery/IMG-20250216-WA0030.jpg",
-    mission:
-      "CEDEAO, ZLECAf, diplomatie économique, géopolitique des ressources : la Chaire éclaire la place du Mali et de l'Afrique de l'Ouest dans les chaînes de valeur mondiales et forme les futurs négociateurs de l'intégration africaine.",
-    axes: ["ZLECAf", "CEDEAO", "Diplomatie économique", "Géopolitique des ressources"],
-    activities: [
-      "Conférences diplomatiques ouvertes au public",
-      "Simulations de négociations commerciales africaines",
-      "Notes d'analyse sur les politiques d'intégration régionale",
-    ],
-  },
-]
+type Category = "tous" | CenterCategory
 
 const filters: { value: Category; label: string }[] = [
   { value: "tous", label: "Tous les centres" },
@@ -197,15 +90,14 @@ export default function ResearchCentersPage() {
             {filters.map((f) => (
               <TabsContent key={f.value} value={f.value}>
                 <div className="grid grid-cols-1 gap-10">
-                  {centers
-                    .filter((c) => f.value === "tous" || c.category === f.value)
-                    .map((center) => (
+                  {RESEARCH_CENTERS.filter((center) => f.value === "tous" || center.category === f.value).map(
+                    (center) => (
                       <Card
-                        key={center.name}
+                        key={center.id}
                         className="grid overflow-hidden lg:grid-cols-5 transition-shadow hover:shadow-xl"
                       >
                         <div className="relative h-56 lg:h-auto lg:col-span-2">
-                          <Image src={center.image} alt={center.name} fill className="object-cover" />
+                          <Image src={center.image} alt={center.title} fill className="object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-blue-950/60 to-transparent lg:bg-gradient-to-r" />
                           <span className="absolute left-4 top-4 rounded-full bg-cyan-400 px-3 py-1 text-xs font-bold text-slate-950">
                             {center.short}
@@ -215,16 +107,16 @@ export default function ResearchCentersPage() {
                           <CardHeader>
                             <CardTitle className="flex items-start gap-3 text-xl text-blue-900">
                               <Building2 className="mt-1 h-6 w-6 shrink-0 text-cyan-400" />
-                              {center.name}
+                              {center.title}
                             </CardTitle>
                           </CardHeader>
                           <CardContent>
-                            <p className="mb-4 text-slate-600">{center.mission}</p>
+                            <p className="mb-4 text-slate-600">{center.summary}</p>
                             <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-blue-700">
                               Axes de travail
                             </p>
                             <div className="mb-4 flex flex-wrap gap-2">
-                              {center.axes.map((axe) => (
+                              {center.keywords.map((axe) => (
                                 <span
                                   key={axe}
                                   className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-blue-900"

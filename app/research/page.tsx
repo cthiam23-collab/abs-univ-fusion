@@ -5,23 +5,15 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  ArrowRight,
-  BookOpen,
-  Building2,
-  Coins,
-  Globe2,
-  Handshake,
-  Landmark,
-  Laptop,
-  LineChart,
-  Microscope,
-  Newspaper,
-  Pickaxe,
-  Sprout,
-  Users,
-} from "lucide-react"
+import { ArrowRight, BookOpen, Globe2, Handshake, Landmark, Laptop, Microscope, Users } from "lucide-react"
 import { ORGANIZATION } from "@/lib/constants"
+import { AXIS_ICONS } from "@/components/research/axis-icons"
+import {
+  RESEARCH_AXIS_ENTRIES,
+  RESEARCH_CENTERS,
+  RESEARCH_FEATURED_PUBLICATIONS,
+  RESEARCH_PROJECTS,
+} from "@/lib/research-catalog"
 
 export const metadata: Metadata = buildMetadata({
   title: "Recherche | African Business School (ABS)",
@@ -36,124 +28,8 @@ const stats = [
   { value: "1", label: "Chaire dédiée à l'intégration africaine", icon: Globe2 },
 ]
 
-const axes = [
-  {
-    icon: Sprout,
-    title: "Entrepreneuriat & PME africaines",
-    description:
-      "Comment naissent, grandissent et résistent les entreprises maliennes : modèles économiques, financement des PME, écosystème startup de Bamako, formalisation du secteur informel et entrepreneuriat féminin.",
-    image: "/images/campus/IMG-20250212-WA0016.jpg",
-    tags: ["Écosystème startup", "Financement des PME", "Entrepreneuriat féminin"],
-  },
-  {
-    icon: Pickaxe,
-    title: "Industries extractives & développement durable",
-    description:
-      "Le Mali est une terre d'or et de bauxite. Nos travaux analysent la gouvernance minière, la redistribution locale des revenus, l'impact environnemental et la responsabilité sociale des entreprises du secteur.",
-    image: "/images/campus/IMG-20250212-WA0021.jpg",
-    tags: ["Gouvernance minière", "RSE", "Impact environnemental"],
-  },
-  {
-    icon: Coins,
-    title: "Finance, finance islamique & inclusion",
-    description:
-      "Microfinance, mobile money, finance islamique et ingénierie financière : comment connecter les acteurs économiques ouest-africains aux circuits de financement, y compris conformes aux principes de l'Islam.",
-    image: "/images/gallery/IMG-20250216-WA0015.jpg",
-    tags: ["Finance islamique", "Mobile money", "Inclusion financière"],
-  },
-  {
-    icon: Laptop,
-    title: "Numérique, IA & transformation des organisations",
-    description:
-      "Intelligence artificielle appliquée à la gestion, cybersécurité des PME, gouvernance des données et digitalisation des services publics dans le contexte ouest-africain.",
-    image: "/images/campus/IMG-20250212-WA0022.jpg",
-    tags: ["IA appliquée", "Gouvernance des données", "Transformation digitale"],
-  },
-  {
-    icon: Globe2,
-    title: "Relations internationales & intégration africaine",
-    description:
-      "CEDEAO, ZLECAf, diplomatie économique et géopolitique des ressources : la Chaire ABS éclaire la place du Mali et de l'Afrique de l'Ouest dans les chaînes de valeur mondiales.",
-    image: "/images/gallery/IMG-20250216-WA0030.jpg",
-    tags: ["ZLECAf", "CEDEAO", "Diplomatie économique"],
-  },
-  {
-    icon: Newspaper,
-    title: "Médias, communication & information publique",
-    description:
-      "Qualité de l'information économique, journalisme de données, communication de crise et liberté de la presse : un axe au service d'une opinion publique éclairée et d'entreprises transparentes.",
-    image: "/images/gallery/IMG-20250216-WA0060.jpg",
-    tags: ["Journalisme de données", "Communication", "Information économique"],
-  },
-]
-
-const centers = [
-  { name: "Centre d'Excellence en Management & Entrepreneuriat", icon: Building2 },
-  { name: "Observatoire des Industries Minières et du Développement Durable", icon: Pickaxe },
-  { name: "Laboratoire Finance & Ingénierie Financière", icon: LineChart },
-  { name: "Laboratoire Numérique & Intelligence Artificielle", icon: Laptop },
-  { name: "Centre Médias & Communication", icon: Newspaper },
-  { name: "Chaire Relations Internationales & Intégration Africaine", icon: Globe2 },
-]
-
-const projects = [
-  {
-    title: "Cartographie de l'écosystème startup de Bamako",
-    lead: "Centre d'Excellence en Management & Entrepreneuriat",
-    description:
-      "Recensement et analyse des jeunes entreprises de la capitale : secteurs porteurs, obstacles au financement, rôle des incubateurs et des diasporas.",
-    icon: Sprout,
-  },
-  {
-    title: "Baromètre de la gouvernance minière au Mali",
-    lead: "Observatoire des Industries Minières",
-    description:
-      "Suivi annuel des pratiques des compagnies aurifères : contenu local, redevances, dialogue communautaire et trajectoires de développement durable.",
-    icon: Pickaxe,
-  },
-  {
-    title: "Finance islamique et financement des infrastructures",
-    lead: "Laboratoire Finance & Ingénierie Financière",
-    description:
-      "Étude des mécanismes mourabaha et sukuk appliqués au financement de projets en Afrique de l'Ouest, avec scénarios d'application au Mali.",
-    icon: Coins,
-  },
-  {
-    title: "IA et pilotage des PME maliennes",
-    lead: "Laboratoire Numérique & IA",
-    description:
-      "Prototypage d'outils d'aide à la décision accessibles aux dirigeants de PME : prévision de trésorerie, gestion des stocks, analyse client.",
-    icon: Laptop,
-  },
-  {
-    title: "Médias et information économique : la couverture du secteur minier dans la presse malienne",
-    lead: "Centre Médias & Communication",
-    description:
-      "Analyse de la qualité de l'information économique citoyenne : données citées, journalisme de données et enjeux du débat public sur la gouvernance des ressources.",
-    icon: Newspaper,
-  },
-]
-
-const publications = [
-  {
-    title: "Entreprendre à Bamako : trajectoires et modèles économiques des jeunes entreprises",
-    authors: "Corps professoral ABS — Centre d'Excellence en Management & Entrepreneuriat",
-    journal: "Cahiers de la Recherche ABS",
-    date: "2025",
-  },
-  {
-    title: "Or, bauxite et développement : quel contenu local pour les industries extractives maliennes ?",
-    authors: "Équipe ABS — Observatoire des Industries Minières",
-    journal: "Recherche & Territoires Ouest-Africains",
-    date: "2025",
-  },
-  {
-    title: "Mobile money et inclusion financière des femmes entrepreneures au Sahel",
-    authors: "Laboratoire Finance & Ingénierie Financière ABS",
-    journal: "Cahiers de la Recherche ABS",
-    date: "2024",
-  },
-]
+// Axes, centres, projets et publications viennent de lib/research-catalog.ts :
+// cette page n'entretient plus de copie susceptible de diverger du catalogue.
 
 const partnerships = [
   {
@@ -304,72 +180,78 @@ export default function ResearchPage() {
 
             <TabsContent value="axes">
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {axes.map((axe, i) => (
-                  <Card key={i} className="group overflow-hidden transition-shadow hover:shadow-xl">
-                    <div className="relative h-44 overflow-hidden">
-                      <Image
-                        src={axe.image}
-                        alt={axe.title}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-blue-950/70 to-transparent" />
-                      <axe.icon className="absolute bottom-3 left-4 h-8 w-8 text-cyan-400" />
-                    </div>
-                    <CardHeader>
-                      <CardTitle className="text-lg text-blue-900">{axe.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="mb-4 text-sm text-slate-600">{axe.description}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {axe.tags.map((tag, j) => (
-                          <span
-                            key={j}
-                            className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-blue-900"
-                          >
-                            {tag}
-                          </span>
-                        ))}
+                {RESEARCH_AXIS_ENTRIES.map((axe) => {
+                  const Icon = AXIS_ICONS[axe.axis]
+                  return (
+                    <Card key={axe.id} className="group overflow-hidden transition-shadow hover:shadow-xl">
+                      <div className="relative h-44 overflow-hidden">
+                        <Image
+                          src={axe.image}
+                          alt={axe.title}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-blue-950/70 to-transparent" />
+                        <Icon className="absolute bottom-3 left-4 h-8 w-8 text-cyan-400" />
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      <CardHeader>
+                        <CardTitle className="text-lg text-blue-900">{axe.title}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="mb-4 text-sm text-slate-600">{axe.summary}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {axe.keywords.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-blue-900"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )
+                })}
               </div>
             </TabsContent>
 
             <TabsContent value="centres">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {centers.map((center, i) => (
-                  <Link href="/research/centers" key={i}>
-                    <Card className="group h-full transition-all hover:border-blue-700 hover:shadow-lg">
-                      <CardContent className="flex h-full flex-col items-start gap-4 p-6">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-900 text-cyan-400 transition-transform group-hover:scale-110">
-                          <center.icon className="h-6 w-6" />
-                        </div>
-                        <h3 className="text-lg font-semibold text-blue-900 group-hover:text-blue-700">
-                          {center.name}
-                        </h3>
-                        <span className="mt-auto inline-flex items-center text-sm font-medium text-blue-700">
-                          En savoir plus <ArrowRight className="ml-1 h-4 w-4" />
-                        </span>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
+                {RESEARCH_CENTERS.map((center) => {
+                  const Icon = AXIS_ICONS[center.axis]
+                  return (
+                    <Link href="/research/centers" key={center.id}>
+                      <Card className="group h-full transition-all hover:border-blue-700 hover:shadow-lg">
+                        <CardContent className="flex h-full flex-col items-start gap-4 p-6">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-900 text-cyan-400 transition-transform group-hover:scale-110">
+                            <Icon className="h-6 w-6" />
+                          </div>
+                          <h3 className="text-lg font-semibold text-blue-900 group-hover:text-blue-700">
+                            {center.title}
+                          </h3>
+                          <span className="mt-auto inline-flex items-center text-sm font-medium text-blue-700">
+                            En savoir plus <ArrowRight className="ml-1 h-4 w-4" />
+                          </span>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  )
+                })}
               </div>
             </TabsContent>
 
             <TabsContent value="publications">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {publications.map((pub, i) => (
-                  <Card key={i} className="transition-shadow hover:shadow-lg">
+                {RESEARCH_FEATURED_PUBLICATIONS.map((pub) => (
+                  <Card key={pub.id} className="transition-shadow hover:shadow-lg">
                     <CardHeader>
                       <CardTitle className="text-lg text-blue-900">{pub.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="mb-2 text-sm text-slate-600">{pub.authors}</p>
                       <p className="text-sm font-medium text-blue-700">
-                        {pub.journal} · {pub.date}
+                        {pub.journal} · {pub.year}
                       </p>
                     </CardContent>
                   </Card>
@@ -419,18 +301,21 @@ export default function ResearchPage() {
             Mali et de la sous-région.
           </p>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {projects.map((project, i) => (
-              <Card key={i} className="flex gap-4 p-6 transition-shadow hover:shadow-lg">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-900 text-cyan-400">
-                  <project.icon className="h-6 w-6" />
-                </div>
-                <div>
-                  <h3 className="mb-1 text-lg font-semibold text-blue-900">{project.title}</h3>
-                  <p className="mb-2 text-sm font-medium text-blue-700">{project.lead}</p>
-                  <p className="text-sm text-slate-600">{project.description}</p>
-                </div>
-              </Card>
-            ))}
+            {RESEARCH_PROJECTS.map((project) => {
+              const Icon = AXIS_ICONS[project.axis]
+              return (
+                <Card key={project.id} className="flex gap-4 p-6 transition-shadow hover:shadow-lg">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-900 text-cyan-400">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="mb-1 text-lg font-semibold text-blue-900">{project.title}</h3>
+                    <p className="mb-2 text-sm font-medium text-blue-700">{project.lead}</p>
+                    <p className="text-sm text-slate-600">{project.summary}</p>
+                  </div>
+                </Card>
+              )
+            })}
           </div>
         </div>
       </section>

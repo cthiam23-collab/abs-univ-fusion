@@ -5,8 +5,10 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ArrowRight, BookOpen, Coins, Download, Globe2, Laptop, Newspaper, Pickaxe, Sprout, Users } from "lucide-react"
+import { ArrowRight, BookOpen, Download, Sprout, Users } from "lucide-react"
 import { ORGANIZATION } from "@/lib/constants"
+import { AXIS_ICONS } from "@/components/research/axis-icons"
+import { RESEARCH_PUBLICATIONS } from "@/lib/research-catalog"
 
 export const metadata: Metadata = buildMetadata({
   title: "Publications | African Business School (ABS)",
@@ -14,118 +16,13 @@ export const metadata: Metadata = buildMetadata({
   path: "/research/publications",
 })
 
-type Year = "2026" | "2025" | "2024"
-
-const publications: {
-  year: Year
-  title: string
-  type: string
-  unit: string
-  icon: typeof BookOpen
-  summary: string
-  keywords: string[]
-}[] = [
-  {
-    year: "2026",
-    title: "Finance islamique et financement des infrastructures en Afrique de l'Ouest : quelles trajectoires pour le Mali ?",
-    type: "Étude de recherche appliquée",
-    unit: "Laboratoire Finance & Ingénierie Financière",
-    icon: Coins,
-    summary:
-      "Analyse des mécanismes mourabaha et sukuk appliqués au financement de projets d'infrastructures, avec scénarios concrets d'application au contexte malien et recommandations à destination des décideurs et investisseurs de la région.",
-    keywords: ["Sukuk", "Mourabaha", "Infrastructures", "UEMOA"],
-  },
-  {
-    year: "2026",
-    title: "IA générative et pilotage des PME : usages, opportunités et garde-fous pour les entreprises maliennes",
-    type: "Note de recherche",
-    unit: "Laboratoire Numérique & Intelligence Artificielle",
-    icon: Laptop,
-    summary:
-      "Premiers résultats d'un prototypage d'outils d'aide à la décision accessibles aux dirigeants de PME : prévision de trésorerie, gestion des stocks et analyse client, avec un accent sur la sobriété technologique et la confidentialité des données.",
-    keywords: ["IA appliquée", "PME", "Prévision de trésorerie", "Gouvernance des données"],
-  },
-  {
-    year: "2025",
-    title: "Or, bauxite et développement : quel contenu local pour les industries extractives maliennes ?",
-    type: "Rapport d'observatoire",
-    unit: "Observatoire des Industries Minières et du Développement Durable",
-    icon: Pickaxe,
-    summary:
-      "Baromètre annuel des pratiques des compagnies aurifères et bauxitiques opérant au Mali : contenu local, redevances versées aux collectivités, dialogue communautaire et trajectoires de développement durable. Une référence pour les acteurs du secteur.",
-    keywords: ["Gouvernance minière", "Contenu local", "RSE", "Développement durable"],
-  },
-  {
-    year: "2025",
-    title: "Entreprendre à Bamako : trajectoires et modèles économiques des jeunes entreprises",
-    type: "Cahier de recherche",
-    unit: "Centre d'Excellence en Management & Entrepreneuriat",
-    icon: Sprout,
-    summary:
-      "Recensement et analyse de l'écosystème startup de la capitale malienne : secteurs porteurs, obstacles au financement, rôle des incubateurs et des diasporas, et trajectoires de formalisation des jeunes entreprises issues du secteur informel.",
-    keywords: ["Écosystème startup", "Bamako", "Financement des PME", "Formalisation"],
-  },
-  {
-    year: "2025",
-    title: "Supply chain régionale : logistique et compétitivité des échanges commerciaux au sein de l'espace CEDEAO",
-    type: "Étude de recherche appliquée",
-    unit: "Chaire Relations Internationales & Intégration Africaine",
-    icon: Globe2,
-    summary:
-      "Comment les corridors logistiques ouest-africains et la mise en œuvre de la ZLECAf transforment les chaînes d'approvisionnement : coûts, délais, douanes et opportunités pour les opérateurs économiques maliens.",
-    keywords: ["Supply chain", "ZLECAf", "CEDEAO", "Logistique"],
-  },
-  {
-    year: "2025",
-    title: "Gouvernance des marchés publics au Mali : transparence, numérique et confiance",
-    type: "Note de recherche",
-    unit: "Centre d'Excellence en Management & Entrepreneuriat",
-    icon: Newspaper,
-    summary:
-      "État des lieux de la commande publique malienne et pistes de digitalisation pour renforcer la transparence et l'accès des PME locales aux marchés publics, à partir d'un corpus de dossiers d'appels d'offres analysés avec les étudiants.",
-    keywords: ["Marchés publics", "Transparence", "Digitalisation", "PME"],
-  },
-  {
-    year: "2024",
-    title: "Mobile money et inclusion financière des femmes entrepreneures au Sahel",
-    type: "Cahier de recherche",
-    unit: "Laboratoire Finance & Ingénierie Financière",
-    icon: Coins,
-    summary:
-      "Enquête auprès de femmes entrepreneures de Bamako et des régions : comment le mobile money court-circuite les barrières classiques de l'accès au crédit et ce qu'il reste à construire pour une inclusion financière complète.",
-    keywords: ["Mobile money", "Inclusion financière", "Entrepreneuriat féminin", "Sahel"],
-  },
-  {
-    year: "2024",
-    title: "Médias et information économique au Mali : la couverture du secteur minier dans la presse nationale",
-    type: "Étude de recherche appliquée",
-    unit: "Centre Médias & Communication",
-    icon: Newspaper,
-    summary:
-      "Analyse quantitative et qualitative de la couverture médiatique des questions minières : qualité des données citées, place du journalisme de données et enjeux pour le débat public sur la gouvernance des ressources.",
-    keywords: ["Journalisme de données", "Information économique", "Secteur minier", "Mali"],
-  },
-  {
-    year: "2024",
-    title: "Former les managers africains à l'ère de l'intelligence artificielle : le pari de la pédagogie 80% pratique",
-    type: "Article pédagogique",
-    unit: "Corps professoral ABS",
-    icon: Users,
-    summary:
-      "Retour d'expérience du modèle ABS : comment intégrer l'IA, l'anglais professionnel et l'entrepreneuriat dans un cursus LMD fondé sur 80% de pratique, et ce que cela change pour l'employabilité des diplômés au Mali.",
-    keywords: ["Pédagogie", "IA", "LMD", "Employabilité"],
-  },
-]
-
-const years: { value: Year; label: string }[] = [
-  { value: "2026", label: "Publications 2026" },
-  { value: "2025", label: "Publications 2025" },
-  { value: "2024", label: "Publications 2024" },
-]
+const years = Array.from(
+  new Set(RESEARCH_PUBLICATIONS.flatMap((publication) => (publication.year ? [publication.year] : []))),
+).sort((a, b) => b - a)
 
 const stats = [
   { value: "6", label: "Domaines de recherche couverts", icon: BookOpen },
-  { value: "3", label: "Années de publications accessibles", icon: Sprout },
+  { value: String(years.length), label: "Années de publications accessibles", icon: Sprout },
   { value: "6", label: "Centres et laboratoires producteurs", icon: Users },
 ]
 
@@ -239,52 +136,53 @@ export default function ResearchPublicationsPage() {
             à son centre ou laboratoire d'origine.
           </p>
 
-          <Tabs defaultValue="2026" className="w-full">
+          <Tabs defaultValue={String(years[0])} className="w-full">
             <TabsList className="mx-auto mb-12 grid w-full max-w-2xl grid-cols-3">
-              {years.map((y) => (
-                <TabsTrigger key={y.value} value={y.value} className="text-base">
-                  {y.label}
+              {years.map((year) => (
+                <TabsTrigger key={year} value={String(year)} className="text-base">
+                  Publications {year}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            {years.map((y) => (
-              <TabsContent key={y.value} value={y.value}>
+            {years.map((year) => (
+              <TabsContent key={year} value={String(year)}>
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                  {publications
-                    .filter((p) => p.year === y.value)
-                    .map((pub) => (
-                      <Card key={pub.title} className="group transition-shadow hover:shadow-xl">
+                  {RESEARCH_PUBLICATIONS.filter((publication) => publication.year === year).map((publication) => {
+                    const Icon = AXIS_ICONS[publication.axis]
+                    return (
+                      <Card key={publication.id} className="group transition-shadow hover:shadow-xl">
                         <CardHeader>
                           <div className="mb-3 flex items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-900 text-cyan-400">
-                              <pub.icon className="h-5 w-5" />
+                              <Icon className="h-5 w-5" />
                             </div>
                             <span className="text-xs font-semibold uppercase tracking-wide text-blue-700">
-                              {pub.type}
+                              {publication.type}
                             </span>
                           </div>
-                          <CardTitle className="text-lg leading-snug text-blue-900">{pub.title}</CardTitle>
+                          <CardTitle className="text-lg leading-snug text-blue-900">{publication.title}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                          <p className="mb-3 text-sm text-slate-600">{pub.summary}</p>
+                          <p className="mb-3 text-sm text-slate-600">{publication.summary}</p>
                           <div className="mb-4 flex flex-wrap gap-2">
-                            {pub.keywords.map((k) => (
+                            {publication.keywords.map((keyword) => (
                               <span
-                                key={k}
+                                key={keyword}
                                 className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-medium text-blue-900"
                               >
-                                {k}
+                                {keyword}
                               </span>
                             ))}
                           </div>
-                          <p className="text-sm font-medium text-blue-700">{pub.unit}</p>
+                          <p className="text-sm font-medium text-blue-700">{publication.unit}</p>
                           <p className="mt-1 text-xs text-slate-500">
-                            Corps professoral ABS · Cahiers de la Recherche ABS · {pub.year}
+                            Corps professoral ABS · Cahiers de la Recherche ABS · {publication.year}
                           </p>
                         </CardContent>
                       </Card>
-                    ))}
+                    )
+                  })}
                 </div>
               </TabsContent>
             ))}

@@ -3,141 +3,27 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { ChevronDown, Menu, X } from "lucide-react"
+import { ChevronDown, Menu, Search, X } from "lucide-react"
 import { Logo } from "@/components/common/logo"
 import { useLanguage } from "@/contexts/language-context"
 import { localizedPath } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-
-type Link = { labelKey: string; href: string }
-
-// Plan du site complet — toutes les routes publiques existantes de l'application.
-// Les libellés passent par le système de traduction (fr par défaut, en disponible).
-const universiteLinks: Link[] = [
-  { labelKey: "nav.presentation", href: "/about" },
-  { labelKey: "nav.mission", href: "/about/mission" },
-  { labelKey: "nav.valeurs", href: "/about/values" },
-  { labelKey: "nav.histoire", href: "/about/history" },
-  { labelKey: "nav.equipe", href: "/about/faculty-staff" },
-  { labelKey: "nav.gouvernance", href: "/about/governance" },
-  { labelKey: "nav.motDirectrice", href: "/about/mot-de-la-directrice" },
-  { labelKey: "nav.actualites", href: "/about/news" },
-  { labelKey: "nav.galerie", href: "/about/gallery" },
-  { labelKey: "nav.campus", href: "/campus" },
-  { labelKey: "nav.visiteCampus", href: "/campus-tour" },
-  { labelKey: "nav.planCampus", href: "/campus/map" },
-]
-
-const bachelors: Link[] = [
-  { labelKey: "nav.filiereAdmin", href: "/programs/business-administration" },
-  { labelKey: "nav.filiereRai", href: "/programs/international-relations" },
-  { labelKey: "nav.filiereJc", href: "/programs/journalism-communication" },
-  { labelKey: "nav.filiereInfo", href: "/programs/engineering/computer-science" },
-  { labelKey: "nav.filiereGcm", href: "/programs/geological-civil-mining-engineering" },
-]
-
-const masters: Link[] = [
-  { labelKey: "nav.tousMasters", href: "/programs/masters" },
-  { labelKey: "nav.mba", href: "/programs/masters/mba" },
-  { labelKey: "nav.managementProjets", href: "/programs/masters/project-management" },
-  { labelKey: "nav.managementInternational", href: "/programs/masters/international-business" },
-  // Les 13 Masters avec fiche dédiée générée dynamiquement (lib/masters-data.ts).
-  { labelKey: "nav.masterFif", href: "/programs/masters/finance-entreprise-ingenierie-financiere" },
-  { labelKey: "nav.masterFinIslamique", href: "/programs/masters/finance-islamique" },
-  { labelKey: "nav.masterAcg", href: "/programs/masters/audit-controle-gestion" },
-  { labelKey: "nav.masterScm", href: "/programs/masters/supply-chain-management" },
-  { labelKey: "nav.masterDdrse", href: "/programs/masters/developpement-durable-rse" },
-  { labelKey: "nav.masterGmp", href: "/programs/masters/gouvernance-marches-publics" },
-  { labelKey: "nav.masterMrh", href: "/programs/masters/management-rh" },
-  { labelKey: "nav.masterInfo", href: "/programs/masters/ingenierie-informatique" },
-  { labelKey: "nav.masterGmin", href: "/programs/masters/genie-minier" },
-  { labelKey: "nav.masterJou", href: "/programs/masters/journalisme" },
-  { labelKey: "nav.masterRi", href: "/programs/masters/relations-affaires-internationales" },
-  { labelKey: "nav.masterEnt", href: "/programs/masters/entrepreneuriat" },
-  { labelKey: "nav.masterDef", href: "/programs/masters/strategie-politique-defense" },
-]
-
-const academicsLinks: Link[] = [
-  { labelKey: "nav.catalogueProgrammes", href: "/academics/programs" },
-  { labelKey: "nav.approchePedagogique", href: "/academics/pedagogy" },
-  { labelKey: "nav.catalogueCours", href: "/academics/course-catalog" },
-  { labelKey: "nav.departements", href: "/academics/departments" },
-  { labelKey: "nav.calendrierAcademique", href: "/academics/calendar" },
-  { labelKey: "nav.innovation", href: "/innovation" },
-  { labelKey: "nav.englishAcademy", href: "/english-academy" },
-]
-
-const admissionsLinks: Link[] = [
-  { labelKey: "nav.conditionsAdmission", href: "/admissions" },
-  { labelKey: "nav.admissionBachelor", href: "/admissions/undergraduate" },
-  { labelKey: "nav.admissionMaster", href: "/admissions/graduate" },
-  { labelKey: "nav.dossierMaster", href: "/admissions/graduate/requirements" },
-  { labelKey: "nav.etudiantsInternationaux", href: "/admissions/international" },
-  { labelKey: "nav.candidaterEnLigne", href: "/apply" },
-  { labelKey: "nav.candidatureBachelor", href: "/apply/undergraduate" },
-  { labelKey: "nav.candidatureInternationale", href: "/apply/international" },
-  { labelKey: "nav.aideFinanciere", href: "/financial-aid" },
-  { labelKey: "nav.annonces", href: "/announcements" },
-]
-
-// Services numériques de l'université (rattachés à la section Université)
-const universiteServicesLinks: Link[] = [
-  { labelKey: "nav.eCampus", href: "/e-campus" },
-  { labelKey: "nav.plateformeLms", href: "/e-campus/lms" },
-  { labelKey: "nav.classesVirtuelles", href: "/e-campus/virtual-classrooms" },
-  { labelKey: "nav.supportInfo", href: "/e-campus/it-support" },
-  { labelKey: "nav.portailEtudiant", href: "/student-portal" },
-  { labelKey: "nav.ressourcesEtudiantes", href: "/student-resources" },
-]
-
-const vieEtudianteLinks: Link[] = [
-  { labelKey: "nav.vieSurCampus", href: "/campus-life" },
-  { labelKey: "nav.restauration", href: "/campus-life/dining" },
-  { labelKey: "nav.logement", href: "/campus-life/housing" },
-  { labelKey: "nav.organisationsEtudiantes", href: "/campus-life/organizations" },
-  { labelKey: "nav.sportsLoisirs", href: "/campus-life/recreation" },
-  { labelKey: "nav.vieEtudiante", href: "/student-life" },
-  { labelKey: "nav.sport", href: "/student-life/athletics" },
-  { labelKey: "nav.evenements", href: "/student-life/events" },
-  { labelKey: "nav.clubsActivites", href: "/student-life/extracurricular-activities" },
-  { labelKey: "nav.installations", href: "/student-life/facilities" },
-  { labelKey: "nav.soutienEtudiants", href: "/student-life/support" },
-]
-
-const rechercheLinks: Link[] = [
-  { labelKey: "nav.rechercheLien", href: "/research" },
-  { labelKey: "nav.centresRecherche", href: "/research/centers" },
-  { labelKey: "nav.publications", href: "/research/publications" },
-  { labelKey: "nav.partenariats", href: "/research/partnerships" },
-  { labelKey: "nav.opportunites", href: "/research/opportunities" },
-  { labelKey: "nav.collaborer", href: "/research/collaborate" },
-]
-
-const servicesLinks: Link[] = [
-  { labelKey: "nav.servicesCarrieres", href: "/career-services" },
-  { labelKey: "nav.bourseEmplois", href: "/career-services/job-board" },
-  { labelKey: "nav.ateliersCv", href: "/career-services/resume-workshop" },
-  { labelKey: "nav.carrieresInternationales", href: "/career-services/global-careers" },
-  { labelKey: "nav.bibliotheque", href: "/library" },
-  { labelKey: "nav.catalogueBibliotheque", href: "/library/catalog" },
-  { labelKey: "nav.anciensEleves", href: "/alumni" },
-  { labelKey: "nav.reseauAnciens", href: "/alumni/networking" },
-  { labelKey: "nav.internationale", href: "/international" },
-  { labelKey: "nav.partenariatsInternationaux", href: "/international/partnerships" },
-  { labelKey: "nav.integrationCulturelle", href: "/cultural-integration" },
-]
-
-const contactLinks: Link[] = [
-  { labelKey: "nav.nousContacter", href: "/contact" },
-  { labelKey: "nav.faq", href: "/faq" },
-  { labelKey: "nav.admissionsMaster", href: "/contact/graduate-admissions" },
-  { labelKey: "nav.admissionsInternationales", href: "/contact/international-admissions" },
-  { labelKey: "nav.bibliotheque", href: "/contact/library" },
-  { labelKey: "nav.planifierVisite", href: "/visit" },
-  { labelKey: "nav.evenements", href: "/events" },
-  { labelKey: "nav.galeriePhotos", href: "/gallery" },
-  { labelKey: "nav.calendrier", href: "/calendar" },
-]
+import { openSiteSearch, SiteSearch } from "@/components/site-search"
+// Plan du site partagé avec la recherche globale (lib/site-links.ts) :
+// ajouter une page là-bas la rend navigable et cherchable.
+import {
+  type NavLink,
+  universiteLinks,
+  bachelors,
+  masters,
+  academicsLinks,
+  admissionsLinks,
+  universiteServicesLinks,
+  vieEtudianteLinks,
+  rechercheLinks,
+  servicesLinks,
+  contactLinks,
+} from "@/lib/site-links"
 
 // Langues disponibles : fr (par défaut, langue des contenus), en (bilinguisme documenté),
 // es/de/ar pour l'accessibilité internationale. Chaque langue s'affiche sous son propre nom.
@@ -231,6 +117,19 @@ export function SiteHeader() {
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
           <div className="absolute left-0 right-0 top-16 max-h-[70vh] overflow-y-auto border-b bg-white p-4 shadow-lg">
+            {/* À cette largeur, la loupe de l'en-tête n'a plus de libellé : on
+                donne ici une entrée nommée, avant les groupes de navigation. */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                openSiteSearch()
+              }}
+              className="mb-2 flex w-full items-center gap-3 rounded-md border border-slate-200 px-3 py-2.5 text-left text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-700"
+            >
+              <Search aria-hidden className="size-4 shrink-0" />
+              {t("nav.search")}
+            </button>
             <MobileSection label={t("nav.accueil")} href={L("/")} onNavigate={() => setMobileOpen(false)} />
             <MobileGroup
               label={t("nav.universite")}
@@ -271,6 +170,7 @@ export function SiteHeader() {
 
         {/* Actions à droite — sélecteur de langue en <details> natif */}
         <div className="ml-auto flex items-center gap-2">
+          <SiteSearch />
           <details className="group relative">
             <summary className="flex h-9 cursor-pointer list-none items-center gap-1 rounded-md px-3 text-sm font-medium hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
               {/* Pas de drapeau ici : Windows ne rend pas les indicateurs régionaux et
@@ -375,7 +275,7 @@ function ColumnTitle({ children }: { children: React.ReactNode }) {
   )
 }
 
-function Column({ title, links, localize }: { title: string; links: Link[]; localize: (href: string) => string }) {
+function Column({ title, links, localize }: { title: string; links: NavLink[]; localize: (href: string) => string }) {
   const { t } = useLanguage()
   return (
     <div>
@@ -419,7 +319,7 @@ function MobileGroup({
   onNavigate,
 }: {
   label: string
-  links: Link[]
+  links: NavLink[]
   localize: (href: string) => string
   onNavigate: () => void
 }) {
