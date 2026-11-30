@@ -76,6 +76,11 @@ export async function GET(request: Request) {
  * l'envoi de mail n'est pas confirmé. L'écran ne propose plus ce bouton.
  */
 export async function POST() {
+  const session = await getAuthSession()
+  if (!session || session.user.role !== "admin") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   return NextResponse.json(
     { error: "Accounts are created through the public registration form." },
     { status: 405 },
