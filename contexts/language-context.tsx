@@ -24,19 +24,31 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 const SOURCES: Record<Language, Record<string, unknown>> = { fr, en, es, de, ar }
 const RTL_LANGUAGES: Language[] = ["ar"]
 
+/**
+ * La direction et la langue du document ne suivent pas l'état React : il faut
+ * les poser sur <html>, sinon une préférence enregistrée donne un chrome arabe
+ * dans une page encore déclarée française et de gauche à droite.
+ */
+function applyDocumentLanguage(lang: Language) {
+  document.documentElement.lang = lang
+  document.documentElement.dir = RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("fr")
 
   useEffect(() => {
     const saved = document.cookie.match(/(?:^|; )abs-language=([^;]+)/)?.[1]
-    if (saved && ["fr", "en", "es", "de", "ar"].includes(saved)) setLanguageState(saved as Language)
+    if (saved && ["fr", "en", "es", "de", "ar"].includes(saved)) {
+      setLanguageState(saved as Language)
+      applyDocumentLanguage(saved as Language)
+    }
   }, [])
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang)
     document.cookie = `abs-language=${lang}; path=/; max-age=31536000; samesite=lax`
-    document.documentElement.lang = lang
-    document.documentElement.dir = RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"
+    applyDocumentLanguage(lang)
   }
 
   const lookup = (source: Record<string, unknown>, key: string): string | undefined => {
