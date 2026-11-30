@@ -20,7 +20,6 @@ const EXCLUDED_SEGMENTS = [
   "ar",
   "login",
   "register",
-  "forgot-password",
   "student-portal",
   "student",
   "staff",
