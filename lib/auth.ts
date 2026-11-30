@@ -1,8 +1,30 @@
 import type { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
+import GoogleProvider from "next-auth/providers/google"
 
 export const authOptions: NextAuthOptions = {
   providers: [
+    // ── Google OAuth (same settings as abs-univ.com, extended to ecampus) ──
+    GoogleProvider({
+      clientId: process.env.NEXT_GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.NEXT_GOOGLE_CLIENT_SECRET ?? "",
+      // Restrict to abs-univ.com domain (applies to all subdomains including ecampus)
+      authorization: {
+        params: {
+          hd: "abs-univ.com",
+        },
+      },
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name,
+          email: profile.email,
+          role: "user", // Default role; admin set in Supabase
+        }
+      },
+    }),
+
+    // ── Credentials (existing) ────────────────────────────────────────
     CredentialsProvider({
       name: "Credentials",
       credentials: {
