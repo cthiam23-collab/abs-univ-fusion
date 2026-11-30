@@ -41,3 +41,29 @@ export async function getSession(): Promise<SessionUser | null> {
     return null
   }
 }
+
+export type AuthSession = {
+  user: { id: string; email: string; name: string; role: string }
+}
+
+/**
+ * The same session, in the shape the API routes already destructure.
+ *
+ * Those routes were written against next-auth's `getServerSession`, which now
+ * returns null for everyone: the NextAuth route is gone and GoTrue never held a
+ * site account. This keeps `session.user.role` / `session.user.id` working while
+ * reading the cookie `/api/auth/login` sets.
+ */
+export async function getAuthSession(): Promise<AuthSession | null> {
+  const user = await getSession()
+  if (!user) return null
+
+  return {
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.full_name,
+      role: user.role,
+    },
+  }
+}
