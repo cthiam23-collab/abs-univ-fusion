@@ -6,11 +6,14 @@ if (!process.env.abs_DATABASE_URL) {
 
 const connectionString = process.env.abs_DATABASE_URL
 
-// Local Supabase Postgres speaks plain TCP; hosted Neon requires TLS.
-const needsSsl = !/localhost|127\.0\.0\.1/.test(connectionString)
+// "prefer": encrypt when the server offers TLS, connect in clear when it does not.
+// The old `ssl: true` asked for a verifiable certificate and failed against the
+// self-hosted Supabase (DEPTH_ZERO_SELF_SIGNED_CERT), whose Postgres serves no TLS at
+// all, while hosted providers still get an encrypted connection.
+const sslMode = /localhost|127\.0\.0\.1/.test(connectionString) ? false : "prefer"
 
 const client = postgres(connectionString, {
-  ssl: needsSsl,
+  ssl: sslMode,
   max: 10,
   idle_timeout: 20,
   connect_timeout: 10,
