@@ -307,8 +307,8 @@ The same Google OAuth credentials are used across **all three ABS apps** via Sup
 
 | Field | Value |
 |-------|-------|
-| Authorized JavaScript origins | `https://abs-univ.com, https://www.abs-univ.com` |
-| Authorized redirect URIs (Web) | `https://abs-univ.com/auth/v1/callback` (Supabase hosted) |
+| Authorized JavaScript origins | `https://abs-univ.com, https://www.abs-univ.com, https://ecampus.abs-univ.com, https://www.ecampus.abs-univ.com` |
+| Authorized redirect URIs (Web) | `https://abs-univ.com/auth/v1/callback` (Supabase hosted), `https://ecampus.abs-univ.com/auth/v1/callback` |
 | Authorized Android apps | Package name + SHA-1 fingerprint |
 | Authorized iOS apps | Bundle ID |
 
@@ -327,6 +327,8 @@ In your Supabase project dashboard:
 5. Under **Auth → URL Configuration**, add these to **Site URL**:
    - `https://abs-univ.com`
    - `https://www.abs-univ.com`
+   - `https://ecampus.abs-univ.com`
+   - `https://www.ecampus.abs-univ.com`
    - `absu:///auth/callback` (mobile deep link)
    - `absu://auth/callback` (mobile deep link)
 
