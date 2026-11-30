@@ -1,8 +1,14 @@
 /*
- * Envoi d'emails — utilise Resend si RESEND_API_KEY est configurée,
- * sinon journalise la notification (fallback silencieux en développement).
- * Aucun envoi n'est bloquant pour la réponse utilisateur.
+ * Envoi d'emails — Stalwart (SMTP) en premier, Resend si RESEND_API_KEY est
+ * configurée, sinon journalise la notification (fallback silencieux en
+ * développement). Aucun envoi n'est bloquant pour la réponse utilisateur.
+ *
+ * Stalwart est le serveur de mail de l'estate (mail.abs-univ.com, 465/587).
+ * Variables attendues : SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS ; MAIL_FROM
+ * reste l'expéditeur visible. Tant que SMTP_HOST est absent, rien ne change pour
+ * les appelants existants. Aucune de ces valeurs n'est journalisée.
  */
+import nodemailer, { type Transporter } from "nodemailer"
 
 type MailInput = {
   to: string
@@ -11,9 +17,50 @@ type MailInput = {
   replyTo?: string
 }
 
+let smtpTransport: Transporter | null = null
+
+function getSmtpTransport(): Transporter | null {
+  const host = process.env.SMTP_HOST
+  if (!host) return null
+  if (smtpTransport) return smtpTransport
+
+  const port = Number(process.env.SMTP_PORT || 587)
+  smtpTransport = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth:
+      process.env.SMTP_USER && process.env.SMTP_PASS
+        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+        : undefined,
+  })
+  return smtpTransport
+}
+
 export async function sendMail(input: MailInput): Promise<{ sent: boolean; provider: string }> {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.MAIL_FROM || "African Business School (ABS) <onboarding@resend.dev>"
+  const smtp = getSmtpTransport()
+
+  if (smtp) {
+    try {
+      await smtp.sendMail({
+        from,
+        to: input.to,
+        subject: input.subject,
+        html: input.html,
+        ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+      })
+      return { sent: true, provider: "stalwart" }
+    } catch (error) {
+      // Sans repli vers Resend : un échec SMTP doit être visible dans les logs,
+      // avec le destinataire mais jamais le contenu ni les identifiants.
+      console.error(`[mailer:stalwart] échec pour ${input.to}`)
+      console.error(error)
+      return { sent: false, provider: "stalwart-error" }
+    }
+  }
 
   if (!apiKey) {
     console.info(`[mailer:log] → ${input.to} | ${input.subject}`)
@@ -71,6 +118,21 @@ export function applicationConfirmationEmail(params: { to: string; name: string;
        <p>Nous avons bien reçu votre candidature pour le programme <strong>${params.programName}</strong>.</p>
        <p>Votre numéro de référence est : <strong style="font-size:16px">${params.reference}</strong>. Conservez-le : il identifie votre dossier auprès du registrariat.</p>
        <p>Prochaine étape : préparez vos pièces (acte de naissance, relevés, photos). Vous serez convoqué(e) au test d'entrée et à l'entretien de motivation.</p>`,
+    ),
+  }
+}
+
+export function passwordResetEmail(params: { to: string; name: string; resetUrl: string; minutes: number }): MailInput {
+  return {
+    to: params.to,
+    subject: "Réinitialisation de votre mot de passe — ABS",
+    html: layout(
+      "Réinitialiser votre mot de passe",
+      `<p>Bonjour <strong>${params.name}</strong>,</p>
+       <p>Une demande de réinitialisation a été faite pour votre compte. Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :</p>
+       <p style="margin:24px 0"><a href="${params.resetUrl}" style="background:#0f2a6e;color:#fff;padding:12px 20px;text-decoration:none;border-radius:6px">Choisir un nouveau mot de passe</a></p>
+       <p>Ce lien expire dans ${params.minutes} minutes et ne peut servir qu'une fois.</p>
+       <p style="color:#64748b;font-size:13px">Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : votre mot de passe reste inchangé et aucune action n'est nécessaire.</p>`,
     ),
   }
 }
