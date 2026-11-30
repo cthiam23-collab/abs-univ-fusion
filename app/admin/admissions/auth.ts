@@ -1,36 +1,16 @@
-import { cookies } from "next/headers"
-import { sql } from "@/lib/db"
+import { getSession, type SessionUser } from "@/lib/session-server"
 
-export type AdminSession = {
-  id: string
-  email: string
-  full_name: string
-  role: string
-}
+export type AdminSession = SessionUser
 
 /**
  * Vérifie le cookie de session et retourne l'utilisateur si celui-ci
  * est un admin actif. Retourne null sinon.
+ *
+ * La session elle-même est lue à un seul endroit — `getSession()` dans
+ * `lib/session-server.ts`, la même requête que les tableaux de bord — et il ne
+ * reste ici que la garde propre à `/admin`.
  */
 export async function getAdminSession(): Promise<AdminSession | null> {
-  try {
-    const cookieStore = await cookies()
-    const token = cookieStore.get("session_token")?.value
-    if (!token) return null
-
-    const rows = await sql`
-      SELECT u.id, u.email, u.full_name, u.role
-      FROM sessions s
-      JOIN users u ON u.id = s.user_id
-      WHERE s.token = ${token}
-        AND s.expires_at > now()
-        AND u.role = 'admin'
-      LIMIT 1
-    `
-
-    return rows.length > 0 ? (rows[0] as AdminSession) : null
-  } catch (error) {
-    console.error("[getAdminSession]", error)
-    return null
-  }
+  const user = await getSession()
+  return user?.role === "admin" ? user : null
 }
