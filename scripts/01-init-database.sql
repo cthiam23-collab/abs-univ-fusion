@@ -1,5 +1,5 @@
 -- Create enum types
-CREATE TYPE user_role AS ENUM ('admin', 'teacher', 'student', 'parent', 'staff');
+CREATE TYPE user_role AS ENUM ('admin', 'teacher', 'student', 'parent', 'staff', 'external_partner');
 CREATE TYPE attendance_status AS ENUM ('present', 'absent', 'late', 'excuse');
 CREATE TYPE grade_scale AS ENUM ('A', 'B', 'C', 'D', 'F');
 CREATE TYPE payment_status AS ENUM ('pending', 'completed', 'failed', 'refunded');

@@ -1,0 +1,14 @@
+-- Ajoute le rôle sur lequel s'appuie le portail partenaire externe.
+--
+-- `scripts/01` le déclare déjà pour une base neuve ; ce script existe pour les
+-- bases créées avant, où le type `user_role` ne connaît que cinq valeurs et où
+-- `ALTER TYPE … ADD VALUE` ne peut pas être rejoué par `01` (CREATE TYPE ne
+-- s'applique qu'à une base vide).
+--
+-- Le rôle n'est pas attribuable à l'inscription : `ALLOWED_ROLES` dans
+-- app/api/auth/register/route.ts ne le contient pas, et la seule écriture qui
+-- l'accorde est PATCH /api/admin/users/role, derrière une session admin.
+--
+-- `ADD VALUE` ne peut pas s'exécuter dans un bloc de transaction : lancer ce
+-- fichier avec psql en autocommit, sans `BEGIN`.
+ALTER TYPE user_role ADD VALUE IF NOT EXISTS 'external_partner';
