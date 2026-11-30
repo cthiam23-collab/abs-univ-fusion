@@ -1,35 +1,13 @@
-import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
-)
-
-export async function POST(request: Request) {
-  try {
-    const { name, email, password } = await request.json()
-
-    if (!name || !email || !password) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
-    }
-
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: name,
-        },
-      },
-    })
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 })
-    }
-
-    return NextResponse.json({ message: "User created successfully", user: data.user }, { status: 201 })
-  } catch (error) {
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
-  }
-}
+/**
+ * POST /api/register — alias of POST /api/auth/register.
+ *
+ * Both names create the account in the site's own `users` table (Postgres,
+ * abs_DATABASE_URL) with a bcrypt hash, which is the only account store
+ * /api/auth/login authenticates against. The handler is re-exported rather than
+ * copied: two implementations of sign-up is how the site ended up with GoTrue
+ * accounts that could never sign in.
+ *
+ * The form at app/register/page.tsx posts to /api/auth/register; this path stays
+ * for clients that use the shorter name.
+ */
+export { POST } from "@/app/api/auth/register/route"

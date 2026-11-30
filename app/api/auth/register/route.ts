@@ -11,7 +11,20 @@ export async function POST(request: NextRequest) {
     if (!limit.allowed) return tooManyRequests(limit)
 
     const body = await request.json()
-    const { email, password, name, role = "student" } = body
+    const { email, password, role = "student" } = body
+
+    // The form posts firstName/lastName (app/register/page.tsx); older callers
+    // post `name`. Accept both rather than rejecting every real sign-up with
+    // "name is required".
+    const composed = [body.firstName, body.lastName]
+      .filter((part: unknown): part is string => typeof part === "string" && part.trim() !== "")
+      .join(" ")
+      .trim()
+    const name: string =
+      typeof body.name === "string" && body.name.trim() !== "" ? body.name.trim() : composed
+
+    const phone: string | null =
+      typeof body.phone === "string" && body.phone.trim() ? body.phone.trim() : null
 
     if (!email || !password || !name) {
       return NextResponse.json({ error: "Email, password, and name are required" }, { status: 400 })
@@ -40,8 +53,8 @@ export async function POST(request: NextRequest) {
 
     // Schéma réel : users(email, password_hash, full_name, role)
     const newUsers = await sql`
-      INSERT INTO users (email, password_hash, full_name, role)
-      VALUES (${email}, ${hashedPassword}, ${name}, ${safeRole}::user_role)
+      INSERT INTO users (email, password_hash, full_name, role, phone)
+      VALUES (${email}, ${hashedPassword}, ${name}, ${safeRole}::user_role, ${phone})
       RETURNING id, email, full_name, role
     `
 
