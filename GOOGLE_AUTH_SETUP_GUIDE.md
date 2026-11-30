@@ -7,8 +7,9 @@ This guide walks you through enabling Google Sign-In for both the **Next.js app*
 ## Prerequisites
 
 - A [Google Cloud Console](https://console.cloud.google.com/) project
-- Domain: `abs-univ.com` (and `www.abs-univ.com`)
+- Domain: `abs-univ.com` (and `www.abs-univ.com`), with subdomain `ecampus.abs-univ.com`
 - Supabase project already configured with Google provider enabled
+- OAuth domain restriction: `abs-univ.com` (applies to all subdomains including ecampus)
 
 ---
 
@@ -50,6 +51,7 @@ This guide walks you through enabling Google Sign-In for both the **Next.js app*
    ```
    https://abs-univ.com
    https://www.abs-univ.com
+   https://ecampus.abs-univ.com
    http://localhost:3000
    http://localhost:4174
    ```
@@ -57,6 +59,7 @@ This guide walks you through enabling Google Sign-In for both the **Next.js app*
    ```
    https://abs-univ.com/api/auth/callback/google
    https://www.abs-univ.com/api/auth/callback/google
+   https://ecampus.abs-univ.com/api/auth/callback/google
    http://localhost:3000/api/auth/callback/google
    ```
 7. Click **Create**
