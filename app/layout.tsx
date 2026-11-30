@@ -1,11 +1,13 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { SeoJsonLd } from "@/components/seo-jsonld"
 import { Providers } from "@/components/providers/providers"
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n"
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -39,13 +41,25 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 }
 
-export default function RootLayout({
+/**
+ * La langue choisie est conservée dans le cookie abs-language. La lire ici pose
+ * lang et dir dès le HTML servi : sans cela, une préférence arabe s'affiche de
+ * gauche à droite jusqu'à l'hydratation, qui arrive après le premier rendu. Le
+ * contexte client garde la synchronisation lors d'un changement de langue.
+ */
+function readLocale(value: string | undefined): Locale {
+  return LOCALES.find((locale) => locale === value) ?? DEFAULT_LOCALE
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const locale = readLocale((await cookies()).get("abs-language")?.value)
+
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body className={inter.className}>
         <SeoJsonLd />
         <Providers>
