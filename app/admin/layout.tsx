@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session-server"
+import { getAdminSession, getSession } from "@/lib/session-server"
 import { AdminShell } from "@/components/admin-portal/admin-shell"
 
 /**
@@ -12,10 +12,15 @@ import { AdminShell } from "@/components/admin-portal/admin-shell"
  * candidatures (références et noms) à un visiteur déconnecté, alors que
  * `/admin/admissions`, qui vérifiait, refusait l'accès.
  *
- * `getSession()` lit la session maison en base et écarte les comptes
- * désactivés ; le rôle est vérifié ici parce qu'un visiteur connecté non-admin
- * voit le même refus que sur admissions, et un visiteur anonyme part vers
- * `/login` plutôt que de rester sur une page vide.
+ * `getAdminSession()` lit la session maison en base et n'en renvoie une que si
+ * son porteur a le rôle admin (les comptes désactivés sont déjà écartés par
+ * `getSession()`) : c'est le même contrôle que `/admin/admissions` utilise, une
+ * seule définition pour les deux.
+ *
+ * Un refus n'est pas toujours anonyme : un visiteur connecté non-admin voit la
+ * même carte « Accès réservé » que sur admissions, tandis qu'un visiteur sans
+ * session part vers `/login`. La seconde lecture ne se fait que dans ce cas, si
+ * bien qu'un admin paie une seule requête.
  */
 export const dynamic = "force-dynamic"
 
@@ -24,11 +29,13 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode
 }) {
-  const user = await getSession()
+  const admin = await getAdminSession()
 
-  if (!user) redirect("/login")
+  if (!admin) {
+    // Distinguer « pas connecté » de « connecté sans le rôle » coûte une
+    // seconde lecture, uniquement sur le chemin de refus.
+    if (!(await getSession())) redirect("/login")
 
-  if (user.role !== "admin") {
     return (
       <div className="mx-auto max-w-md mt-16">
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
