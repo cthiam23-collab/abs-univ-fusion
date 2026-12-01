@@ -20,7 +20,9 @@ export function Attendance() {
   const { t } = useLanguage()
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
   const [selectedCourse, setSelectedCourse] = useState<string>("all")
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date())
+  // No day selected at first: filtering on today hid every record that was not
+  // from today, so a student with attendance saw "0.0%" and an empty table.
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
 
   useEffect(() => {
     const fetchAttendance = async () => {
@@ -46,11 +48,13 @@ export function Attendance() {
 
   const courses = ["all", ...new Set(attendanceRecords.map((record) => record.courseCode))]
 
-  const filteredRecords = attendanceRecords.filter(
-    (record) =>
-      (selectedCourse === "all" || record.courseCode === selectedCourse) &&
-      (!selectedDate || new Date(record.date).toDateString() === selectedDate.toDateString()),
+  const courseRecords = attendanceRecords.filter(
+    (record) => selectedCourse === "all" || record.courseCode === selectedCourse,
   )
+
+  const filteredRecords = selectedDate
+    ? courseRecords.filter((record) => new Date(record.date).toDateString() === selectedDate.toDateString())
+    : courseRecords
 
   const calculateAttendanceRate = (records: AttendanceRecord[]) => {
     const totalClasses = records.length
@@ -58,7 +62,9 @@ export function Attendance() {
     return totalClasses > 0 ? (attendedClasses / totalClasses) * 100 : 0
   }
 
-  const attendanceRate = calculateAttendanceRate(filteredRecords)
+  // The rate covers the whole course, not the day picked in the calendar below:
+  // otherwise it reads 0% or 100% depending on which day is selected.
+  const attendanceRate = calculateAttendanceRate(courseRecords)
 
   return (
     <div className="space-y-6">
