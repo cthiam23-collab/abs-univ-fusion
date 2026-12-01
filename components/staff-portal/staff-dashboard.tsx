@@ -15,7 +15,13 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
     unreadMessages: number
   } | null>(null)
 
+  const isStaff = user.role === "admin" || user.role === "staff" || user.role === "teacher"
+
   useEffect(() => {
+    // A wrong-role visitor gets the refusal below; don't spend a request (and a
+    // 401 round trip) finding that out.
+    if (!isStaff) return
+
     const fetchStaffData = async () => {
       try {
         const res = await fetch("/api/staff")
@@ -26,14 +32,16 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
       }
     }
     fetchStaffData()
-  }, [])
+  }, [isStaff])
+
+  // Before the data branch: the other way round, a wrong-role visitor sat on
+  // "Loading..." until the API answered 401 — and forever if it never did.
+  if (!isStaff) {
+    return <div>Unauthorized access. Please log in as a staff member.</div>
+  }
 
   if (!staffData) {
     return <div>Loading...</div>
-  }
-
-  if (!user.role || !["admin", "staff", "teacher"].includes(user.role)) {
-    return <div>Unauthorized access. Please log in as a staff member.</div>
   }
 
   return (

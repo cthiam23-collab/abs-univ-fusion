@@ -16,7 +16,13 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
     unreadMessages: number
   } | null>(null)
 
+  const isParent = user.role === "parent"
+
   useEffect(() => {
+    // A wrong-role visitor gets the refusal below; don't spend a request (and a
+    // 401 round trip) finding that out.
+    if (!isParent) return
+
     const fetchParentData = async () => {
       try {
         const res = await fetch("/api/parent")
@@ -27,14 +33,16 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
       }
     }
     fetchParentData()
-  }, [])
+  }, [isParent])
+
+  // Before the data branch: the other way round, a wrong-role visitor sat on
+  // "Loading..." until the API answered 401 — and forever if it never did.
+  if (!isParent) {
+    return <div>Unauthorized access. Please log in as a parent.</div>
+  }
 
   if (!parentData) {
     return <div>Loading...</div>
-  }
-
-  if (user.role !== "parent") {
-    return <div>Unauthorized access. Please log in as a parent.</div>
   }
 
   return (
