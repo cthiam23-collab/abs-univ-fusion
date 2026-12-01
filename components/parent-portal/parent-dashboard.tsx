@@ -11,10 +11,11 @@ import type { SessionUser } from "@/lib/session-server"
 export function ParentDashboard({ user }: { user: SessionUser }) {
   const [parentData, setParentData] = useState<{
     childrenCount: number
-    averageGPA: number
+    averageScore: number | null
     outstandingBalance: number
     unreadMessages: number
   } | null>(null)
+  const [loadError, setLoadError] = useState(false)
 
   const isParent = user.role === "parent"
 
@@ -26,10 +27,12 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
     const fetchParentData = async () => {
       try {
         const res = await fetch("/api/parent")
+        if (!res.ok) throw new Error(`parent data request failed (${res.status})`)
         const data = await res.json()
         setParentData(data)
       } catch (error) {
         console.error("Error fetching parent data:", error)
+        setLoadError(true)
       }
     }
     fetchParentData()
@@ -39,6 +42,11 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
   // "Loading..." until the API answered 401 — and forever if it never did.
   if (!isParent) {
     return <div>Unauthorized access. Please log in as a parent.</div>
+  }
+
+  // A failed request must not leave the cards showing blanks or zeros.
+  if (loadError) {
+    return <div>Unable to load your parent data. Please try again.</div>
   }
 
   if (!parentData) {
@@ -70,7 +78,12 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p>Average GPA: {parentData.averageGPA}</p>
+          <p>
+            Average score:{" "}
+            {parentData.averageScore === null
+              ? "not available yet — no grades recorded"
+              : `${parentData.averageScore}%`}
+          </p>
           <Link href="/parent/academic-progress">
             <Button className="mt-4 w-full">View Progress</Button>
           </Link>

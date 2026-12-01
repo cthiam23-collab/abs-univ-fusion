@@ -1,6 +1,17 @@
 import { NextResponse } from "next/server"
+import { sql } from "@/lib/db"
 import { getAuthSession } from "@/lib/session-server"
 
+/**
+ * What a parent's own records actually hold.
+ *
+ * The parent/child link is `students.parent_id`; fees and grades hang off the
+ * student, payments off the fee, messages off the user. Nothing here is
+ * inferred: a parent with no linked student gets zeroes, and `averageScore`
+ * stays null until a child has a scored grade. `grades` stores a mark out of
+ * 100 plus a letter (`grade_scale` A–F) — the schema has no GPA scale, so this
+ * endpoint reports the average mark instead of inventing a GPA.
+ */
 export async function GET() {
   const session = await getAuthSession()
 
@@ -8,13 +19,52 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  // Simulate fetching parent data from a database
-  const parentData = {
-    childrenCount: 2,
-    averageGPA: 3.5,
-    outstandingBalance: 1000,
-    unreadMessages: 5,
-  }
+  const parentId = session.user.id
 
-  return NextResponse.json(parentData)
+  const [children] = await sql`
+    SELECT count(*)::int AS count
+    FROM students
+    WHERE parent_id = ${parentId}
+  `
+
+  // Billed = every fee of every linked student; paid = completed payments on
+  // those fees. A pending or failed payment is not money received.
+  const [balance] = await sql`
+    SELECT
+      COALESCE((
+        SELECT SUM(f.amount)
+        FROM fees f
+        JOIN students s ON s.id = f.student_id
+        WHERE s.parent_id = ${parentId}
+      ), 0) AS billed,
+      COALESCE((
+        SELECT SUM(p.amount)
+        FROM payments p
+        JOIN fees f ON f.id = p.fee_id
+        JOIN students s ON s.id = f.student_id
+        WHERE s.parent_id = ${parentId} AND p.status = 'completed'
+      ), 0) AS paid
+  `
+
+  const [grades] = await sql`
+    SELECT AVG(g.score) AS average
+    FROM grades g
+    JOIN students s ON s.id = g.student_id
+    WHERE s.parent_id = ${parentId} AND g.score IS NOT NULL
+  `
+
+  const [inbox] = await sql`
+    SELECT count(*)::int AS unread
+    FROM messages
+    WHERE recipient_id = ${parentId} AND is_read IS NOT TRUE
+  `
+
+  const outstanding = Math.max(0, Number(balance.billed) - Number(balance.paid))
+
+  return NextResponse.json({
+    childrenCount: children.count,
+    averageScore: grades.average === null ? null : Math.round(Number(grades.average) * 10) / 10,
+    outstandingBalance: outstanding,
+    unreadMessages: inbox.unread,
+  })
 }
