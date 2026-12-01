@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { sql } from "@/lib/db"
+import { getAdminSession } from "@/lib/session-server"
 import {
   ArrowRight,
   ClipboardCheck,
@@ -56,6 +57,13 @@ const DEPARTMENT_LABELS: Record<string, string> = {
 }
 
 export default async function AdminDashboard() {
+  // Le layout `/admin` refuse déjà les non-admins, mais un layout ne peut pas
+  // empêcher le rendu du segment `page` : sa charge RSC partait quand même dans
+  // la réponse, références et noms de candidats compris. On court-circuite donc
+  // avant les requêtes.
+  const admin = await getAdminSession()
+  if (!admin) return null
+
   const stats = await getStats()
 
   if (!stats.ok) {
