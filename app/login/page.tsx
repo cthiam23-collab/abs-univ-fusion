@@ -107,6 +107,12 @@ export default function LoginPage() {
             )}
           </Button>
 
+          <div className="text-center text-sm">
+            <Link href="/forgot-password" className="text-blue-600 hover:underline font-medium">
+              Mot de passe oublié ?
+            </Link>
+          </div>
+
           <div className="text-center text-sm text-gray-600 mt-4">
             Don't have an account?{" "}
             <Link href="/register" className="text-blue-600 hover:underline font-medium">
