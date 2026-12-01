@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Progress } from "@/components/ui/progress"
 import { toast } from "@/components/ui/use-toast"
+import { toGradeRows } from "@/lib/student-records"
 
 interface Grade {
   courseCode: string
@@ -21,7 +22,9 @@ export function Grades() {
   const { t } = useLanguage()
   const [grades, setGrades] = useState<Grade[]>([])
   const [selectedSemester, setSelectedSemester] = useState<string>("all")
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear())
+  // 0 is "all years": `academic_year` holds "2025-2026", so defaulting to the
+  // calendar year hid every row that was not from the second half of the range.
+  const [selectedYear, setSelectedYear] = useState<number>(0)
 
   useEffect(() => {
     const fetchGrades = async () => {
@@ -29,7 +32,7 @@ export function Grades() {
         const response = await fetch("/api/grades")
         if (!response.ok) throw new Error("Failed to fetch grades")
         const data = await response.json()
-        setGrades(data)
+        setGrades(toGradeRows(data))
       } catch (error) {
         console.error("Error fetching grades:", error)
         toast({

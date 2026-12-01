@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Calendar } from "@/components/ui/calendar"
 import { toast } from "@/components/ui/use-toast"
+import { toAttendanceRows } from "@/lib/student-records"
 
 interface AttendanceRecord {
   courseCode: string
@@ -27,7 +28,9 @@ export function Attendance() {
         const response = await fetch("/api/attendance")
         if (!response.ok) throw new Error("Failed to fetch attendance records")
         const data = await response.json()
-        setAttendanceRecords(data)
+        // The route answers { data: [...] } with database columns; mapping them
+        // here keeps `records.map()` below from throwing on a real session.
+        setAttendanceRecords(toAttendanceRows(data))
       } catch (error) {
         console.error("Error fetching attendance records:", error)
         toast({

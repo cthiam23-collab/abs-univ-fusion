@@ -133,11 +133,11 @@ export function CourseEvaluations() {
         </Dialog>
 
         <Image
-          src="/images/course-evaluation.jpg"
+          src="/images/gallery/IMG-20250216-WA0034.jpg"
           alt="Course Evaluation"
           width={800}
           height={400}
-          className="rounded-lg mt-6"
+          className="rounded-lg mt-6 object-cover"
         />
       </CardContent>
     </Card>

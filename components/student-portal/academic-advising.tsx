@@ -173,11 +173,11 @@ export function AcademicAdvising() {
       </div>
 
       <Image
-        src="/images/academic-advising.jpg"
+        src="/images/gallery/IMG-20250216-WA0030.jpg"
         alt="Academic Advising"
         width={800}
         height={400}
-        className="rounded-lg mt-4"
+        className="rounded-lg mt-4 object-cover"
       />
     </div>
   )

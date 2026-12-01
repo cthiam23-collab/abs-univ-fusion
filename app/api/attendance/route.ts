@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     let query = `
       SELECT a.*, s.admission_number, u.full_name, 
-             cl.name as class_name, sub.name as subject_name
+             cl.name as class_name, sub.name as subject_name, sub.code as subject_code
       FROM attendance a
       JOIN students s ON a.student_id = s.id
       JOIN users u ON s.user_id = u.id
@@ -39,6 +39,13 @@ export async function GET(request: NextRequest) {
     if (classId) {
       query += ` AND a.class_id = $${params.length + 1}`
       params.push(classId)
+    }
+
+    // A student sees only their own rows: the query was filtered by URL
+    // parameters alone, so any signed-in account read every student's record.
+    if (session.user.role === "student") {
+      query += ` AND s.user_id = $${params.length + 1}`
+      params.push(session.user.id)
     }
 
     query += ` ORDER BY a.attendance_date DESC LIMIT 1000`

@@ -36,11 +36,11 @@ export function StudentDashboard() {
         </CardHeader>
         <CardContent>
           <Image
-            src="/images/student-dashboard-banner.jpg"
+            src="/images/campus/african-business-school-campus.jpg"
             alt="Student Dashboard Banner"
             width={1200}
             height={300}
-            className="rounded-lg"
+            className="h-[300px] w-full rounded-lg object-cover"
             priority
           />
         </CardContent>

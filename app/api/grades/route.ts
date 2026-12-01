@@ -17,7 +17,8 @@ export async function GET(request: NextRequest) {
 
     let query = `
       SELECT g.*, s.admission_number, u.full_name as student_name,
-             sub.name as subject_name, e.name as exam_name
+             sub.name as subject_name, sub.code as subject_code,
+             sub.credits as subject_credits, e.name as exam_name
       FROM grades g
       JOIN students s ON g.student_id = s.id
       JOIN users u ON s.user_id = u.id
@@ -45,6 +46,12 @@ export async function GET(request: NextRequest) {
     if (academicYear) {
       query += ` AND g.academic_year = $${params.length + 1}`
       params.push(academicYear)
+    }
+
+    // A student sees only their own rows (see the note in /api/attendance).
+    if (session.user.role === "student") {
+      query += ` AND s.user_id = $${params.length + 1}`
+      params.push(session.user.id)
     }
 
     const grades = await sql(query, params)

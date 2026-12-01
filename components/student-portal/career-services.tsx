@@ -181,11 +181,11 @@ export function CareerServices() {
       </TabsContent>
 
       <Image
-        src="/images/career-services.jpg"
+        src="/images/gallery/IMG-20250216-WA0060.jpg"
         alt="Career Services"
         width={800}
         height={400}
-        className="rounded-lg mt-4"
+        className="rounded-lg mt-4 object-cover"
       />
     </Tabs>
   )

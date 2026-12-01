@@ -41,6 +41,13 @@ export function FinancialAid() {
         ])
 
         if (!aidResponse.ok || !scholarshipResponse.ok || !tuitionResponse.ok) {
+          // Financial aid, scholarships and tuition have no backend yet: the
+          // routes answer 404. That is an empty module, not a failure, and must
+          // not look like one on the support tab.
+          if ([aidResponse, scholarshipResponse, tuitionResponse].some((response) => response.status === 404)) {
+            return
+          }
+
           throw new Error("Failed to fetch financial data")
         }
 

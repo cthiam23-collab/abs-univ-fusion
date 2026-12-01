@@ -30,6 +30,9 @@ export function ExtracurricularActivities() {
       try {
         const response = await fetch("/api/extracurricular-activities")
         if (!response.ok) {
+          // No backend for this module yet (the route answers 404): show the
+          // empty table instead of an error toast.
+          if (response.status === 404) return
           throw new Error("Failed to fetch activities")
         }
         const data = await response.json()
@@ -157,11 +160,11 @@ export function ExtracurricularActivities() {
       </Dialog>
 
       <Image
-        src="/images/extracurricular-activities.jpg"
+        src="/images/gallery/IMG-20250216-WA0059.jpg"
         alt="Extracurricular Activities"
         width={800}
         height={400}
-        className="rounded-lg"
+        className="rounded-lg object-cover"
       />
     </div>
   )

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/use-toast"
 import Image from "next/image"
@@ -72,12 +72,18 @@ export function StudentProfile() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(profile),
+        body: JSON.stringify({ phoneNumber: profile.phoneNumber }),
       })
 
       if (!response.ok) {
         throw new Error("Failed to update student profile")
       }
+
+      // Only the phone number is writable: program, year and the student number
+      // come from the academic record. Replacing the state with what the server
+      // stored keeps the card honest after a save.
+      const updated = await response.json()
+      setProfile(updated)
 
       setIsEditing(false)
       toast({
@@ -115,7 +121,6 @@ export function StudentProfile() {
             <TabsContent value="personal">
               <div className="flex items-center space-x-4 mb-6">
                 <Avatar className="h-20 w-20">
-                  <AvatarImage src="/images/student-avatar.jpg" alt={profile.name} />
                   <AvatarFallback>
                     {profile.name
                       .split(" ")
@@ -132,7 +137,7 @@ export function StudentProfile() {
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" name="email" value={profile.email} disabled={!isEditing} onChange={handleChange} />
+                  <Input id="email" name="email" value={profile.email} disabled onChange={handleChange} />
                 </div>
                 <div>
                   <Label htmlFor="dateOfBirth">Date of Birth</Label>
@@ -140,7 +145,7 @@ export function StudentProfile() {
                     id="dateOfBirth"
                     name="dateOfBirth"
                     value={profile.dateOfBirth}
-                    disabled={!isEditing}
+                    disabled
                     onChange={handleChange}
                   />
                 </div>
@@ -160,7 +165,7 @@ export function StudentProfile() {
                     id="address"
                     name="address"
                     value={profile.address}
-                    disabled={!isEditing}
+                    disabled
                     onChange={handleChange}
                   />
                 </div>
@@ -170,7 +175,7 @@ export function StudentProfile() {
                     id="emergencyContact"
                     name="emergencyContact"
                     value={profile.emergencyContact}
-                    disabled={!isEditing}
+                    disabled
                     onChange={handleChange}
                   />
                 </div>
@@ -192,13 +197,13 @@ export function StudentProfile() {
                     id="program"
                     name="program"
                     value={profile.program}
-                    disabled={!isEditing}
+                    disabled
                     onChange={handleChange}
                   />
                 </div>
                 <div>
                   <Label htmlFor="year">Year</Label>
-                  <Input id="year" name="year" value={profile.year} disabled={!isEditing} onChange={handleChange} />
+                  <Input id="year" name="year" value={profile.year} disabled onChange={handleChange} />
                 </div>
               </div>
             </TabsContent>
@@ -219,7 +224,13 @@ export function StudentProfile() {
         </CardContent>
       </Card>
 
-      <Image src="/images/student-profile.jpg" alt="Student Profile" width={800} height={400} className="rounded-lg" />
+      <Image
+        src="/images/gallery/IMG-20250216-WA0015.jpg"
+        alt="Student Profile"
+        width={800}
+        height={400}
+        className="rounded-lg object-cover"
+      />
     </div>
   )
 }

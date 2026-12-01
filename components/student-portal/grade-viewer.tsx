@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
+import { toGradeRows } from "@/lib/student-records"
 import Image from "next/image"
 
 interface Grade {
@@ -28,7 +29,7 @@ export function GradeViewer() {
           throw new Error("Failed to fetch grades")
         }
         const data = await response.json()
-        setGrades(data)
+        setGrades(toGradeRows(data))
       } catch (error) {
         console.error("Error fetching grades:", error)
         toast({
@@ -121,7 +122,13 @@ export function GradeViewer() {
         </CardContent>
       </Card>
 
-      <Image src="/images/grade-viewer.jpg" alt="Grade Viewer" width={800} height={400} className="rounded-lg" />
+      <Image
+        src="/images/gallery/IMG-20250216-WA0021.jpg"
+        alt="Grade Viewer"
+        width={800}
+        height={400}
+        className="rounded-lg object-cover"
+      />
     </div>
   )
 }
