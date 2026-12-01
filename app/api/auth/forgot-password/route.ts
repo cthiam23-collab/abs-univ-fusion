@@ -8,6 +8,24 @@ import { passwordResetEmail, sendMail } from "@/lib/mailer"
  * La réponse est identique que l'adresse existe ou non, et quelle que soit
  * l'erreur interne une fois la requête acceptée : sinon la page devient un
  * annuaire (« ce compte existe-t-il ? ») pour un visiteur non authentifié.
+ *
+ * Deux limites se superposent ici, et une réponse identique est ce qui les
+ * rend compatibles :
+ *
+ *  - **par IP**, `rateLimit` ci-dessous : 5 demandes par 15 minutes. Elle
+ *    protège le serveur et le SMTP, et se déclenche avant toute lecture de la
+ *    base — un 429 avec `Retry-After` ne dit donc rien sur l'existence du
+ *    compte, seulement que l'appelant a trop appelé ;
+ *  - **par compte**, le cooldown de `RESET_COOLDOWN_MINUTES` dans
+ *    `createPasswordReset` : un lien au plus toutes les 5 minutes pour une
+ *    même adresse. Il s'applique quelle que soit l'IP d'origine, donc il arrête
+ *    un bombardement réparti sur plusieurs réseaux que la limite par IP laisse
+ *    passer.
+ *
+ * Le plafond réel d'un compte est le plus contraignant des deux. Une demande
+ * écartée par le cooldown n'envoie rien et ne remplace pas le lien précédent,
+ * mais répond exactement comme un envoi : la différence ne doit être visible
+ * que dans la boîte de réception, jamais dans la réponse HTTP.
  */
 function genericResponse() {
   return NextResponse.json({
@@ -54,8 +72,16 @@ export async function POST(request: NextRequest) {
 
     if (rows.length > 0) {
       const user = rows[0] as { id: string; email: string; full_name: string }
-      const { token } = await createPasswordReset(user.id, ip)
-      const resetUrl = `${baseUrl(request)}/reset-password?token=${encodeURIComponent(token)}`
+      const created = await createPasswordReset(user.id, ip)
+
+      // Compte déjà servi il y a moins de RESET_COOLDOWN_MINUTES : aucun envoi,
+      // et surtout aucun `console` qui confirmerait l'existence du compte dans
+      // les journaux. La réponse reste la réponse générique, plus bas.
+      if ("cooldown" in created) {
+        return genericResponse()
+      }
+
+      const resetUrl = `${baseUrl(request)}/reset-password?token=${encodeURIComponent(created.token)}`
 
       // L'envoi ne bloque pas la réponse : le temps de réponse ne doit pas
       // trahir l'existence du compte (SMTP lent = adresse valide).
