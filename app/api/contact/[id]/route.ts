@@ -1,27 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
+import { getAdminSession } from "@/lib/session-server"
 
 const ALLOWED_STATUSES = ["new", "read", "answered", "archived"]
 
-async function requireAdmin(request: NextRequest): Promise<boolean> {
-  const token = request.cookies.get("session_token")?.value
-  if (!token) return false
-
-  const rows = await sql`
-    SELECT u.id
-    FROM sessions s
-    JOIN users u ON u.id = s.user_id
-    WHERE s.token = ${token}
-      AND s.expires_at > now()
-      AND u.role = 'admin'
-    LIMIT 1
-  `
-  return rows.length > 0
-}
-
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    if (!(await requireAdmin(request))) {
+    if (!(await getAdminSession())) {
       return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 })
     }
 

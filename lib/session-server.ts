@@ -1,11 +1,12 @@
 import { cookies } from "next/headers"
 import { sql } from "@/lib/db"
+import type { UserRole } from "@/lib/types/user"
 
 export type SessionUser = {
   id: string
   email: string
   full_name: string
-  role: string
+  role: UserRole
 }
 
 /**
@@ -42,8 +43,22 @@ export async function getSession(): Promise<SessionUser | null> {
   }
 }
 
+/**
+ * The same session, restricted to an active admin.
+ *
+ * It lives here rather than next to `/admin/admissions` because the admin API
+ * routes need it too: the hand-written copies they used to carry joined
+ * `sessions`/`users` themselves and forgot `u.is_active`, so a deactivated
+ * admin kept write access. Everything that gates on the admin role goes
+ * through this function, so the check exists once.
+ */
+export async function getAdminSession(): Promise<SessionUser | null> {
+  const user = await getSession()
+  return user?.role === "admin" ? user : null
+}
+
 export type AuthSession = {
-  user: { id: string; email: string; name: string; role: string }
+  user: { id: string; email: string; name: string; role: UserRole }
 }
 
 /**

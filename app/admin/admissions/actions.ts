@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { sql } from "@/lib/db"
-import { getAdminSession } from "./auth"
+import { getAdminSession } from "@/lib/session-server"
 
 const APPLICATION_STATUSES = ["submitted", "in_review", "interview", "accepted", "rejected", "waitlist"]
 const MESSAGE_STATUSES = ["new", "read", "answered", "archived"]

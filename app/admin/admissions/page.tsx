@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { buildMetadata } from "@/lib/seo"
 import { sql } from "@/lib/db"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { getAdminSession } from "./auth"
+import { getAdminSession } from "@/lib/session-server"
 import { updateApplicationStatus, updateApplicationNotes, updateMessageStatus } from "./actions"
 
 export const metadata: Metadata = buildMetadata({
