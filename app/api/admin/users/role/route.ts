@@ -28,6 +28,35 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "userId or email is required" }, { status: 400 })
     }
 
+    // Mêmes garde-fous que `PUT /api/admin/users/[id]` : la liste des comptes
+    // change maintenant un rôle en un clic, et cette voie ne doit pas permettre à
+    // un admin de se retirer le sien ni de rétrograder le dernier admin actif —
+    // plus personne ne pourrait alors attribuer de rôle.
+    const target = userId
+      ? await sql`SELECT id, role FROM users WHERE id = ${userId}`
+      : await sql`SELECT id, role FROM users WHERE lower(email) = lower(${email})`
+
+    if (target.length === 0) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 })
+    }
+
+    const current = target[0] as { id: string; role: string }
+    if (role !== "admin") {
+      if (current.id === session.user.id) {
+        return NextResponse.json({ error: "You cannot remove your own admin role." }, { status: 400 })
+      }
+      if (current.role === "admin") {
+        const [{ count }] = await sql`
+          SELECT count(*)::int AS count
+          FROM users
+          WHERE role = 'admin' AND is_active = true AND id <> ${current.id}
+        `
+        if (count === 0) {
+          return NextResponse.json({ error: "Cannot demote the last admin." }, { status: 400 })
+        }
+      }
+    }
+
     // Le rôle change mais les sessions en cours ne sont pas touchées : getSession()
     // relit `users` à chaque requête, donc un jeton existant prend le nouveau rôle
     // immédiatement.

@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useToast } from "@/components/ui/use-toast"
@@ -30,15 +29,6 @@ interface AdminUser {
 
 const PAGE_SIZE = 10
 
-const roleBadgeClass: Record<UserRole, string> = {
-  admin: "bg-red-100 text-red-800",
-  staff: "bg-gray-100 text-gray-800",
-  teacher: "bg-blue-100 text-blue-800",
-  student: "bg-green-100 text-green-800",
-  parent: "bg-amber-100 text-amber-800",
-  external_partner: "bg-purple-100 text-purple-800",
-}
-
 export default function UsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [total, setTotal] = useState(0)
@@ -48,6 +38,7 @@ export default function UsersPage() {
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all")
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
   const [saving, setSaving] = useState(false)
+  const [changingRoleFor, setChangingRoleFor] = useState<string | null>(null)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -108,6 +99,45 @@ export default function UsersPage() {
       })
     } finally {
       setSaving(false)
+    }
+  }
+
+  /**
+   * Changement de rôle depuis la liste, sans ouvrir la fiche : c'est le chemin
+   * qui accorde `external_partner`, rôle qu'aucune inscription ne peut donner.
+   * L'affichage bouge d'abord (la ligne ne clignote pas), et revient en arrière
+   * si l'API refuse — un refus arrive pour de vrai, par exemple quand on tente de
+   * se retirer son propre rôle d'admin.
+   */
+  const changeRole = async (user: AdminUser, role: UserRole) => {
+    if (role === user.role) return
+    const previous = user.role
+    setChangingRoleFor(user.id)
+    setUsers((current) => current.map((u) => (u.id === user.id ? { ...u, role } : u)))
+
+    try {
+      const response = await fetch("/api/admin/users/role", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user.id, role }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to change role")
+      }
+      toast({
+        title: "Role updated",
+        description: `${user.email} is now ${ROLE_LABELS[role]}.`,
+      })
+    } catch (error) {
+      setUsers((current) => current.map((u) => (u.id === user.id ? { ...u, role: previous } : u)))
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to change role.",
+        variant: "destructive",
+      })
+    } finally {
+      setChangingRoleFor(null)
     }
   }
 
@@ -181,9 +211,23 @@ export default function UsersPage() {
               <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>
-                <Badge variant="outline" className={roleBadgeClass[user.role]}>
-                  {ROLE_LABELS[user.role]}
-                </Badge>
+                <Select
+                  value={user.role}
+                  onValueChange={(role) => void changeRole(user, role as UserRole)}
+                  disabled={changingRoleFor === user.id}
+                >
+                  <SelectTrigger className="h-8 w-[190px]" aria-label={`Role for ${user.email}`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ASSIGNABLE_ROLES.map((role) => (
+                      <SelectItem key={role} value={role}>
+                        {ROLE_LABELS[role]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {changingRoleFor === user.id && <p className="mt-1 text-xs text-muted-foreground">Saving…</p>}
               </TableCell>
               <TableCell>{user.isActive ? "Active" : "Inactive"}</TableCell>
               <TableCell>
