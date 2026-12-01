@@ -29,3 +29,14 @@ export const sql: any = (stringsOrQuery: any, ...values: any[]) => {
   }
   return client(stringsOrQuery, ...values)
 }
+
+/**
+ * Le client brut, pour les rares cas où plusieurs instructions doivent former
+ * une seule transaction : `sqlClient.begin(async (tx) => { … })`.
+ *
+ * `sql` reste la voie normale (une instruction, autocommit). Une transaction
+ * n'est nécessaire que lorsqu'une décision lue en base doit tenir jusqu'à
+ * l'écriture qui en dépend — c'est le cas du cooldown de réinitialisation, où
+ * le verrou posé sur la ligne `users` doit couvrir la lecture puis l'insertion.
+ */
+export const sqlClient = client

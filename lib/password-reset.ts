@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "crypto"
 import bcrypt from "bcryptjs"
-import { sql } from "@/lib/db"
+import { sql, sqlClient } from "@/lib/db"
 
 /** Durée de vie d'un lien de réinitialisation. */
 export const RESET_TTL_MINUTES = 60
@@ -39,11 +39,13 @@ export type CreatedPasswordReset =
  * Crée un jeton pour cet utilisateur et retourne le jeton **en clair**, à mettre
  * dans le lien envoyé par email. La base ne garde que son SHA-256.
  *
- * Le cooldown et l'insertion sont **une seule instruction** : `INSERT … SELECT
- * … WHERE NOT EXISTS` ne pose la ligne que si aucune demande récente n'existe
- * pour ce compte. Deux requêtes simultanées ne peuvent donc pas envoyer deux
- * emails — celle qui perd la course ne voit pas de ligne à insérer. Un contrôle
- * séparé (SELECT puis INSERT) laisserait passer les deux.
+ * Cooldown et insertion tiennent dans **une transaction verrouillée sur la ligne
+ * `users` du compte** (`SELECT … FOR UPDATE`). La raison est concrète : un
+ * `INSERT … WHERE NOT EXISTS` seul ne suffit pas ici. Sous READ COMMITTED, deux
+ * requêtes simultanées prennent chacune leur instantané avant que l'autre ait
+ * écrit, ne voient donc aucune demande récente, et insèrent toutes les deux —
+ * deux emails pour un seul clic. Le verrou de ligne les sérialise : la seconde
+ * attend le commit de la première, relit, voit la ligne et repart en cooldown.
  *
  * Les jetons non consommés du même utilisateur sont invalidés : demander un
  * nouveau lien doit casser l'ancien, sinon un lien égaré reste utilisable. Une
@@ -58,25 +60,34 @@ export async function createPasswordReset(
   const token = randomBytes(32).toString("hex")
   const expiresAt = new Date(Date.now() + RESET_TTL_MINUTES * 60 * 1000)
 
-  const inserted = await sql`
-    INSERT INTO password_resets (user_id, token_hash, expires_at, requested_ip)
-    SELECT ${userId}, ${hashToken(token)}, ${expiresAt}, ${requestedIp}
-    WHERE NOT EXISTS (
+  const created = await sqlClient.begin(async (tx: any) => {
+    // Sérialise les demandes du même compte. La ligne existe toujours : elle a
+    // été lue juste avant par l'appelant.
+    await tx`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`
+
+    const recent = await tx`
       SELECT 1 FROM password_resets
       WHERE user_id = ${userId}
         AND created_at > now() - (${RESET_COOLDOWN_MINUTES} * interval '1 minute')
-    )
-    RETURNING id
-  `
+      LIMIT 1
+    `
+    if (recent.length > 0) return null
 
-  if (inserted.length === 0) return { cooldown: true }
+    const inserted = await tx`
+      INSERT INTO password_resets (user_id, token_hash, expires_at, requested_ip)
+      VALUES (${userId}, ${hashToken(token)}, ${expiresAt}, ${requestedIp})
+      RETURNING id
+    `
 
-  await sql`
-    UPDATE password_resets SET used_at = now()
-    WHERE user_id = ${userId} AND used_at IS NULL AND id <> ${inserted[0].id}
-  `
+    await tx`
+      UPDATE password_resets SET used_at = now()
+      WHERE user_id = ${userId} AND used_at IS NULL AND id <> ${inserted[0].id}
+    `
 
-  return { token, expiresAt }
+    return inserted[0].id as string
+  })
+
+  return created ? { token, expiresAt } : { cooldown: true }
 }
 
 export type ResetOutcome =
