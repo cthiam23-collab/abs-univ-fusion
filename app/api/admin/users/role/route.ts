@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 import { ASSIGNABLE_ROLES } from "@/lib/roles"
 
@@ -10,8 +10,8 @@ import { ASSIGNABLE_ROLES } from "@/lib/roles"
  */
 
 export async function PATCH(request: Request) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -42,7 +42,7 @@ export async function PATCH(request: Request) {
 
     const current = target[0] as { id: string; role: string }
     if (role !== "admin") {
-      if (current.id === session.user.id) {
+      if (current.id === session.id) {
         return NextResponse.json({ error: "You cannot remove your own admin role." }, { status: 400 })
       }
       if (current.role === "admin") {

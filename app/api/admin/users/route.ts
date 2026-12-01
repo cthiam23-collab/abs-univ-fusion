@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession } from "@/lib/session-server"
 import { isAssignableRole } from "@/lib/roles"
 
 const PAGE_SIZE = 10
@@ -13,8 +13,8 @@ const PAGE_SIZE = 10
  * `/api/admin/users/[id]`.
  */
 export async function GET(request: Request) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -76,8 +76,8 @@ export async function GET(request: Request) {
  * l'envoi de mail n'est pas confirmé. L'écran ne propose plus ce bouton.
  */
 export async function POST() {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

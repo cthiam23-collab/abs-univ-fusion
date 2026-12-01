@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession } from "@/lib/session-server"
 
 // Simulated applicants data (replace with actual database operations in a real application)
 const applicants = [
@@ -30,9 +30,8 @@ const applicants = [
 ]
 
 export async function GET() {
-  const session = await getAuthSession()
-
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -40,9 +39,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getAuthSession()
-
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

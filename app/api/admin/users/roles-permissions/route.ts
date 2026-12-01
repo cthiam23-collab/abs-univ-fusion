@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession } from "@/lib/session-server"
 import type { UserRole, Permission, RolePermission } from "@/lib/types/user"
 
 // Simulated data (replace with actual database operations)
@@ -18,9 +18,8 @@ let rolePermissions: RolePermission[] = [
 ]
 
 export async function GET() {
-  const session = await getAuthSession()
-
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -28,9 +27,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getAuthSession()
-
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -43,9 +41,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await getAuthSession()
-
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 

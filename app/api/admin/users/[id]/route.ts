@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession } from "@/lib/session-server"
 import { isAssignableRole } from "@/lib/roles"
 
 /** Nombre d'administrateurs actifs, en excluant éventuellement un compte. */
@@ -14,8 +14,8 @@ async function otherActiveAdmins(excludeId: string): Promise<number> {
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -39,7 +39,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     // verrouillerait hors de l'écran d'administration), et le dernier admin actif
     // ne peut pas être rétrogradé, sinon plus personne ne peut attribuer de rôle.
     if (role !== undefined && role !== "admin") {
-      if (id === session.user.id) {
+      if (id === session.id) {
         return NextResponse.json(
           { error: "You cannot remove your own admin role." },
           { status: 400 },
@@ -79,15 +79,15 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getAuthSession()
-  if (!session || session.user.role !== "admin") {
+  const session = await getAdminSession()
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
   try {
     const { id } = await params
 
-    if (id === session.user.id) {
+    if (id === session.id) {
       return NextResponse.json({ error: "You cannot delete your own account." }, { status: 400 })
     }
 
