@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { positiveIntFromEnv, rateLimit, rateLimitByKey, tooManyRequests } from "@/lib/rate-limit"
+import { SESSION_COOKIE } from "@/lib/session-server"
 import bcrypt from "bcryptjs"
 
 // Same shape as the registration limiter: a shared campus address must not lock
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    response.cookies.set("session_token", token, {
+    response.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",

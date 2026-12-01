@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { rateLimit, tooManyRequests } from "@/lib/rate-limit"
 import { consumePasswordReset, MIN_PASSWORD_LENGTH } from "@/lib/password-reset"
+import { SESSION_COOKIE } from "@/lib/session-server"
 
 const LINK_INVALID = "Ce lien n'est plus valide. Demandez un nouveau lien de réinitialisation."
 
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json({ success: true })
     // Les sessions ont été supprimées en base ; on efface aussi le cookie pour
     // que le navigateur courant ne garde pas un jeton mort.
-    response.cookies.set("session_token", "", { path: "/", maxAge: 0 })
+    response.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 })
     return response
   } catch (error) {
     console.error("[reset-password]", error)

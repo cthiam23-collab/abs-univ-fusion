@@ -2,6 +2,15 @@ import { cookies } from "next/headers"
 import { sql } from "@/lib/db"
 import type { UserRole } from "@/lib/types/user"
 
+/**
+ * Nom du cookie qui porte le jeton de session du site.
+ *
+ * `/api/auth/login` le pose, `getSession()` le relit, `/api/auth/logout` et
+ * `/api/auth/reset-password` l'effacent : une seule constante pour que ces
+ * quatre endroits ne puissent pas diverger.
+ */
+export const SESSION_COOKIE = "session_token"
+
 export type SessionUser = {
   id: string
   email: string
@@ -23,7 +32,7 @@ export type SessionUser = {
  */
 export async function getSession(): Promise<SessionUser | null> {
   try {
-    const token = (await cookies()).get("session_token")?.value
+    const token = (await cookies()).get(SESSION_COOKIE)?.value
     if (!token) return null
 
     const rows = await sql`
@@ -68,6 +77,11 @@ export type AuthSession = {
  * returns null for everyone: the NextAuth route is gone and GoTrue never held a
  * site account. This keeps `session.user.role` / `session.user.id` working while
  * reading the cookie `/api/auth/login` sets.
+ *
+ * @deprecated Pont de compatibilité pour les routes écrites contre
+ * `getServerSession`. Le code neuf appelle `getSession()` — ou
+ * `getAdminSession()` pour un contrôle réservé aux administrateurs — et lit le
+ * `SessionUser` du site directement, sans passer par la forme next-auth.
  */
 export async function getAuthSession(): Promise<AuthSession | null> {
   const user = await getSession()
