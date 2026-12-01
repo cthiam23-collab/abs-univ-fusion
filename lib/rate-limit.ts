@@ -1,5 +1,7 @@
 /*
- * Limiteur de débit en mémoire (par IP + route).
+ * Limiteur de débit en mémoire (par IP + route), complété d'une dimension par
+ * clé libre — l'adresse e-mail — pour limiter une adresse quel que soit le
+ * réseau d'où elle arrive.
  * Suffisant en mono-instance ; pour un déploiement multi-instances,
  * remplacer par un store partagé (Redis/Upstash).
  */
@@ -26,22 +28,48 @@ export type RateLimitResult = {
   retryAfterSeconds: number
 }
 
-export function rateLimit(
-  request: Request,
-  options: { key: string; limit: number; windowMs: number },
-): RateLimitResult {
-  cleanup()
-  const ip =
+/**
+ * Un entier positif de l'environnement, ou `fallback` quand la variable est
+ * absente, vide ou illisible. Une faute de frappe retombe donc sur la valeur
+ * par défaut documentée au lieu de désactiver la limite (`0`).
+ *
+ * Les variables lues par les routes d'authentification :
+ *   REGISTER_RATE_LIMIT, REGISTER_RATE_WINDOW_MS, REGISTER_EMAIL_RATE_LIMIT,
+ *   LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_MS, LOGIN_EMAIL_RATE_LIMIT.
+ * La fenêtre de la dimension e-mail est celle de l'IP : une seule valeur par
+ * route, pour ne pas multiplier les réglages.
+ */
+export function positiveIntFromEnv(name: string, fallback: number): number {
+  const raw = process.env[name]
+  if (!raw) return fallback
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+/** L'adresse du client, telle que le proxy l'a posée dans X-Forwarded-For. */
+export function clientIp(request: Request): string {
+  return (
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
     "unknown"
-  const bucketKey = `${options.key}:${ip}`
+  )
+}
+
+/**
+ * Compte un accès pour `key`, sans y ajouter l'IP.
+ *
+ * C'est la brique de base : `rateLimit()` s'en sert avec l'adresse du client,
+ * et une route qui doit limiter un e-mail (ou les deux) l'appelle directement
+ * avec une clé qui ne contient pas l'IP.
+ */
+export function rateLimitByKey(key: string, options: { limit: number; windowMs: number }): RateLimitResult {
+  cleanup()
   const now = Date.now()
 
-  let bucket = buckets.get(bucketKey)
+  let bucket = buckets.get(key)
   if (!bucket || bucket.resetAt <= now) {
     bucket = { count: 0, resetAt: now + options.windowMs }
-    buckets.set(bucketKey, bucket)
+    buckets.set(key, bucket)
   }
 
   bucket.count += 1
@@ -54,6 +82,13 @@ export function rateLimit(
   }
 
   return { allowed: true, remaining: options.limit - bucket.count, retryAfterSeconds: 0 }
+}
+
+export function rateLimit(
+  request: Request,
+  options: { key: string; limit: number; windowMs: number },
+): RateLimitResult {
+  return rateLimitByKey(`${options.key}:${clientIp(request)}`, options)
 }
 
 /** Réponse 429 standard avec en-tête Retry-After. */

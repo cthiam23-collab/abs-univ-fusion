@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { rateLimit, tooManyRequests } from "@/lib/rate-limit"
+import { positiveIntFromEnv, rateLimit, rateLimitByKey, tooManyRequests } from "@/lib/rate-limit"
 import bcrypt from "bcryptjs"
 
 import { SELF_SERVICE_ROLES } from "@/lib/roles"
@@ -9,9 +9,16 @@ import { SELF_SERVICE_ROLES } from "@/lib/roles"
 // donc elle ne peut accorder qu'un rôle libre-service (voir lib/roles.ts).
 const ALLOWED_ROLES = SELF_SERVICE_ROLES
 
+// A computer room signs up from one address: the per-IP ceiling is generous and
+// configurable, and the per-address bucket below is what stops a single person
+// from creating accounts in a loop.
+const IP_LIMIT = positiveIntFromEnv("REGISTER_RATE_LIMIT", 40)
+const WINDOW_MS = positiveIntFromEnv("REGISTER_RATE_WINDOW_MS", 60 * 60 * 1000)
+const EMAIL_LIMIT = positiveIntFromEnv("REGISTER_EMAIL_RATE_LIMIT", 5)
+
 export async function POST(request: NextRequest) {
   try {
-    const limit = rateLimit(request, { key: "register", limit: 5, windowMs: 60 * 60 * 1000 })
+    const limit = rateLimit(request, { key: "register", limit: IP_LIMIT, windowMs: WINDOW_MS })
     if (!limit.allowed) return tooManyRequests(limit)
 
     const body = await request.json()
@@ -41,6 +48,14 @@ export async function POST(request: NextRequest) {
     if (typeof password !== "string" || password.length < 8) {
       return NextResponse.json({ error: "Le mot de passe doit contenir au moins 8 caractères" }, { status: 400 })
     }
+
+    // Only a well-formed submission spends the address's allowance: a bare `{}`
+    // must not be able to exhaust someone else's registration attempts.
+    const emailLimit = rateLimitByKey(`register:email:${email.trim().toLowerCase()}`, {
+      limit: EMAIL_LIMIT,
+      windowMs: WINDOW_MS,
+    })
+    if (!emailLimit.allowed) return tooManyRequests(emailLimit)
 
     // Éviter l'auto-attribution d'un rôle privilégié via l'API publique.
     const safeRole = ALLOWED_ROLES.includes(role) ? role : "student"

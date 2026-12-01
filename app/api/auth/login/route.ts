@@ -1,19 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { rateLimit, tooManyRequests } from "@/lib/rate-limit"
+import { positiveIntFromEnv, rateLimit, rateLimitByKey, tooManyRequests } from "@/lib/rate-limit"
 import bcrypt from "bcryptjs"
+
+// Same shape as the registration limiter: a shared campus address must not lock
+// the whole building out, while one address gets a much smaller allowance.
+const IP_LIMIT = positiveIntFromEnv("LOGIN_RATE_LIMIT", 40)
+const WINDOW_MS = positiveIntFromEnv("LOGIN_RATE_WINDOW_MS", 15 * 60 * 1000)
+const EMAIL_LIMIT = positiveIntFromEnv("LOGIN_EMAIL_RATE_LIMIT", 10)
 
 export async function POST(request: NextRequest) {
   try {
-    const limit = rateLimit(request, { key: "login", limit: 10, windowMs: 15 * 60 * 1000 })
+    const limit = rateLimit(request, { key: "login", limit: IP_LIMIT, windowMs: WINDOW_MS })
     if (!limit.allowed) return tooManyRequests(limit)
 
-    const body = await request.json()
-    const { email, password } = body
+    const body = await request.json().catch(() => null)
+    const { email, password } = body ?? {}
 
-    if (!email || !password) {
+    if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
       return NextResponse.json({ error: "Email and password are required" }, { status: 400 })
     }
+
+    // Only a well-formed submission spends the address's allowance; a garbled
+    // body must not be able to lock a real account out.
+    const emailLimit = rateLimitByKey(`login:email:${email.trim().toLowerCase()}`, {
+      limit: EMAIL_LIMIT,
+      windowMs: WINDOW_MS,
+    })
+    if (!emailLimit.allowed) return tooManyRequests(emailLimit)
 
     // Schéma réel : users(password_hash, full_name, role, is_active)
     const users = await sql`
