@@ -59,6 +59,11 @@ export async function POST(request: NextRequest) {
 
       // L'envoi ne bloque pas la réponse : le temps de réponse ne doit pas
       // trahir l'existence du compte (SMTP lent = adresse valide).
+      //
+      // `transport: "smtp"` parce que ce lien ne doit pas partir par un autre
+      // chemin : sans SMTP_HOST, `sendMail` renvoie `sent: false` au lieu de
+      // basculer sur Resend. Le résultat est donc lu jusqu'au bout — sans le
+      // `then`, un échec resterait muet, puisque `sendMail` ne rejette pas.
       void sendMail(
         passwordResetEmail({
           to: user.email,
@@ -66,7 +71,16 @@ export async function POST(request: NextRequest) {
           resetUrl,
           minutes: RESET_TTL_MINUTES,
         }),
-      ).catch((error) => console.error("[forgot-password] mail error", error))
+        { transport: "smtp" },
+      )
+        .then((result) => {
+          if (!result.sent) {
+            console.error(
+              `[forgot-password] le lien de réinitialisation n'est pas parti pour ${user.email} (${result.provider})`,
+            )
+          }
+        })
+        .catch((error) => console.error("[forgot-password] mail error", error))
     }
   } catch (error) {
     console.error("[forgot-password]", error)

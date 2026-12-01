@@ -5,8 +5,12 @@
  *
  * Stalwart est le serveur de mail de l'estate (mail.abs-univ.com, 465/587).
  * Variables attendues : SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS ; MAIL_FROM
- * reste l'expéditeur visible. Tant que SMTP_HOST est absent, rien ne change pour
- * les appelants existants. Aucune de ces valeurs n'est journalisée.
+ * reste l'expéditeur visible. Tant que SMTP_HOST est absent, les appelants
+ * ordinaires gardent leur comportement (Resend, sinon journal). La
+ * réinitialisation de mot de passe, elle, passe `transport: "smtp"` : sans
+ * SMTP_HOST elle échoue en le disant, plutôt que de partir par un autre chemin
+ * ou de n'aller nulle part pendant que la page répond « c'est envoyé ». Aucune
+ * de ces valeurs n'est journalisée.
  */
 import nodemailer, { type Transporter } from "nodemailer"
 
@@ -38,10 +42,31 @@ function getSmtpTransport(): Transporter | null {
   return smtpTransport
 }
 
-export async function sendMail(input: MailInput): Promise<{ sent: boolean; provider: string }> {
+export type MailOptions = {
+  /**
+   * `smtp` interdit le repli : sans SMTP_HOST l'envoi échoue et le dit. C'est ce
+   * qu'attend un lien de réinitialisation, qui ne doit jamais "réussir" en
+   * empruntant un autre transport ni en ne partant nulle part.
+   */
+  transport?: "auto" | "smtp"
+}
+
+export async function sendMail(
+  input: MailInput,
+  options: MailOptions = {},
+): Promise<{ sent: boolean; provider: string }> {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.MAIL_FROM || "African Business School (ABS) <onboarding@resend.dev>"
   const smtp = getSmtpTransport()
+
+  if (!smtp && options.transport === "smtp") {
+    // Volontairement bruyant : c'est une erreur de configuration, pas un cas
+    // normal. Le destinataire et le sujet suffisent à retrouver l'envoi perdu.
+    console.error(
+      `[mailer] SMTP_HOST absent : « ${input.subject} » pour ${input.to} n'a pas été envoyé, aucun repli sur ce chemin`,
+    )
+    return { sent: false, provider: "smtp-unconfigured" }
+  }
 
   if (smtp) {
     try {
