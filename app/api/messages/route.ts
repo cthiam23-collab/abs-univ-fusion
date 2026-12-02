@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit
 
     let query = ``
-    const params: any[] = [session.user.id]
+    const params: any[] = [session.id]
 
     if (folder === "inbox") {
       query = `
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     const result = await sql(
       `INSERT INTO messages (sender_id, recipient_id, subject, body, is_read)
        VALUES ($1, $2, $3, $4, false) RETURNING *`,
-      [session.user.id, recipientId, subject, messageBody],
+      [session.id, recipientId, subject, messageBody],
     )
 
     return NextResponse.json(result[0], { status: 201 })

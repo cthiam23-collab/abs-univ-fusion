@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }

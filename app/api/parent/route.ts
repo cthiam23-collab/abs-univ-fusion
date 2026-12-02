@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { getAuthSession } from "@/lib/session-server"
+import { getSession } from "@/lib/session-server"
 
 /**
  * What a parent's own records actually hold.
@@ -13,13 +13,13 @@ import { getAuthSession } from "@/lib/session-server"
  * endpoint reports the average mark instead of inventing a GPA.
  */
 export async function GET() {
-  const session = await getAuthSession()
+  const session = await getSession()
 
-  if (!session || session.user.role !== "parent") {
+  if (!session || session.role !== "parent") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const parentId = session.user.id
+  const parentId = session.id
 
   const [children] = await sql`
     SELECT count(*)::int AS count
