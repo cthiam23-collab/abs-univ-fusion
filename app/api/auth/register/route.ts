@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { sql } from "@/lib/db"
+import { sql, sqlClient } from "@/lib/db"
 import { positiveIntFromEnv, rateLimit, rateLimitByKey, tooManyRequests } from "@/lib/rate-limit"
 import bcrypt from "bcryptjs"
 
@@ -23,6 +23,13 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
     const { email, password, role = "student" } = body
+
+    // A parent may name their child's admission number at sign-up so the link
+    // is created in the same transaction as the account (see below).
+    const childAdmissionNumber: string | null =
+      typeof body.childAdmissionNumber === "string" && body.childAdmissionNumber.trim() !== ""
+        ? body.childAdmissionNumber.trim()
+        : null
 
     // The form posts firstName/lastName (app/register/page.tsx); older callers
     // post `name`. Accept both rather than rejecting every real sign-up with
@@ -70,14 +77,53 @@ export async function POST(request: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Schéma réel : users(email, password_hash, full_name, role)
-    const newUsers = await sql`
-      INSERT INTO users (email, password_hash, full_name, role, phone)
-      VALUES (${email}, ${hashedPassword}, ${name}, ${safeRole}::user_role, ${phone})
-      RETURNING id, email, full_name, role
-    `
+    // Create the account and, for a parent naming a child, link that student
+    // in the same transaction so a parent is never left permanently childless
+    // because the second statement failed after the first committed.
+    let user: { id: string; email: string; full_name: string; role: string }
+    try {
+      user = await sqlClient.begin(async (tx: any) => {
+        const existingUsers = await tx`
+          SELECT id FROM users WHERE email = ${email}
+        `
+        if (existingUsers.length > 0) {
+          throw new Error("EMAIL_EXISTS")
+        }
 
-    const user = newUsers[0]
+        const newUsers = await tx`
+          INSERT INTO users (email, password_hash, full_name, role, phone)
+          VALUES (${email}, ${hashedPassword}, ${name}, ${safeRole}::user_role, ${phone})
+          RETURNING id, email, full_name, role
+        `
+        const created = newUsers[0]
+
+        if (safeRole === "parent" && childAdmissionNumber) {
+          const students = await tx`
+            SELECT id FROM students WHERE admission_number = ${childAdmissionNumber} LIMIT 1
+          `
+          if (students.length === 0) {
+            throw new Error("CHILD_NOT_FOUND")
+          }
+          await tx`
+            UPDATE students SET parent_id = ${created.id}, updated_at = CURRENT_TIMESTAMP
+            WHERE admission_number = ${childAdmissionNumber}
+          `
+        }
+
+        return created
+      })
+    } catch (err: any) {
+      if (err?.message === "EMAIL_EXISTS") {
+        return NextResponse.json({ error: "Email already registered" }, { status: 409 })
+      }
+      if (err?.message === "CHILD_NOT_FOUND") {
+        return NextResponse.json(
+          { error: "No student found with that admission number" },
+          { status: 400 },
+        )
+      }
+      throw err
+    }
 
     return NextResponse.json(
       {

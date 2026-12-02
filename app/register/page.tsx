@@ -23,6 +23,7 @@ export default function RegisterPage() {
     password: "",
     confirmPassword: "",
     role: "student",
+    childAdmissionNumber: "",
   })
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
@@ -60,6 +61,7 @@ export default function RegisterPage() {
           phone: formData.phone,
           password: formData.password,
           role: formData.role,
+          childAdmissionNumber: formData.role === "parent" ? formData.childAdmissionNumber : undefined,
         }),
       })
 
@@ -167,6 +169,22 @@ export default function RegisterPage() {
                 </SelectContent>
               </Select>
             </div>
+
+            {formData.role === "parent" && (
+              <div className="space-y-2">
+                <Label htmlFor="childAdmissionNumber">Child's Admission Number</Label>
+                <Input
+                  id="childAdmissionNumber"
+                  placeholder="e.g. ABS-2024-001"
+                  value={formData.childAdmissionNumber}
+                  onChange={(e) => handleChange("childAdmissionNumber", e.target.value)}
+                  disabled={loading}
+                />
+                <p className="text-xs text-gray-500">
+                  Enter your child's admission number to link them to your account.
+                </p>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
