@@ -101,6 +101,12 @@ export type ResetOutcome =
  * instruction : deux requêtes simultanées avec le même lien ne peuvent pas
  * réussir toutes les deux. Le mot de passe n'est écrit qu'après cette prise, et
  * toutes les sessions de l'utilisateur sont supprimées dans la même transaction.
+ *
+ * Les trois écritures (prise du jeton, mot de passe, suppression des sessions)
+ * sont regroupées dans une seule transaction : si l'une échoue, le jeton n'est
+ * pas consommé (rollback), donc le lien reste réutilisable et l'utilisateur peut
+ * retenter au lieu de se retrouver avec un jeton dépensé et un mot de passe
+ * inchangé.
  */
 export async function consumePasswordReset(token: string, newPassword: string): Promise<ResetOutcome> {
   const rows = await sql`
@@ -116,17 +122,22 @@ export async function consumePasswordReset(token: string, newPassword: string): 
   if (reset.used_at) return { ok: false, reason: "used" }
   if (new Date(reset.expires_at).getTime() <= Date.now()) return { ok: false, reason: "expired" }
 
-  const claimed = await sql`
-    UPDATE password_resets SET used_at = now()
-    WHERE id = ${reset.id} AND used_at IS NULL
-    RETURNING user_id
-  `
-  if (claimed.length === 0) return { ok: false, reason: "used" }
-
   const passwordHash = await bcrypt.hash(newPassword, 10)
 
-  await sql`UPDATE users SET password_hash = ${passwordHash}, updated_at = now() WHERE id = ${reset.user_id}`
-  await sql`DELETE FROM sessions WHERE user_id = ${reset.user_id}`
+  const result = await sqlClient.begin(async (tx: any) => {
+    const claimed = await tx`
+      UPDATE password_resets SET used_at = now()
+      WHERE id = ${reset.id} AND used_at IS NULL
+      RETURNING user_id
+    `
+    if (claimed.length === 0) return { ok: false, reason: "used" } as ResetOutcome
 
-  return { ok: true, userId: reset.user_id }
+    await tx`UPDATE users SET password_hash = ${passwordHash}, updated_at = now() WHERE id = ${reset.user_id}`
+
+    await tx`DELETE FROM sessions WHERE user_id = ${reset.user_id}`
+
+    return { ok: true, userId: reset.user_id } as ResetOutcome
+  })
+
+  return result
 }
