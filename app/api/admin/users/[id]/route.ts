@@ -1,17 +1,7 @@
 import { NextResponse } from "next/server"
-import { sql, sqlClient } from "@/lib/db"
+import { sqlClient } from "@/lib/db"
 import { getAdminSession } from "@/lib/session-server"
 import { isAssignableRole } from "@/lib/roles"
-
-/** Nombre d'administrateurs actifs, en excluant éventuellement un compte. */
-async function otherActiveAdmins(excludeId: string): Promise<number> {
-  const [{ count }] = await sql`
-    SELECT count(*)::int AS count
-    FROM users
-    WHERE role = 'admin' AND is_active = true AND id <> ${excludeId}
-  `
-  return count
-}
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getAdminSession()
@@ -108,17 +98,39 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       return NextResponse.json({ error: "You cannot delete your own account." }, { status: 400 })
     }
 
-    const [target] = await sql`SELECT role FROM users WHERE id = ${id}`
-    if (!target) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
-    }
-    if (target.role === "admin" && (await otherActiveAdmins(id)) === 0) {
-      return NextResponse.json({ error: "Cannot delete the last admin." }, { status: 400 })
+    // Même motif que le changement de rôle : le compte visé et le nombre
+    // d'admins actifs sont lus sous le verrou des lignes admin, et la
+    // suppression se fait dans la même transaction. Sans cela, deux suppressions
+    // simultanées des deux derniers admins pourraient toutes deux voir « il en
+    // reste un autre » et laisser l'administration sans personne.
+    const result = await sqlClient.begin(async (tx: any) => {
+      await tx`SELECT id FROM users WHERE role = 'admin' AND is_active = true FOR UPDATE`
+
+      const [target] = await tx`SELECT id, role FROM users WHERE id = ${id}`
+      if (!target) {
+        return { kind: "error" as const, status: 404, error: "User not found" }
+      }
+      if (target.role === "admin") {
+        const [{ count }] = await tx`
+          SELECT count(*)::int AS count
+          FROM users
+          WHERE role = 'admin' AND is_active = true AND id <> ${id}
+        `
+        if (count === 0) {
+          return { kind: "error" as const, status: 400, error: "Cannot delete the last admin." }
+        }
+      }
+
+      // Les sessions et les jetons de réinitialisation partent avec le compte
+      // (ON DELETE CASCADE) : aucune connexion ne survit à la suppression.
+      await tx`DELETE FROM users WHERE id = ${id}`
+      return { kind: "ok" as const }
+    })
+
+    if (result.kind === "error") {
+      return NextResponse.json({ error: result.error }, { status: result.status })
     }
 
-    // Les sessions et les jetons de réinitialisation partent avec le compte
-    // (ON DELETE CASCADE) : aucune connexion ne survit à la suppression.
-    await sql`DELETE FROM users WHERE id = ${id}`
     return NextResponse.json({ message: "User deleted successfully" })
   } catch (error) {
     console.error("[admin/users DELETE]", error)
