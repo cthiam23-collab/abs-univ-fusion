@@ -1,3 +1,0 @@
-module.exports=[599899,(e,o,d)=>{}];
-
-//# sourceMappingURL=_next-internal_server_app_api_admin_students_route_actions_0qa10kb.js.map
