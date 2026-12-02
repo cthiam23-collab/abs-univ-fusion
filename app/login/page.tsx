@@ -38,15 +38,21 @@ export default function LoginPage() {
         return
       }
 
-      // Redirect based on user role
+      // Redirect based on user role. Every `user_role` value needs an entry:
+      // a partner sent to /student/dashboard was refused there, and a teacher
+      // fell through to the student portal although the staff dashboard accepts
+      // `teacher`. An unrecognised role goes to the public site, never into
+      // another role's portal.
       const dashboardMap: Record<string, string> = {
         student: "/student/dashboard",
         staff: "/staff/dashboard",
+        teacher: "/staff/dashboard",
         parent: "/parent/dashboard",
         admin: "/admin/dashboard",
+        external_partner: "/external-partner/dashboard",
       }
 
-      const redirectPath = dashboardMap[data.user.role] || "/student/dashboard"
+      const redirectPath = dashboardMap[data.user.role] || "/"
       router.push(redirectPath)
     } catch (err) {
       setError("An error occurred. Please try again.")
