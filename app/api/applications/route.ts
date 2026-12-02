@@ -111,14 +111,24 @@ export async function POST(request: NextRequest) {
     }
 
     // Email de confirmation (non bloquant — journalisé si RESEND_API_KEY absente)
-    sendMail(
+    // `sendMail` ne rejette pas : un envoi qui renvoie `sent: false` doit être
+    // nommé par ce flux, pas seulement par la ligne du mailer.
+    void sendMail(
       applicationConfirmationEmail({
         to: email,
         name: `${firstName} ${lastName}`,
         reference: created.reference,
         programName,
       }),
-    ).catch((mailError) => console.error("[applications POST] mail:", mailError))
+    )
+      .then((result) => {
+        if (!result.sent) {
+          console.error(
+            `[applications POST] l'email de confirmation n'est pas parti pour ${email} (${result.provider})`,
+          )
+        }
+      })
+      .catch((mailError) => console.error("[applications POST] mail:", mailError))
 
     return NextResponse.json({
       success: true,

@@ -44,9 +44,17 @@ export async function POST(request: NextRequest) {
     )
 
     // Notification interne (non bloquante — journalisée si RESEND_API_KEY absente)
-    sendMail(contactNotificationEmail({ subject, message })).catch((mailError) =>
-      console.error("[contact POST] mail:", mailError),
-    )
+    // `sendMail` ne rejette pas : un envoi qui renvoie `sent: false` doit être
+    // nommé par ce flux, pas seulement par la ligne du mailer.
+    void sendMail(contactNotificationEmail({ subject, message }))
+      .then((result) => {
+        if (!result.sent) {
+          console.error(
+            `[contact POST] la notification de contact n'est pas partie (${result.provider})`,
+          )
+        }
+      })
+      .catch((mailError) => console.error("[contact POST] mail:", mailError))
 
     return NextResponse.json({ success: true, data: { id: rows[0].id } })
   } catch (error) {
