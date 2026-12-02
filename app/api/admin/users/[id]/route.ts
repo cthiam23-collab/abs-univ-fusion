@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { sql } from "@/lib/db"
+import { sql, sqlClient } from "@/lib/db"
 import { getAdminSession } from "@/lib/session-server"
 import { isAssignableRole } from "@/lib/roles"
 
@@ -38,32 +38,49 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     // Deux garde-fous : un admin ne peut pas se retirer son propre rôle (il se
     // verrouillerait hors de l'écran d'administration), et le dernier admin actif
     // ne peut pas être rétrogradé, sinon plus personne ne peut attribuer de rôle.
-    if (role !== undefined && role !== "admin") {
-      if (id === session.id) {
-        return NextResponse.json(
-          { error: "You cannot remove your own admin role." },
-          { status: 400 },
-        )
+    // Garde et UPDATE tiennent dans une transaction verrouillée sur les lignes
+    // admin actives (`SELECT … FOR UPDATE`), pour qu'une rétrogradation
+    // concurrente ne puisse pas passer le test « dernier admin ».
+    const result = await sqlClient.begin(async (tx: any) => {
+      if (role !== undefined && role !== "admin") {
+        // Verrouille toutes les lignes admin actives pour sérialiser les
+        // rétrogradations concurrentes.
+        await tx`SELECT id FROM users WHERE role = 'admin' AND is_active = true FOR UPDATE`
+
+        if (id === session.id) {
+          return { kind: "error" as const, status: 400, error: "You cannot remove your own admin role." }
+        }
+        const [{ count }] = await tx`
+          SELECT count(*)::int AS count
+          FROM users
+          WHERE role = 'admin' AND is_active = true AND id <> ${id}
+        `
+        if (count === 0) {
+          return { kind: "error" as const, status: 400, error: "Cannot demote the last admin." }
+        }
       }
-      if ((await otherActiveAdmins(id)) === 0) {
-        return NextResponse.json({ error: "Cannot demote the last admin." }, { status: 400 })
+
+      const rows = await tx`
+        UPDATE users
+        SET role = COALESCE(${role ?? null}::user_role, role),
+            full_name = COALESCE(${name ?? null}, full_name),
+            updated_at = now()
+        WHERE id = ${id}
+        RETURNING id, email, full_name, role, is_active, created_at
+      `
+
+      if (rows.length === 0) {
+        return { kind: "error" as const, status: 404, error: "User not found." }
       }
+
+      return { kind: "ok" as const, row: rows[0] }
+    })
+
+    if (result.kind === "error") {
+      return NextResponse.json({ error: result.error }, { status: result.status })
     }
 
-    const rows = await sql`
-      UPDATE users
-      SET role = COALESCE(${role ?? null}::user_role, role),
-          full_name = COALESCE(${name ?? null}, full_name),
-          updated_at = now()
-      WHERE id = ${id}
-      RETURNING id, email, full_name, role, is_active, created_at
-    `
-
-    if (rows.length === 0) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 })
-    }
-
-    const row = rows[0]
+    const row = result.row
     return NextResponse.json({
       id: row.id,
       name: row.full_name,
