@@ -15,28 +15,73 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
     unreadMessages: number
   } | null>(null)
 
+  // `partnerData === null` means "still waiting", not "failed": this is a
+  // client component whose HTML the server renders before the request resolves,
+  // so the old `!partnerData` check painted "Unable to load your partner data"
+  // into every first paint of a normal load. Loading and failure are separate
+  // states now, and only a rejected request reaches the error branch.
+  const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  const isPartner = user.role === "external_partner"
+
   useEffect(() => {
+    // A wrong-role visitor gets the refusal below; don't spend a request (and a
+    // 401 round trip) finding that out.
+    if (!isPartner) return
+
     const fetchPartnerData = async () => {
       try {
         const res = await fetch("/api/external-partner")
+        if (!res.ok) throw new Error(`partner data request failed (${res.status})`)
         const data = await res.json()
         setPartnerData(data)
       } catch (error) {
         console.error("Error fetching external partner data:", error)
+        setLoadFailed(true)
+      } finally {
+        setLoading(false)
       }
     }
     fetchPartnerData()
-  }, [])
+  }, [isPartner])
 
-      // Le rôle se vérifie avant la requête : sinon un compte non partenaire voit
-    // « Loading... » le temps d'un 401, et indéfiniment si la requête échoue.
-    if (user.role !== "external_partner") {
-      return <div>Unauthorized access. Please log in as an external partner.</div>
-    }
+  // Before the data branch: the other way round, a wrong-role visitor sat on
+  // "Loading..." until the API answered 401 — and forever if it never did.
+  if (!isPartner) {
+    return <div>Unauthorized access. Please log in as an external partner.</div>
+  }
 
-    if (!partnerData || "error" in partnerData) {
-      return <div>Unable to load your partner data. Please try again.</div>
-    }
+  if (loading) {
+    // Same four cards, greyed out, so the grid does not jump when the numbers
+    // arrive; `aria-busy` tells a screen reader the wait is expected.
+    return (
+      <div
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        {[0, 1, 2, 3].map((index) => (
+          <Card key={index}>
+            <CardHeader>
+              <CardTitle>
+                <span className="inline-block h-4 w-40 animate-pulse rounded bg-muted" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <span className="inline-block h-4 w-28 animate-pulse rounded bg-muted" />
+              <span className="mt-4 block h-9 w-full animate-pulse rounded bg-muted" />
+            </CardContent>
+          </Card>
+        ))}
+        <p className="sr-only">Loading your partner data…</p>
+      </div>
+    )
+  }
+
+  if (loadFailed || !partnerData || "error" in partnerData) {
+    return <div>Unable to load your partner data. Please try again.</div>
+  }
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
