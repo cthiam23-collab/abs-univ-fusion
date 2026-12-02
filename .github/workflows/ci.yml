@@ -77,6 +77,9 @@ jobs:
           # Minimal env for build (no DB needed for build)
           NEXT_PUBLIC_SUPABASE_URL: https://dummy.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-key
+          # Throwaway placeholder so lib/db.ts does not throw at build time;
+          # the real value is provided at runtime by the deployment environment.
+          abs_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
 
       - name: Verify standalone output
         run: |
