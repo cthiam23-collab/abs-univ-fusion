@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -43,9 +43,9 @@ export async function GET(request: NextRequest) {
 
     // A student sees only their own rows: the query was filtered by URL
     // parameters alone, so any signed-in account read every student's record.
-    if (session.user.role === "student") {
+    if (session.role === "student") {
       query += ` AND s.user_id = $${params.length + 1}`
-      params.push(session.user.id)
+      params.push(session.id)
     }
 
     query += ` ORDER BY a.attendance_date DESC LIMIT 1000`
@@ -60,8 +60,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthSession()
-    if (!session || (session.user.role !== "admin" && session.user.role !== "teacher")) {
+    const session = await getSession()
+    if (!session || (session.role !== "admin" && session.role !== "teacher")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
           record.date,
           record.status,
           record.remarks,
-          session.user.id,
+          session.id,
         ],
       )
       created.push(result[0])

@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession, getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -30,8 +30,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getAuthSession()
-    if (!session || session.user.role !== "admin") {
+    const session = await getAdminSession()
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
@@ -70,8 +70,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getAuthSession()
-    if (!session || session.user.role !== "admin") {
+    const session = await getAdminSession()
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 

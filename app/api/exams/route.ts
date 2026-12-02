@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getAdminSession, getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -56,8 +56,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthSession()
-    if (!session || session.user.role !== "admin") {
+    const session = await getAdminSession()
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     const result = await sql(
       `INSERT INTO exams (name, subject_id, class_id, exam_date, start_time, end_time, total_marks, pass_marks, created_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-      [name, subjectId, classId, examDate, startTime, endTime, totalMarks || 100, passMarks || 40, session.user.id],
+      [name, subjectId, classId, examDate, startTime, endTime, totalMarks || 100, passMarks || 40, session.id],
     )
 
     return NextResponse.json(result[0], { status: 201 })

@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { getAuthSession } from "@/lib/session-server"
+import { getSession } from "@/lib/session-server"
 import { sql } from "@/lib/db"
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAuthSession()
+    const session = await getSession()
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
@@ -49,9 +49,9 @@ export async function GET(request: NextRequest) {
     }
 
     // A student sees only their own rows (see the note in /api/attendance).
-    if (session.user.role === "student") {
+    if (session.role === "student") {
       query += ` AND s.user_id = $${params.length + 1}`
-      params.push(session.user.id)
+      params.push(session.id)
     }
 
     const grades = await sql(query, params)
@@ -64,8 +64,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getAuthSession()
-    if (!session || (session.user.role !== "admin" && session.user.role !== "teacher")) {
+    const session = await getSession()
+    if (!session || (session.role !== "admin" && session.role !== "teacher")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
     }
 
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
        ON CONFLICT (student_id, subject_id, exam_id, term, academic_year)
        DO UPDATE SET score = $5, grade = $6, updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
-      [studentId, subjectId, classId, examId, score, grade, term, academicYear, session.user.id],
+      [studentId, subjectId, classId, examId, score, grade, term, academicYear, session.id],
     )
 
     return NextResponse.json(result[0], { status: 201 })
