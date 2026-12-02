@@ -36,17 +36,43 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const body = await request.json()
-    const { dateOfBirth, gender, status, phone, fullName } = body
+    const { dateOfBirth, gender, status, phone, fullName, parentId } = body
 
-    // Update student
+    // Update student (parent_id is set whenever the field is sent, including null to unlink).
+    const parentIdProvided = Object.prototype.hasOwnProperty.call(body, "parentId")
+
+    // Validate the linked parent account when one is being set: it must be an
+    // existing user with role 'parent'. null unlinks; an unknown/non-parent id
+    // is rejected.
+    if (parentIdProvided && parentId !== null && parentId !== undefined && parentId !== "") {
+      const linkedParentId = String(parentId)
+      const parentRows = await sql`
+        SELECT id FROM users WHERE id = ${linkedParentId} AND role = 'parent' LIMIT 1
+      `
+      if (parentRows.length === 0) {
+        return NextResponse.json(
+          { error: "parentId must reference an existing user with role parent" },
+          { status: 400 },
+        )
+      }
+    }
+
+    const linkedParentId =
+      parentIdProvided && (parentId === null || parentId === undefined || parentId === "")
+        ? null
+        : parentIdProvided
+          ? String(parentId)
+          : null
+
     const result = await sql(
       `UPDATE students 
        SET date_of_birth = COALESCE($1, date_of_birth), 
            gender = COALESCE($2, gender), 
            status = COALESCE($3, status),
+           parent_id = CASE WHEN $5 THEN $6 ELSE parent_id END,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $4 RETURNING *`,
-      [dateOfBirth, gender, status, (await params).id],
+      [dateOfBirth ?? null, gender ?? null, status ?? null, (await params).id, parentIdProvided, linkedParentId],
     )
 
     // Update user info

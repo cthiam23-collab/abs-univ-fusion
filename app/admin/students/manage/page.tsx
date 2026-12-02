@@ -19,6 +19,7 @@ interface Student {
   phone: string
   status: string
   enrollment_date: string
+  parent_id?: string | null
 }
 
 export default function ManageStudentsPage() {

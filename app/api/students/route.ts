@@ -19,10 +19,12 @@ export async function GET(request: NextRequest) {
     let query = `
       SELECT 
         s.id, s.user_id, s.admission_number, s.date_of_birth, s.gender, 
-        s.enrollment_date, s.status, 
-        u.full_name, u.email, u.phone
+        s.enrollment_date, s.status, s.parent_id,
+        u.full_name, u.email, u.phone,
+        p.full_name AS parent_name, p.email AS parent_email
       FROM students s
       JOIN users u ON s.user_id = u.id
+      LEFT JOIN users p ON p.id = s.parent_id
       WHERE 1=1
     `
     const params: any[] = []
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { email, password, fullName, phone, admissionNumber, dateOfBirth, gender, enrollmentDate } = body
+    const { email, password, fullName, phone, admissionNumber, dateOfBirth, gender, enrollmentDate, parentId } = body
 
     if (!email || !fullName || !admissionNumber || !dateOfBirth || !enrollmentDate) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
@@ -73,7 +75,7 @@ export async function POST(request: NextRequest) {
     const userResult = await sql(
       `INSERT INTO users (email, password_hash, full_name, role, phone, is_active) 
        VALUES ($1, $2, $3, $4, $5, true) RETURNING id`,
-      [email, password || "temp_password", fullName, "student", phone],
+      [email, password || "temp_password", fullName, "student", phone ?? null],
     )
 
     if (!userResult.length) {
@@ -82,11 +84,26 @@ export async function POST(request: NextRequest) {
 
     const userId = userResult[0].id
 
-    // Create student record
+    // Validate the linked parent account, if any: it must be an existing user
+    // with role 'parent'. Anything else (unknown id, non-parent role) is rejected.
+    const linkedParentId = parentId ? String(parentId) : null
+    if (linkedParentId) {
+      const parentRows = await sql`
+        SELECT id FROM users WHERE id = ${linkedParentId} AND role = 'parent' LIMIT 1
+      `
+      if (parentRows.length === 0) {
+        return NextResponse.json(
+          { error: "parentId must reference an existing user with role parent" },
+          { status: 400 },
+        )
+      }
+    }
+
+    // Create student record, linking to a real parent account when one is chosen.
     const studentResult = await sql(
-      `INSERT INTO students (user_id, admission_number, date_of_birth, gender, enrollment_date, status)
-       VALUES ($1, $2, $3, $4, $5, 'active') RETURNING *`,
-      [userId, admissionNumber, dateOfBirth, gender, enrollmentDate],
+      `INSERT INTO students (user_id, admission_number, date_of_birth, gender, enrollment_date, status, parent_id)
+       VALUES ($1, $2, $3, $4, $5, 'active', $6) RETURNING *`,
+      [userId, admissionNumber, dateOfBirth, gender, enrollmentDate, linkedParentId],
     )
 
     return NextResponse.json(studentResult[0], { status: 201 })

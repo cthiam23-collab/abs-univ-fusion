@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -32,9 +32,7 @@ export function StudentForm({ student, onSubmit, onClose }: StudentFormProps) {
     program: student?.program || "",
     year: student?.year || "",
     semester: student?.semester || "",
-    guardianName: student?.guardianName || "",
-    guardianPhone: student?.guardianPhone || "",
-    guardianEmail: student?.guardianEmail || "",
+    parentId: student?.parent_id || student?.parentId || "",
     admissionDate: student?.admissionDate || new Date().toISOString().split("T")[0],
     status: student?.status || "active",
     bloodGroup: student?.bloodGroup || "",
@@ -45,6 +43,47 @@ export function StudentForm({ student, onSubmit, onClose }: StudentFormProps) {
     notes: student?.notes || "",
   })
 
+  const [parents, setParents] = useState<{ id: string; name: string; email: string }[]>([])
+  const [loadingParents, setLoadingParents] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const loadParents = async () => {
+      setLoadingParents(true)
+      try {
+        const res = await fetch("/api/admin/users?role=parent")
+        if (!res.ok) throw new Error("failed")
+        const data = await res.json()
+        if (cancelled) return
+        const list = Array.isArray(data?.users) ? data.users : []
+        // Fetch remaining pages so the picker stays complete.
+        let all = list
+        let page = 2
+        let guard = 0
+        while (list.length === 10 && guard < 100) {
+          guard++
+          const r = await fetch(`/api/admin/users?role=parent&page=${page}`)
+          if (!r.ok) break
+          const d = await r.json()
+          const next = Array.isArray(d?.users) ? d.users : []
+          if (next.length === 0) break
+          all = all.concat(next)
+          if (next.length < 10) break
+          page++
+        }
+        if (!cancelled) setParents(all)
+      } catch {
+        if (!cancelled) setParents([])
+      } finally {
+        if (!cancelled) setLoadingParents(false)
+      }
+    }
+    loadParents()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleChange = (name: string, value: string) => {
     setFormData((prev) => ({
       ...prev,
@@ -54,7 +93,10 @@ export function StudentForm({ student, onSubmit, onClose }: StudentFormProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onSubmit(formData)
+    onSubmit({
+      ...formData,
+      parentId: formData.parentId ? formData.parentId : null,
+    })
   }
 
   return (
@@ -293,39 +335,28 @@ export function StudentForm({ student, onSubmit, onClose }: StudentFormProps) {
               </div>
             </div>
 
-            {/* Guardian Information */}
+            {/* Parent / Guardian Account */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Guardian Information</h3>
+              <h3 className="text-lg font-semibold">Parent Account</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="guardianName">Guardian Name *</Label>
-                  <Input
-                    id="guardianName"
-                    value={formData.guardianName}
-                    onChange={(e) => handleChange("guardianName", e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="guardianPhone">Guardian Phone *</Label>
-                  <Input
-                    id="guardianPhone"
-                    type="tel"
-                    value={formData.guardianPhone}
-                    onChange={(e) => handleChange("guardianPhone", e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="guardianEmail">Guardian Email</Label>
-                  <Input
-                    id="guardianEmail"
-                    type="email"
-                    value={formData.guardianEmail}
-                    onChange={(e) => handleChange("guardianEmail", e.target.value)}
-                  />
+                  <Label htmlFor="parentId">Linked Parent Account</Label>
+                  <Select
+                    value={formData.parentId || ""}
+                    onValueChange={(value) => handleChange("parentId", value === "__none__" ? "" : value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={loadingParents ? "Loading parents..." : "Select a parent account (optional)"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">None</SelectItem>
+                      {parents.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name} ({p.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-2">
