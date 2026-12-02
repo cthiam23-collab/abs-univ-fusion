@@ -34,7 +34,7 @@ export default function LoginPage() {
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.error || "Login failed")
+        setError(data.error || "Échec de la connexion")
         return
       }
 
@@ -55,7 +55,7 @@ export default function LoginPage() {
       const redirectPath = dashboardMap[data.user.role] || "/"
       router.push(redirectPath)
     } catch (err) {
-      setError("An error occurred. Please try again.")
+      setError("Une erreur est survenue. Veuillez réessayer.")
       console.error("Login error:", err)
     } finally {
       setLoading(false)
@@ -65,9 +65,10 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="w-full max-w-md p-8 bg-card rounded-lg shadow-lg">
-        <h1 className="text-2xl font-bold mb-6 text-center">Login</h1>
+        <h1 className="text-2xl font-bold mb-6 text-center">Connexion</h1>
         <p className="text-center text-muted-foreground mb-4">
-          Sign in to access your African Business School (ABS) student, staff, parent, or administrator portal.
+          Connectez-vous pour accéder au portail étudiant, personnel, parent ou administrateur de l&apos;African
+          Business School (ABS).
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -90,7 +91,7 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">Mot de passe</Label>
             <Input
               id="password"
               type="password"
@@ -106,10 +107,10 @@ export default function LoginPage() {
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Signing in...
+                Connexion…
               </>
             ) : (
-              "Sign In"
+              "Se connecter"
             )}
           </Button>
 
@@ -120,14 +121,14 @@ export default function LoginPage() {
           </div>
 
           <div className="text-center text-sm text-gray-600 mt-4">
-            Don't have an account?{" "}
+            Pas encore de compte ?{" "}
             <Link href="/register" className="text-blue-600 hover:underline font-medium">
-              Register here
+              Inscrivez-vous ici
             </Link>
           </div>
         </form>
         <Link href="/" className="mt-4 block">
-          <Button className="w-full">Back to Home</Button>
+          <Button className="w-full">Retour à l&apos;accueil</Button>
         </Link>
       </div>
     </div>
