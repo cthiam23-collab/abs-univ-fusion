@@ -54,6 +54,12 @@ export async function GET(request: NextRequest) {
       params.push(session.id)
     }
 
+    // A parent sees only grades for their own linked students.
+    if (session.role === "parent") {
+      query += ` AND s.parent_id = $${params.length + 1}`
+      params.push(session.id)
+    }
+
     const grades = await sql(query, params)
     return NextResponse.json({ data: grades })
   } catch (error) {

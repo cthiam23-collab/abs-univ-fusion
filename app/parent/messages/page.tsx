@@ -1,2 +1,12 @@
-import { DetailPage } from "@/components/content/detail-page"
-export default function ParentMessagesPage() { return <DetailPage title="Parent Messages" description="Keep in touch with African Business School (ABS) through secure family communications and important updates." highlights={["University announcements", "Academic communications", "Secure messaging", "Support team contacts"]} primaryHref="/parent/dashboard" primaryLabel="Return to Parent Dashboard" /> }
+import { redirect } from "next/navigation"
+import { getSession } from "@/lib/session-server"
+import { ParentMessages } from "@/components/parent-portal/parent-messages"
+
+export const dynamic = "force-dynamic"
+
+export default async function ParentMessagesPage() {
+  const user = await getSession()
+  if (!user) redirect("/login")
+
+  return <ParentMessages user={user} />
+}
