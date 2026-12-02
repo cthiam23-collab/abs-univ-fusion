@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useToast } from "@/components/ui/use-toast"
 import { Trash, Pencil } from "lucide-react"
+import PartnerDataDialog from "@/components/admin/partner-data-dialog"
 
 interface AdminUser {
   id: string
@@ -37,6 +38,8 @@ export default function UsersPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("")
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all")
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null)
+  const [partnerDialogOpen, setPartnerDialogOpen] = useState(false)
+  const [partnerForDialog, setPartnerForDialog] = useState<AdminUser | null>(null)
   const [saving, setSaving] = useState(false)
   const [changingRoleFor, setChangingRoleFor] = useState<string | null>(null)
   const { toast } = useToast()
@@ -232,6 +235,18 @@ export default function UsersPage() {
               <TableCell>{user.isActive ? "Active" : "Inactive"}</TableCell>
               <TableCell>
                 <div className="flex gap-2">
+                  {user.role === "external_partner" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setPartnerForDialog(user)
+                        setPartnerDialogOpen(true)
+                      }}
+                    >
+                      Partner data
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" onClick={() => setEditingUser({ ...user })}>
                     <Pencil className="h-4 w-4 mr-1" />
                     Edit
@@ -331,6 +346,15 @@ export default function UsersPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PartnerDataDialog
+        partner={partnerForDialog ? { id: partnerForDialog.id, name: partnerForDialog.name, email: partnerForDialog.email } : null}
+        open={partnerDialogOpen}
+        onOpenChange={(open) => {
+          setPartnerDialogOpen(open)
+          if (!open) setPartnerForDialog(null)
+        }}
+      />
     </div>
   )
 }
