@@ -19,6 +19,10 @@ in a browser in between:
 
   python3 scripts/verify-parent-dashboard-status.py seed
     -> prints STAMP, EMAIL and PASSWORD, leaves the rows in place
+  python3 scripts/verify-parent-dashboard-status.py seed-split
+    -> the same proof with the two states on two parents: one whose only claim
+       is pending and one whose only claim was refused, each checked to see its
+       own claim and not the other's
   ... sign in at /login with those, open /parent/dashboard, expect the
       "Child link request" card with both the pending and the declined text
   python3 scripts/verify-parent-dashboard-status.py cleanup --stamp <stamp>
@@ -235,6 +239,96 @@ def seed(db, base, stamp):
           % (child["pending"]["admission"], child["rejected"]["admission"]))
 
 
+def seed_split(db, base, stamp):
+    """One parent with only a pending claim, another with only a refused one."""
+    password = "Fixture-Pass-" + stamp
+    parents = {
+        "pending": {
+            "email": "fixture.split.%s.pending@example.invalid" % stamp,
+            "admission": "FIX-%s-SPLIT-PENDING" % stamp,
+            "student_email": "fixture.split.%s.pending.student@example.invalid" % stamp,
+            "student_name": "Fixture Split Pending %s" % stamp,
+        },
+        "rejected": {
+            "email": "fixture.split.%s.rejected@example.invalid" % stamp,
+            "admission": "FIX-%s-SPLIT-REJECTED" % stamp,
+            "student_email": "fixture.split.%s.rejected.student@example.invalid" % stamp,
+            "student_name": "Fixture Split Rejected %s" % stamp,
+        },
+    }
+
+    for parent in parents.values():
+        parent["student_user_id"] = db.run(
+            "INSERT INTO users (email, password_hash, full_name, role) "
+            "VALUES (%s, 'fixture-not-a-login', %s, 'student') RETURNING id;"
+            % (quote(parent["student_email"]), quote(parent["student_name"])))[0]
+        parent["student_id"] = db.run(
+            "INSERT INTO students (user_id, admission_number, date_of_birth, "
+            "enrollment_date, status) VALUES (%s, %s, DATE '2010-01-01', "
+            "DATE '2024-09-01', 'active') RETURNING id;"
+            % (quote(parent["student_user_id"]), quote(parent["admission"])))[0]
+    print("seeded: 2 students (%s, %s)" % (parents["pending"]["admission"],
+                                           parents["rejected"]["admission"]))
+
+    # Both accounts come from the real registration endpoint; only the refused
+    # claim is written directly, because only an admin decision makes one.
+    status, body, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "Pending",
+        "email": parents["pending"]["email"], "password": password, "role": "parent",
+        "childAdmissionNumber": parents["pending"]["admission"]})
+    parents["pending"]["id"] = (body.get("user") or {}).get("id")
+    expect("the pending parent registers (201)", status == 201,
+           "HTTP %s %s" % (status, body.get("error", "")))
+
+    status, body, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "Rejected",
+        "email": parents["rejected"]["email"], "password": password, "role": "parent"})
+    parents["rejected"]["id"] = (body.get("user") or {}).get("id")
+    expect("the refused parent registers (201)", status == 201,
+           "HTTP %s %s" % (status, body.get("error", "")))
+    if not parents["rejected"]["id"]:
+        raise Setup("no refused parent account: %s" % body)
+
+    db.run(
+        "INSERT INTO parent_link_requests (parent_id, student_id, admission_number, "
+        "status, created_at, decided_at) VALUES (%s, %s, %s, 'rejected', "
+        "now() - interval '1 hour', now());"
+        % (quote(parents["rejected"]["id"]), quote(parents["rejected"]["student_id"]),
+           quote(parents["rejected"]["admission"])))
+
+    for key, parent in parents.items():
+        other = "rejected" if key == "pending" else "pending"
+        status, token, body = login(base, parent["email"], password)
+        expect("the %s parent can sign in" % key, status == 200 and token != "",
+               "HTTP %s %s" % (status, body.get("error", "")))
+        if not token:
+            raise Setup("no session for the %s parent: %s" % (key, body))
+        status, payload, _ = http(base, "GET", "/api/parent", token)
+        requests = payload.get("linkRequests")
+        requests = requests if isinstance(requests, list) else []
+        expect("the %s parent's payload carries exactly one claim" % key, len(requests) == 1,
+               "%d row(s): %s" % (len(requests), [row.get("status") for row in requests]))
+        row = requests[0] if requests else {}
+        expect("that claim is %s" % key, row.get("status") == key, str(row.get("status")))
+        expect("it names the %s parent's own child and admission number" % key,
+               row.get("student_name") == parent["student_name"]
+               and row.get("admission_number") == parent["admission"],
+               "%s / %s" % (row.get("student_name"), row.get("admission_number")))
+        expect("the %s parent is not shown the %s claim" % (key, other),
+               all(item.get("status") != other for item in requests),
+               str([item.get("status") for item in requests]))
+        expect("the %s parent has no linked child" % key, payload.get("childrenCount") == 0,
+               "childrenCount=%s" % payload.get("childrenCount"))
+
+    print()
+    print("STAMP=%s" % stamp)
+    print("PENDING_EMAIL=%s" % parents["pending"]["email"])
+    print("REJECTED_EMAIL=%s" % parents["rejected"]["email"])
+    print("PASSWORD=%s" % password)
+    print("Pending card text should name %s; declined text should name %s"
+          % (parents["pending"]["admission"], parents["rejected"]["admission"]))
+
+
 def cleanup(db, stamp):
     like = quote("%" + stamp + "%")
     admission = quote("FIX-" + stamp + "%")
@@ -260,7 +354,7 @@ def cleanup(db, stamp):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("mode", choices=["seed", "cleanup"])
+    parser.add_argument("mode", choices=["seed", "seed-split", "cleanup"])
     parser.add_argument("--base-url", default=os.environ.get("ABS_BASE_URL", DEFAULT_BASE_URL))
     parser.add_argument("--db-url", default=os.environ.get("abs_DATABASE_URL"))
     parser.add_argument("--db-container", default=os.environ.get("ABS_DB_CONTAINER",
@@ -285,10 +379,13 @@ def main():
 
     print("API: %s" % args.base_url)
     try:
-        if args.mode == "seed":
+        if args.mode in ("seed", "seed-split"):
             stamp = time.strftime("%Y%m%d%H%M%S")
             print("fixture stamp: %s" % stamp)
-            seed(db, args.base_url, stamp)
+            if args.mode == "seed":
+                seed(db, args.base_url, stamp)
+            else:
+                seed_split(db, args.base_url, stamp)
         else:
             if not args.stamp:
                 print("ABORT: cleanup needs --stamp (the value `seed` printed)")
