@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { cookies } from "next/headers"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
@@ -10,6 +11,9 @@ type DetailPageProps = {
   highlights: readonly string[]
   primaryHref?: string
   primaryLabel?: string
+  // Rendered above the page header; lets a parent-only explanation sit on a page
+  // that otherwise has nothing to say to a parent with no linked child.
+  notice?: ReactNode
 }
 
 // Libellés internes traduits selon la langue du visiteur (cookie abs-language).
@@ -50,12 +54,13 @@ type Lang = keyof typeof LABELS
 
 const LOCALES: Lang[] = ["fr", "en", "es", "de", "ar"]
 
-export async function DetailPage({ title, description, highlights, primaryHref = "/contact", primaryLabel }: DetailPageProps) {
+export async function DetailPage({ title, description, highlights, primaryHref = "/contact", primaryLabel, notice }: DetailPageProps) {
   const cookieLang = (await cookies()).get("abs-language")?.value as Lang | undefined
   const lang: Lang = cookieLang && LOCALES.includes(cookieLang) ? cookieLang : "fr"
   const t = LABELS[lang]
   return (
     <main className="container mx-auto max-w-5xl px-4 py-12">
+      {notice}
       <div className="max-w-3xl">
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">{t.kicker}</p>
         <h1 className="text-4xl font-bold tracking-tight md:text-5xl">{title}</h1>

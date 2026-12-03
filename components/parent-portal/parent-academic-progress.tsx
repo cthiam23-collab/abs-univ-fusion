@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { SessionUser } from "@/lib/session-server"
-import { LinkRequestNotice, type LinkRequestStatus } from "@/components/parent-portal/link-request-notice"
+import { ParentClaimNotice } from "@/components/parent-portal/parent-claim-notice"
 
 interface GradeRow {
   student_name?: string
@@ -19,7 +19,6 @@ interface GradeRow {
 
 export function ParentAcademicProgress({ user }: { user: SessionUser }) {
   const [grades, setGrades] = useState<GradeRow[]>([])
-  const [linkRequests, setLinkRequests] = useState<LinkRequestStatus[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
@@ -37,21 +36,7 @@ export function ParentAcademicProgress({ user }: { user: SessionUser }) {
         setLoading(false)
       }
     }
-    // The claim rows live on the parent endpoint, not on /api/grades, and they are
-    // what explains an empty table: no linked child means nothing to show.
-    const fetchLinkRequests = async () => {
-      try {
-        const res = await fetch("/api/parent")
-        if (!res.ok) return
-        const data = await res.json()
-        setLinkRequests(Array.isArray(data?.linkRequests) ? data.linkRequests : [])
-      } catch {
-        // An explanation that failed to load must not turn a readable table into
-        // an error screen.
-      }
-    }
     fetchGrades()
-    fetchLinkRequests()
   }, [user.role])
 
   if (user.role !== "parent") {
@@ -66,7 +51,7 @@ export function ParentAcademicProgress({ user }: { user: SessionUser }) {
 
   return (
     <div className="space-y-6">
-      <LinkRequestNotice requests={linkRequests} />
+      <ParentClaimNotice />
       <Card>
         <CardHeader>
           <CardTitle>Academic Progress</CardTitle>
