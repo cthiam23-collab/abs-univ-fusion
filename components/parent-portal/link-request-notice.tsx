@@ -1,6 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+]
+
+/**
+ * "3 December 2026", spelled out in UTC.
+ *
+ * `toLocaleDateString()` reads the reader's locale and timezone: the same
+ * decision rendered as "3.12.2026" in one browser and could even move to the
+ * previous day for a reader west of UTC. `decided_at` is a timestamp, so the day
+ * is read back in UTC and the month never comes from locale data.
+ */
+function formatDecisionDate(value: string | null): string {
+  if (!value) return ""
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+}
+
 /** One row of `parent_link_requests`, as `/api/parent` returns it. */
 export interface LinkRequestStatus {
   status: string
@@ -49,19 +69,20 @@ export function LinkRequestNotice({
             child stay hidden until it is approved.
           </p>
         ))}
-        {rejectedRequests.map((request) => (
-          <p
-            key={`rejected-${request.admission_number}-${request.created_at}`}
-            className="text-amber-900"
-          >
-            The request to link <span className="font-medium">{request.student_name}</span>{" "}
-            (admission {request.admission_number}) was declined
-            {request.decided_at
-              ? ` on ${new Date(request.decided_at).toLocaleDateString()}`
-              : ""}
-            . Contact the school office if this looks wrong.
-          </p>
-        ))}
+        {rejectedRequests.map((request) => {
+          const decidedOn = formatDecisionDate(request.decided_at)
+          return (
+            <p
+              key={`rejected-${request.admission_number}-${request.created_at}`}
+              className="text-amber-900"
+            >
+              The request to link <span className="font-medium">{request.student_name}</span>{" "}
+              (admission {request.admission_number}) was declined
+              {decidedOn ? ` on ${decidedOn}` : ""}
+              . Contact the school office if this looks wrong.
+            </p>
+          )
+        })}
       </CardContent>
     </Card>
   )
