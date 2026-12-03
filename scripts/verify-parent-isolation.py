@@ -25,11 +25,25 @@ needs no password and no login round trip. Then it asks the live API:
   both
   * no cookie                                  -> 401
 
+A check that only ever passes proves nothing, so the same assertions are then
+run against deliberately broken scope - and the script fails if they do *not*
+fail:
+
+  * B's child handed to A            -> A must no longer see "exactly one grade",
+                                        and *must* see B's grade when asking for it
+  * A's link to their child cleared  -> A must no longer see their one grade, nor
+                                        get it back by naming the child's id
+  * the message addressed to A moved to B
+                                     -> A's inbox must no longer match
+
+The bypasses only ever touch this run's own rows and are undone before cleanup;
+`--no-negative-control` skips the whole block.
+
 Every row carries the run's stamp in its email / admission number / code /
 message subject, and cleanup deletes by that stamp, so a failed run cannot touch
 real records. The fixture sets `students.parent_id` directly: this checks the
 reading side, not the registration-approval flow (see
-scripts/10-parent-link-requests.sql).
+scripts/verify-parent-link-flow.py).
 
 stdlib only: it runs on the host where nothing can be installed.
 
@@ -37,6 +51,7 @@ Usage
   python3 scripts/verify-parent-isolation.py
   python3 scripts/verify-parent-isolation.py --base-url http://127.0.0.1:3000
   python3 scripts/verify-parent-isolation.py --keep          # leave rows in place
+  python3 scripts/verify-parent-isolation.py --no-negative-control
 
 Database access: `abs_DATABASE_URL` (or /etc/hermes/abs-db-url) through
 `docker exec <container> psql`, unless --psql points at a psql binary.
@@ -57,6 +72,13 @@ DEFAULT_BASE_URL = "https://www.abs-univ.com"
 DEFAULT_DB_CONTAINER = "supabase-db-k2f4oqha2yn4jxkmiz4i5efl"
 DB_URL_FILE = "/etc/hermes/abs-db-url"
 STAMP = time.strftime("%Y%m%d%H%M%S")
+
+# Labels reused by the negative control, so a renamed check cannot drift away
+# from the control that expects it to fail.
+A_ONE_GRADE = "parent A sees exactly one grade"
+A_OTHER_CHILD = "parent A asking for B's child gets nothing"
+A_OWN_CHILD = "parent A filtering by their own child still returns it"
+A_INBOX = "parent A inbox holds exactly the message addressed to A"
 
 
 class Setup(Exception):
@@ -181,6 +203,30 @@ class Fixture:
                    quote("Fixture body " + STAMP))
             )[0]
 
+    # -- the deliberate bypasses used by the negative control --------------
+    def leak_child(self):
+        """B's child now belongs to A: what a successful scoping bypass leaves behind."""
+        self.db.run("UPDATE students SET parent_id = %s WHERE id = %s;"
+                    % (quote(self.parents["a"]), quote(self.children["b"]["student_id"])))
+
+    def unlink_child(self):
+        """A's child has no parent: the link the scoping clause reads is gone."""
+        self.db.run("UPDATE students SET parent_id = NULL WHERE id = %s;"
+                    % quote(self.children["a"]["student_id"]))
+
+    def move_inbox(self):
+        """The message addressed to A is addressed to B instead."""
+        self.db.run("UPDATE messages SET recipient_id = %s WHERE id = %s;"
+                    % (quote(self.parents["b"]), quote(self.messages["b_to_a"])))
+
+    def restore(self):
+        self.db.run("UPDATE students SET parent_id = %s WHERE id = %s;"
+                    % (quote(self.parents["a"]), quote(self.children["a"]["student_id"])))
+        self.db.run("UPDATE students SET parent_id = %s WHERE id = %s;"
+                    % (quote(self.parents["b"]), quote(self.children["b"]["student_id"])))
+        self.db.run("UPDATE messages SET recipient_id = %s WHERE id = %s;"
+                    % (quote(self.parents["a"]), quote(self.messages["b_to_a"])))
+
     def cleanup(self):
         """Delete by stamp only: a wrong run can never reach a real record."""
         statements = [
@@ -216,12 +262,140 @@ class Fixture:
 
 
 failures = []
+control_mode = False
+control_fails = []
 
 
 def expect(label, condition, detail=""):
+    """Record a check. In control mode a failure is the point, so it is not fatal."""
+    global control_mode
+    if control_mode:
+        if condition:
+            print("ok  %s (control: still passed)" % label)
+        else:
+            print("fail %s%s (control: expected)"
+                  % (label, (" - " + detail) if detail else ""))
+            control_fails.append(label)
+        return
     print("%s %s%s" % ("ok  " if condition else "FAIL", label, (" - " + detail) if detail else ""))
     if not condition:
         failures.append(label)
+
+
+def isolation_checks(base, fixture):
+    """Every assertion about what each parent can read. Run twice: normally, then
+    against deliberately broken scope."""
+    # --- grades -----------------------------------------------------------
+    status_a, body_a = api(base, "/api/grades", fixture.tokens["a"])
+    status_b, body_b = api(base, "/api/grades", fixture.tokens["b"])
+    rows_a = body_a.get("data") or []
+    rows_b = body_b.get("data") or []
+
+    expect("parent A: /api/grades answers 200", status_a == 200, "HTTP %s" % status_a)
+    expect(A_ONE_GRADE, len(rows_a) == 1, "%d row(s)" % len(rows_a))
+    expect("parent A sees only their child",
+           bool(rows_a) and rows_a[0].get("admission_number") == fixture.admission["a"],
+           str(rows_a[0].get("admission_number")) if rows_a else "no rows")
+    expect("parent B sees exactly one grade", len(rows_b) == 1, "%d row(s)" % len(rows_b))
+    expect("parent B sees only their child",
+           bool(rows_b) and rows_b[0].get("admission_number") == fixture.admission["b"],
+           str(rows_b[0].get("admission_number")) if rows_b else "no rows")
+
+    # The check that matters: A names B's child explicitly.
+    status_x, body_x = api(
+        base,
+        "/api/grades?studentId=" + fixture.children["b"]["student_id"],
+        fixture.tokens["a"],
+    )
+    rows_x = body_x.get("data") or []
+    expect(A_OTHER_CHILD, status_x == 200 and len(rows_x) == 0,
+           "HTTP %s, %d row(s)" % (status_x, len(rows_x)))
+
+    # ... while the same parameter still works on their own child.
+    status_own, body_own = api(
+        base,
+        "/api/grades?studentId=" + fixture.children["a"]["student_id"],
+        fixture.tokens["a"],
+    )
+    rows_own = body_own.get("data") or []
+    expect(A_OWN_CHILD, status_own == 200 and len(rows_own) == 1,
+           "HTTP %s, %d row(s)" % (status_own, len(rows_own)))
+
+    status_anon, _ = api(base, "/api/grades")
+    expect("grades: no session is refused", status_anon == 401, "HTTP %s" % status_anon)
+
+    expect("B's grade id never appears in A's response",
+           fixture.grades["b"] not in json.dumps(body_a),
+           "grade %s" % fixture.grades["b"][:8])
+
+    # --- messages ---------------------------------------------------------
+    status_ia, body_ia = api(base, "/api/messages", fixture.tokens["a"])
+    inbox_a = body_ia.get("data") or []
+    total_a = (body_ia.get("pagination") or {}).get("total")
+    status_ib, body_ib = api(base, "/api/messages", fixture.tokens["b"])
+    inbox_b = body_ib.get("data") or []
+    ids_a = [row.get("id") for row in inbox_a]
+    ids_b = [row.get("id") for row in inbox_b]
+
+    expect("parent A: /api/messages answers 200", status_ia == 200, "HTTP %s" % status_ia)
+    expect(A_INBOX, len(inbox_a) == 1 and ids_a == [fixture.messages["b_to_a"]],
+           "%d row(s)" % len(inbox_a))
+    expect("parent A inbox count matches its rows", total_a == 1,
+           "pagination.total=%s" % total_a)
+    expect("parent A inbox excludes the message A sent to B",
+           fixture.messages["a_to_b"] not in ids_a)
+    expect("parent A inbox excludes the message addressed to A's child",
+           fixture.messages["a_to_child"] not in ids_a)
+    expect("parent B inbox holds exactly the message addressed to B",
+           len(inbox_b) == 1 and ids_b == [fixture.messages["a_to_b"]],
+           "%d row(s)" % len(inbox_b))
+
+    # A sent two of the three messages; B's message to A is neither.
+    status_sa, body_sa = api(base, "/api/messages?folder=sent", fixture.tokens["a"])
+    sent_a = sorted(row.get("id") for row in (body_sa.get("data") or []))
+    expect("parent A sent folder holds exactly what A sent",
+           status_sa == 200
+           and sent_a == sorted([fixture.messages["a_to_b"], fixture.messages["a_to_child"]]),
+           "HTTP %s, %d row(s)" % (status_sa, len(sent_a)))
+
+    # No parameter widens the inbox: studentId is not part of that query.
+    status_wide, body_wide = api(
+        base,
+        "/api/messages?studentId=" + fixture.children["b"]["student_id"],
+        fixture.tokens["a"],
+    )
+    wide = sorted(row.get("id") for row in (body_wide.get("data") or []))
+    expect("parent A inbox ignores ?studentId and stays at one message",
+           status_wide == 200 and wide == [fixture.messages["b_to_a"]],
+           "HTTP %s, %d row(s)" % (status_wide, len(wide)))
+
+    status_m_anon, _ = api(base, "/api/messages")
+    expect("messages: no session is refused", status_m_anon == 401, "HTTP %s" % status_m_anon)
+
+    expect("A's inbox never mentions B's message subject",
+           fixture.message_subject["a_to_b"] not in json.dumps(body_ia))
+
+
+def negative_control(base, fixture, label, prepare, should_fail):
+    """Break the scope, rerun every assertion, and require the named ones to fail.
+
+    Restores the fixture afterwards, whatever the outcome.
+    """
+    global control_mode, control_fails
+    print("negative control: %s" % label)
+    prepare()
+    control_mode = True
+    control_fails = []
+    try:
+        isolation_checks(base, fixture)
+    finally:
+        control_mode = False
+        fixture.restore()
+    missing = [name for name in should_fail if name not in control_fails]
+    expect("%s makes the isolation checks fail (%d/%d)" %
+           (label, len(should_fail) - len(missing), len(should_fail)),
+           not missing,
+           ("still passed: " + "; ".join(missing)) if missing else "")
 
 
 def main():
@@ -231,6 +405,8 @@ def main():
     parser.add_argument("--db-container", default=os.environ.get("ABS_DB_CONTAINER", DEFAULT_DB_CONTAINER))
     parser.add_argument("--psql", default=None, help="use this psql binary instead of docker exec")
     parser.add_argument("--keep", action="store_true", help="leave the fixture rows in place")
+    parser.add_argument("--no-negative-control", action="store_true",
+                        help="skip the deliberate-bypass pass")
     parser.add_argument("--timeout", type=int, default=120,
                         help="seconds to wait for the API to answer (deploys rotate containers)")
     args = parser.parse_args()
@@ -266,101 +442,29 @@ def main():
                 break
             time.sleep(5)
 
-        # --- grades -------------------------------------------------------
-        status_a, body_a = api(args.base_url, "/api/grades", fixture.tokens["a"])
-        status_b, body_b = api(args.base_url, "/api/grades", fixture.tokens["b"])
-        rows_a = body_a.get("data") or []
-        rows_b = body_b.get("data") or []
+        isolation_checks(args.base_url, fixture)
 
-        expect("parent A: /api/grades answers 200", status_a == 200, "HTTP %s" % status_a)
-        expect("parent A sees exactly one grade", len(rows_a) == 1,
-               "%d row(s)" % len(rows_a))
-        expect("parent A sees only their child",
-               bool(rows_a) and rows_a[0].get("admission_number") == fixture.admission["a"],
-               str(rows_a[0].get("admission_number")) if rows_a else "no rows")
-        expect("parent B sees exactly one grade", len(rows_b) == 1, "%d row(s)" % len(rows_b))
-        expect("parent B sees only their child",
-               bool(rows_b) and rows_b[0].get("admission_number") == fixture.admission["b"],
-               str(rows_b[0].get("admission_number")) if rows_b else "no rows")
-
-        # The check that matters: A names B's child explicitly.
-        status_x, body_x = api(
-            args.base_url,
-            "/api/grades?studentId=" + fixture.children["b"]["student_id"],
-            fixture.tokens["a"],
-        )
-        rows_x = body_x.get("data") or []
-        expect("parent A asking for B's child gets nothing",
-               status_x == 200 and len(rows_x) == 0,
-               "HTTP %s, %d row(s)" % (status_x, len(rows_x)))
-
-        # ... while the same parameter still works on their own child.
-        status_own, body_own = api(
-            args.base_url,
-            "/api/grades?studentId=" + fixture.children["a"]["student_id"],
-            fixture.tokens["a"],
-        )
-        rows_own = body_own.get("data") or []
-        expect("parent A filtering by their own child still returns it",
-               status_own == 200 and len(rows_own) == 1,
-               "HTTP %s, %d row(s)" % (status_own, len(rows_own)))
-
-        status_anon, _ = api(args.base_url, "/api/grades")
-        expect("grades: no session is refused", status_anon == 401, "HTTP %s" % status_anon)
-
-        expect("B's grade id never appears in A's response",
-               fixture.grades["b"] not in json.dumps(body_a),
-               "grade %s" % fixture.grades["b"][:8])
-
-        # --- messages -----------------------------------------------------
-        def inbox(token, path="/api/messages"):
-            return api(args.base_url, path, token)
-
-        status_ia, body_ia = inbox(fixture.tokens["a"])
-        inbox_a = body_ia.get("data") or []
-        total_a = (body_ia.get("pagination") or {}).get("total")
-        status_ib, body_ib = inbox(fixture.tokens["b"])
-        inbox_b = body_ib.get("data") or []
-        ids_a = [row.get("id") for row in inbox_a]
-        ids_b = [row.get("id") for row in inbox_b]
-
-        expect("parent A: /api/messages answers 200", status_ia == 200, "HTTP %s" % status_ia)
-        expect("parent A inbox holds exactly the message addressed to A",
-               len(inbox_a) == 1 and ids_a == [fixture.messages["b_to_a"]],
-               "%d row(s)" % len(inbox_a))
-        expect("parent A inbox count matches its rows", total_a == 1,
-               "pagination.total=%s" % total_a)
-        expect("parent A inbox excludes the message A sent to B",
-               fixture.messages["a_to_b"] not in ids_a)
-        expect("parent A inbox excludes the message addressed to A's child",
-               fixture.messages["a_to_child"] not in ids_a)
-        expect("parent B inbox holds exactly the message addressed to B",
-               len(inbox_b) == 1 and ids_b == [fixture.messages["a_to_b"]],
-               "%d row(s)" % len(inbox_b))
-
-        # A sent two of the three messages; B's message to A is neither.
-        status_sa, body_sa = inbox(fixture.tokens["a"], "/api/messages?folder=sent")
-        sent_a = sorted(row.get("id") for row in (body_sa.get("data") or []))
-        expect("parent A sent folder holds exactly what A sent",
-               status_sa == 200
-               and sent_a == sorted([fixture.messages["a_to_b"], fixture.messages["a_to_child"]]),
-               "HTTP %s, %d row(s)" % (status_sa, len(sent_a)))
-
-        # No parameter widens the inbox: studentId is not part of that query.
-        status_wide, body_wide = inbox(
-            fixture.tokens["a"],
-            "/api/messages?studentId=" + fixture.children["b"]["student_id"],
-        )
-        wide = sorted(row.get("id") for row in (body_wide.get("data") or []))
-        expect("parent A inbox ignores ?studentId and stays at one message",
-               status_wide == 200 and wide == [fixture.messages["b_to_a"]],
-               "HTTP %s, %d row(s)" % (status_wide, len(wide)))
-
-        status_m_anon, _ = api(args.base_url, "/api/messages")
-        expect("messages: no session is refused", status_m_anon == 401, "HTTP %s" % status_m_anon)
-
-        expect("A's inbox never mentions B's message subject",
-               fixture.message_subject["a_to_b"] not in json.dumps(body_ia))
+        if args.no_negative_control:
+            print("--no-negative-control: the deliberate bypasses were skipped")
+        else:
+            negative_control(
+                args.base_url, fixture,
+                "B's child handed to parent A",
+                fixture.leak_child,
+                [A_ONE_GRADE, A_OTHER_CHILD],
+            )
+            negative_control(
+                args.base_url, fixture,
+                "parent A's link to the child cleared",
+                fixture.unlink_child,
+                [A_ONE_GRADE, A_OWN_CHILD],
+            )
+            negative_control(
+                args.base_url, fixture,
+                "the message addressed to A moved to B",
+                fixture.move_inbox,
+                [A_INBOX],
+            )
 
         code = 0 if not failures else 1
     finally:
