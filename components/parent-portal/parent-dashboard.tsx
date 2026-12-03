@@ -7,14 +7,7 @@ import { Users, BookOpen, CreditCard, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { formatCurrency } from "@/lib/helpers"
 import type { SessionUser } from "@/lib/session-server"
-
-interface LinkRequestStatus {
-  status: string
-  admission_number: string
-  student_name: string
-  created_at: string | null
-  decided_at: string | null
-}
+import { LinkRequestNotice, type LinkRequestStatus } from "@/components/parent-portal/link-request-notice"
 
 export function ParentDashboard({ user }: { user: SessionUser }) {
   const [parentData, setParentData] = useState<{
@@ -63,47 +56,14 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
   }
 
   // A brand-new parent has no linked child yet, so every card below reads zero or
-  // "no grades". The queue rows say why: pending is waiting on an administrator,
-  // rejected was declined. Approved rows are history and say nothing here.
-  const linkRequests = Array.isArray(parentData.linkRequests) ? parentData.linkRequests : []
-  const pendingRequests = linkRequests.filter((request) => request.status === "pending")
-  const rejectedRequests = linkRequests.filter((request) => request.status === "rejected")
-
+  // "no grades". The notice says why; it renders nothing when there is no claim
+  // waiting on (or refused by) an administrator.
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-      {(pendingRequests.length > 0 || rejectedRequests.length > 0) && (
-        <Card className="border-amber-200 md:col-span-2 lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="text-amber-900">Child link request</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {pendingRequests.map((request) => (
-              <p
-                key={`pending-${request.admission_number}-${request.created_at}`}
-                className="text-amber-900"
-              >
-                Waiting for an administrator to approve the link to{" "}
-                <span className="font-medium">{request.student_name}</span>{" "}
-                (admission {request.admission_number}). Grades, fees and messages for that
-                child stay hidden until it is approved.
-              </p>
-            ))}
-            {rejectedRequests.map((request) => (
-              <p
-                key={`rejected-${request.admission_number}-${request.created_at}`}
-                className="text-amber-900"
-              >
-                The request to link <span className="font-medium">{request.student_name}</span>{" "}
-                (admission {request.admission_number}) was declined
-                {request.decided_at
-                  ? ` on ${new Date(request.decided_at).toLocaleDateString()}`
-                  : ""}
-                . Contact the school office if this looks wrong.
-              </p>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      <LinkRequestNotice
+        requests={parentData.linkRequests}
+        className="md:col-span-2 lg:col-span-4"
+      />
 
       <Card>
         <CardHeader>
