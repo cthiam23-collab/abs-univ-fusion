@@ -59,6 +59,19 @@ export async function GET() {
     WHERE recipient_id = ${parentId} AND is_read IS NOT TRUE
   `
 
+  // What registration queued, so a parent whose child is not linked yet is told
+  // why instead of being shown zeroes. `students.parent_id` is only written on
+  // approval, so an `approved` row here is history, not a second source of truth.
+  const linkRequests = await sql`
+    SELECT r.status, r.admission_number, r.created_at, r.decided_at,
+           su.full_name AS student_name
+    FROM parent_link_requests r
+    JOIN students s ON s.id = r.student_id
+    JOIN users su ON su.id = s.user_id
+    WHERE r.parent_id = ${parentId}
+    ORDER BY r.created_at DESC
+  `
+
   const outstanding = Math.max(0, Number(balance.billed) - Number(balance.paid))
 
   return NextResponse.json({
@@ -66,5 +79,6 @@ export async function GET() {
     averageScore: grades.average === null ? null : Math.round(Number(grades.average) * 10) / 10,
     outstandingBalance: outstanding,
     unreadMessages: inbox.unread,
+    linkRequests,
   })
 }
