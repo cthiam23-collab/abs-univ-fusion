@@ -181,7 +181,8 @@ export default function RegisterPage() {
                   disabled={loading}
                 />
                 <p className="text-xs text-gray-500">
-                  Enter your child's admission number to link them to your account.
+                  Enter your child's admission number to request the link. An administrator
+                  approves it before any grades become visible.
                 </p>
               </div>
             )}

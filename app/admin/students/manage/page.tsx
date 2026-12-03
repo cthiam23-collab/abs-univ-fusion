@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import { StudentForm } from "@/components/admin-portal/forms/student-form"
+import { PendingParentLinks } from "@/components/admin-portal/pending-parent-links"
 import { Search, UserPlus, Edit, Trash2, Loader } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
@@ -185,6 +186,9 @@ export default function ManageStudentsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Parents who named a child at registration wait here for a decision */}
+      <PendingParentLinks />
 
       {/* Error Message */}
       {error && <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</div>}

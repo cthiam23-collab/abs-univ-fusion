@@ -24,8 +24,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { email, password, role = "student" } = body
 
-    // A parent may name their child's admission number at sign-up so the link
-    // is created in the same transaction as the account (see below).
+    // A parent may name their child's admission number at sign-up. That number
+    // is not a secret (it is printed on documents), so it only creates a claim:
+    // the link itself waits for an admin (see below).
     const childAdmissionNumber: string | null =
       typeof body.childAdmissionNumber === "string" && body.childAdmissionNumber.trim() !== ""
         ? body.childAdmissionNumber.trim()
@@ -77,9 +78,10 @@ export async function POST(request: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Create the account and, for a parent naming a child, link that student
-    // in the same transaction so a parent is never left permanently childless
-    // because the second statement failed after the first committed.
+    // Create the account and, for a parent naming a child, queue the claim in the
+    // same transaction: an account is never created without its request because
+    // the second statement failed after the first committed. The link itself is
+    // set later, by an admin, in PATCH /api/admin/parent-link-requests/[id].
     let user: { id: string; email: string; full_name: string; role: string }
     try {
       user = await sqlClient.begin(async (tx: any) => {
@@ -104,9 +106,12 @@ export async function POST(request: NextRequest) {
           if (students.length === 0) {
             throw new Error("CHILD_NOT_FOUND")
           }
+          // Deliberately NOT `UPDATE students SET parent_id`. Knowing an
+          // admission number must not be enough to read a child's grades: the
+          // request sits in the admin queue until it is approved.
           await tx`
-            UPDATE students SET parent_id = ${created.id}, updated_at = CURRENT_TIMESTAMP
-            WHERE admission_number = ${childAdmissionNumber}
+            INSERT INTO parent_link_requests (parent_id, student_id, admission_number)
+            VALUES (${created.id}, ${students[0].id}, ${childAdmissionNumber})
           `
         }
 
@@ -125,9 +130,15 @@ export async function POST(request: NextRequest) {
       throw err
     }
 
+    const linkPending = safeRole === "parent" && childAdmissionNumber !== null
+
     return NextResponse.json(
       {
         success: true,
+        parentLink: linkPending ? "pending" : undefined,
+        message: linkPending
+          ? "Account created. Your request to link your child is waiting for an administrator's approval."
+          : "Registration successful!",
         user: {
           id: user.id,
           email: user.email,
