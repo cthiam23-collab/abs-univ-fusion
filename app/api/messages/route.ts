@@ -38,8 +38,8 @@ export async function GET(request: NextRequest) {
       `
     }
 
-    const countResult = await sql(`SELECT COUNT(*) as count FROM (${query}) as t`)
-    const total = countResult[0]?.count || 0
+    const countResult = await sql(`SELECT COUNT(*) as count FROM (${query}) as t`, params)
+    const total = Number(countResult[0]?.count ?? 0)
 
     query += ` LIMIT $${params.length + 1} OFFSET $${params.length + 2}`
     params.push(limit, offset)
