@@ -5,6 +5,7 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "build": "next build",
+    "typecheck": "next typegen && tsc --noEmit",
     "dev": "next dev",
     "lint": "eslint .",
     "start": "next start"
