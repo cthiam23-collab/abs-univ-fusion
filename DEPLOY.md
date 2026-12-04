@@ -7,6 +7,16 @@
 3. Click **Deploy** (a push to `main` does *not* auto-deploy — there is no webhook).
 4. Wait for the build to finish and the container to become healthy (`/health` → 200).
 
+## Rebuild database prerequisite
+
+Before deploying a rebuilt environment, apply the parent-link-requests schema as the PostgreSQL superuser. This script is not run by an application migration runner, and `abs_web` cannot create objects in schema `public`:
+
+```bash
+docker exec -i abs-postgres psql -v ON_ERROR_STOP=1 -U postgres -d absuniv < scripts/10-parent-link-requests.sql
+```
+
+The compose PostgreSQL container is `abs-postgres` and the database is `absuniv`. Run this from the repository root on the Docker host after PostgreSQL is available and before deploying the app. The SQL uses `CREATE ... IF NOT EXISTS`, so it can be applied again on an existing database.
+
 ## Required environment variables
 
 Set these in the Coolify environment panel (never in the repo):
