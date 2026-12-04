@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import type { SessionUser } from "@/lib/session-server"
+import { ParentClaimNotice } from "@/components/parent-portal/parent-claim-notice"
 
 interface Message {
   id: string | number
@@ -51,6 +52,7 @@ export function ParentMessages({ user }: { user: SessionUser }) {
 
   return (
     <div className="space-y-6">
+      <ParentClaimNotice />
       <Card>
         <CardHeader>
           <CardTitle>Messages</CardTitle>
