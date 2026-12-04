@@ -339,18 +339,84 @@ def seed(db, base, stamp):
                                admin_token, {"action": "approve"})
     expect("approving an unresolved claim is refused", status == 409,
            "HTTP %s %s" % (status, decision.get("error", "")))
-    status, decision, _ = http(base, "PATCH",
-                               "/api/admin/parent-link-requests/" + unresolved_id,
-                               admin_token, {"action": "reject"})
-    expect("an admin can reject the unresolved claim to clear the queue",
-           status == 200 and decision.get("status") == "rejected",
-           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
     status, token_unknown, _ = login(
         base, "fixture.dash.%s.probe-unknown@example.invalid" % stamp, password)
     status, unknown_payload, _ = http(base, "GET", "/api/parent", token_unknown)
     expect("the mistyping parent is shown no claim, so the reply stays no oracle",
            status == 200 and unknown_payload.get("linkRequests") == [],
            "HTTP %s; %s" % (status, unknown_payload.get("linkRequests")))
+
+    # "Sign up again with the right number" cannot work: the address is taken.
+    # The parent corrects the number from the account they already have, and the
+    # reply stays as silent about the result as registration was.
+    unknown_parent_id = (body_unknown.get("user") or {}).get("id")
+    status_wrong, body_wrong, _ = http(
+        base, "POST", "/api/parent/link-requests", token_unknown,
+        {"admissionNumber": "FIX-%s-STILL-WRONG" % stamp})
+    status_right, body_right, _ = http(
+        base, "POST", "/api/parent/link-requests", token_unknown,
+        {"admissionNumber": child["rejected"]["admission"]})
+    expect("a parent can submit a corrected admission number from their account",
+           status_wrong == status_right == 201
+           and body_right.get("parentLink") == "pending",
+           "wrong: HTTP %s %s; right: HTTP %s %s"
+           % (status_wrong, body_wrong.get("error", ""),
+              status_right, body_right.get("error", "")))
+    expect("the correction answers the same for a real and an invented number",
+           sorted(body_wrong) == sorted(body_right)
+           and body_wrong.get("message") == body_right.get("message"),
+           "wrong: %s; right: %s" % (sorted(body_wrong), sorted(body_right)))
+    expect("the correction rewrites the pending claim in place, now with its student",
+           db.one("SELECT coalesce(student_id::text, '-') FROM parent_link_requests "
+                  "WHERE id = %s;" % quote(unresolved_id)) == child["rejected"]["id"],
+           db.one("SELECT coalesce(student_id::text, '-') FROM parent_link_requests "
+                  "WHERE id = %s;" % quote(unresolved_id)))
+    status, queue_body, _ = http(base, "GET", "/api/admin/parent-link-requests",
+                                 admin_token)
+    corrected_rows = [row for row in queue_body.get("data", [])
+                      if row.get("id") == unresolved_id]
+    expect("the queue now shows the corrected claim as resolved",
+           status == 200 and len(corrected_rows) == 1
+           and corrected_rows[0].get("student_unresolved") is False
+           and corrected_rows[0].get("student_name") == child["rejected"]["name"],
+           "HTTP %s; %s" % (status, corrected_rows[:1]))
+    status, decision, _ = http(base, "PATCH",
+                               "/api/admin/parent-link-requests/" + unresolved_id,
+                               admin_token, {"action": "approve"})
+    expect("the corrected claim can be approved",
+           status == 200 and decision.get("status") == "approved",
+           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
+    expect("approval links the child to the parent who corrected the number",
+           db.one("SELECT coalesce(parent_id::text, '-') FROM students WHERE id = %s;"
+                  % quote(child["rejected"]["id"])) == unknown_parent_id)
+
+    # A decided claim is history: a later submission opens a new row rather than
+    # rewriting it, and a row that still resolves to nothing can be rejected.
+    status, body, _ = http(base, "POST", "/api/parent/link-requests", token_unknown,
+                           {"admissionNumber": "FIX-%s-STILL-WRONG-2" % stamp})
+    expect("a submission after approval opens a new claim",
+           status == 201 and body.get("parentLink") == "pending", "HTTP %s %s" % (status, body))
+    status, queue_body, _ = http(base, "GET", "/api/admin/parent-link-requests",
+                                 admin_token)
+    follow_up = [row for row in queue_body.get("data", [])
+                 if row.get("parent_email") ==
+                 "fixture.dash.%s.probe-unknown@example.invalid" % stamp]
+    expect("the follow-up claim is queued with no student",
+           status == 200 and len(follow_up) == 1
+           and follow_up[0].get("student_unresolved") is True,
+           "%d row(s): %s" % (len(follow_up), follow_up[:1]))
+    if len(follow_up) == 1:
+        status, decision, _ = http(base, "PATCH",
+                                   "/api/admin/parent-link-requests/" + follow_up[0]["id"],
+                                   admin_token, {"action": "approve"})
+        expect("approving the follow-up claim is refused", status == 409,
+               "HTTP %s %s" % (status, decision.get("error", "")))
+        status, decision, _ = http(base, "PATCH",
+                                   "/api/admin/parent-link-requests/" + follow_up[0]["id"],
+                                   admin_token, {"action": "reject"})
+        expect("an admin can reject an unresolved claim to clear the queue",
+               status == 200 and decision.get("status") == "rejected",
+               "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
 
     print()
     print("STAMP=%s" % stamp)

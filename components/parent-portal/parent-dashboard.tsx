@@ -8,6 +8,7 @@ import Link from "next/link"
 import { formatCurrency } from "@/lib/helpers"
 import type { SessionUser } from "@/lib/session-server"
 import { LinkRequestNotice, type LinkRequestStatus } from "@/components/parent-portal/link-request-notice"
+import { ParentClaimForm } from "@/components/parent-portal/parent-claim-form"
 
 export function ParentDashboard({ user }: { user: SessionUser }) {
   const [parentData, setParentData] = useState<{
@@ -55,6 +56,13 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
     return <div>Loading...</div>
   }
 
+  // A parent with nothing linked gets the form that submits (or corrects) an
+  // admission number: their address is already registered, so signing up again
+  // is refused. Hidden while a claim is already waiting for an administrator.
+  const hasPendingClaim = (parentData.linkRequests ?? []).some(
+    (request) => request.status === "pending",
+  )
+
   // A brand-new parent has no linked child yet, so every card below reads zero or
   // "no grades". The notice says why; it renders nothing when there is no claim
   // waiting on (or refused by) an administrator.
@@ -64,6 +72,10 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
         requests={parentData.linkRequests}
         className="md:col-span-2 lg:col-span-4"
       />
+
+      {parentData.childrenCount === 0 && !hasPendingClaim && (
+        <ParentClaimForm className="md:col-span-2 lg:col-span-4" />
+      )}
 
       <Card>
         <CardHeader>

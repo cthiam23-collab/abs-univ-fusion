@@ -85,7 +85,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       STUDENT_NOT_FOUND: [404, "Student not found"],
       UNRESOLVED_STUDENT: [
         409,
-        "No student has that admission number. Reject the request and ask the parent to register again with the correct number.",
+        "No student has that admission number. Ask the parent to sign in and submit the corrected number from their account; only reject this request if they cannot.",
       ],
       ALREADY_DECIDED: [409, "This request has already been decided."],
       ALREADY_LINKED: [409, "Student is already linked to another parent."],

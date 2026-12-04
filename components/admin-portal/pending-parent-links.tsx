@@ -91,7 +91,8 @@ export function PendingParentLinks() {
         <CardDescription>
           Parent accounts that named a child at sign-up. Nothing is linked, and no grade is
           visible to them, until you approve the request. A claim marked “No student found”
-          names an admission number that does not exist, usually a typo.
+          names an admission number that does not exist, usually a typo; the parent can
+          correct it from their own account.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -123,7 +124,8 @@ export function PendingParentLinks() {
                         <>
                           <p className="font-medium text-amber-700">No student found</p>
                           <p className="text-xs text-muted-foreground">
-                            Check the admission number with the parent; it can only be rejected.
+                            Ask the parent to sign in and submit the corrected number. This claim
+                            can only be rejected.
                           </p>
                         </>
                       ) : (

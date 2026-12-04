@@ -447,10 +447,49 @@ def main():
             status, body, _ = decide(fixture.requests["p4"], "approve")
             expect("approving an unresolved claim is refused with 409", status == 409,
                    "HTTP %s %s" % (status, body.get("error", "")))
-            status, body, _ = decide(fixture.requests["p4"], "reject")
-            expect("an admin can reject the unresolved claim",
-                   status == 200 and body.get("status") == "rejected",
-                   "HTTP %s" % status)
+
+        # The address is already registered, so "sign up again" cannot work: the
+        # parent corrects the number from their own account instead.
+        status, _, token4 = login("p4")
+        expect("the mistyping parent can sign in", status == 200 and bool(token4),
+               "HTTP %s" % status)
+
+        def correct(admission):
+            return http(base, "POST", "/api/parent/link-requests", token4,
+                        {"admissionNumber": admission})
+
+        status_wrong, body_wrong, _ = correct("FIX-" + STAMP + "-STILL-WRONG")
+        status_right, body_right, _ = correct(fixture.students["s3"]["admission"])
+        expect("a parent can submit a corrected admission number from their account",
+               status_wrong == status_right == 201
+               and body_right.get("parentLink") == "pending",
+               "wrong: HTTP %s; right: HTTP %s" % (status_wrong, status_right))
+        expect("the correction answers the same for a real and an invented number",
+               sorted(body_wrong) == sorted(body_right)
+               and body_wrong.get("message") == body_right.get("message"),
+               "wrong: %s; right: %s" % (sorted(body_wrong), sorted(body_right)))
+        queue_status, pending = queue()
+        corrected = [row for row in pending
+                     if row.get("parent_email") == fixture.parents["p4"]["email"]]
+        expect("the corrected claim is queued against the right child",
+               queue_status == 200 and len(corrected) == 1
+               and corrected[0].get("student_unresolved") is False
+               and corrected[0].get("student_admission_number")
+               == fixture.students["s3"]["admission"],
+               "%d row(s): %s" % (len(corrected), corrected[:1]))
+        expect("the correction updated the original claim rather than adding one",
+               len(corrected) == 1
+               and corrected[0].get("id") == fixture.requests.get("p4"),
+               str(corrected[0].get("id")) if corrected else "no row")
+        if len(corrected) == 1:
+            fixture.requests["p4"] = corrected[0]["id"]
+            status, body, _ = decide(fixture.requests["p4"], "approve")
+            expect("the corrected claim can be approved",
+                   status == 200 and body.get("status") == "approved",
+                   "HTTP %s %s" % (status, body.get("error", "")))
+            expect("approval links the corrected child to that parent",
+                   fixture.link_of("s3") == fixture.parents["p4"]["id"],
+                   "parent_id=%s" % fixture.link_of("s3")[:8])
 
         # --- 8. the queue is admin-only ----------------------------------
         status, _, _ = http(base, "GET", "/api/admin/parent-link-requests", token)
