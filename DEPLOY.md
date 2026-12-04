@@ -9,7 +9,7 @@
 
 ## Rebuild database prerequisite
 
-Before deploying a rebuilt environment, apply the parent-link-requests schema as the PostgreSQL superuser. This script is not run by an application migration runner, and `abs_web` cannot create objects in schema `public`:
+Before deploying a rebuilt environment, apply the parent-link-requests schema as the PostgreSQL superuser. This script is not run by an application migration runner, and `abs_web` cannot create objects in schema `public`. It is idempotent, so it is also the migration for an existing database: re-running it relaxes `student_id` to nullable, which is what lets a claim whose admission number matched no student reach the admin queue.
 
 ```bash
 docker exec -i abs-postgres psql -v ON_ERROR_STOP=1 -U postgres -d absuniv < scripts/10-parent-link-requests.sql

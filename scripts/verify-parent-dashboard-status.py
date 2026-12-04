@@ -316,9 +316,41 @@ def seed(db, base, stamp):
            and body_unknown.get("message") == body_known.get("message"),
            "unknown: HTTP %s %s; known: HTTP %s %s"
            % (status_unknown, sorted(body_unknown), status_known, sorted(body_known)))
-    expect("the unknown admission number leaves no claim behind",
-           db.one("SELECT count(*) FROM parent_link_requests WHERE admission_number = %s;"
-                  % quote("FIX-%s-NO-SUCH-STUDENT" % stamp)) == "0")
+    # The typo still has to reach a human: the claim is queued with no student,
+    # the queue marks it unresolved, and it can be rejected but not approved.
+    unknown_admission = "FIX-%s-NO-SUCH-STUDENT" % stamp
+    unresolved_id = db.one(
+        "SELECT id FROM parent_link_requests WHERE admission_number = %s "
+        "AND student_id IS NULL ORDER BY created_at DESC LIMIT 1;" % quote(unknown_admission))
+    expect("the unknown admission number is queued as an unresolved claim",
+           unresolved_id != "", str(unresolved_id))
+    status, queue_body, _ = http(base, "GET", "/api/admin/parent-link-requests",
+                                 admin_token)
+    unresolved_rows = [row for row in queue_body.get("data", [])
+                       if row.get("id") == unresolved_id]
+    expect("the admin queue shows the claim with no student and no admission number match",
+           status == 200 and len(unresolved_rows) == 1
+           and unresolved_rows[0].get("student_unresolved") is True
+           and unresolved_rows[0].get("student_name") is None
+           and unresolved_rows[0].get("linked_to_someone_else") is False,
+           "HTTP %s; %s" % (status, unresolved_rows[:1]))
+    status, decision, _ = http(base, "PATCH",
+                               "/api/admin/parent-link-requests/" + unresolved_id,
+                               admin_token, {"action": "approve"})
+    expect("approving an unresolved claim is refused", status == 409,
+           "HTTP %s %s" % (status, decision.get("error", "")))
+    status, decision, _ = http(base, "PATCH",
+                               "/api/admin/parent-link-requests/" + unresolved_id,
+                               admin_token, {"action": "reject"})
+    expect("an admin can reject the unresolved claim to clear the queue",
+           status == 200 and decision.get("status") == "rejected",
+           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
+    status, token_unknown, _ = login(
+        base, "fixture.dash.%s.probe-unknown@example.invalid" % stamp, password)
+    status, unknown_payload, _ = http(base, "GET", "/api/parent", token_unknown)
+    expect("the mistyping parent is shown no claim, so the reply stays no oracle",
+           status == 200 and unknown_payload.get("linkRequests") == [],
+           "HTTP %s; %s" % (status, unknown_payload.get("linkRequests")))
 
     print()
     print("STAMP=%s" % stamp)

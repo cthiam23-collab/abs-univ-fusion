@@ -14,9 +14,11 @@ interface LinkRequest {
   admission_number: string
   parent_name: string
   parent_email: string
-  student_name: string
-  student_admission_number: string
+  /** null when the admission number the parent typed matches no student. */
+  student_name: string | null
+  student_admission_number: string | null
   linked_to_someone_else: boolean
+  student_unresolved: boolean
 }
 
 /**
@@ -88,7 +90,8 @@ export function PendingParentLinks() {
         </CardTitle>
         <CardDescription>
           Parent accounts that named a child at sign-up. Nothing is linked, and no grade is
-          visible to them, until you approve the request.
+          visible to them, until you approve the request. A claim marked “No student found”
+          names an admission number that does not exist, usually a typo.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -116,7 +119,16 @@ export function PendingParentLinks() {
                       <p className="text-xs text-muted-foreground">{request.parent_email}</p>
                     </TableCell>
                     <TableCell>
-                      <p className="font-medium">{request.student_name}</p>
+                      {request.student_unresolved ? (
+                        <>
+                          <p className="font-medium text-amber-700">No student found</p>
+                          <p className="text-xs text-muted-foreground">
+                            Check the admission number with the parent; it can only be rejected.
+                          </p>
+                        </>
+                      ) : (
+                        <p className="font-medium">{request.student_name}</p>
+                      )}
                       {request.linked_to_someone_else && (
                         <p className="text-xs text-amber-700">Already linked to another parent</p>
                       )}
@@ -129,7 +141,7 @@ export function PendingParentLinks() {
                       <div className="flex gap-2">
                         <Button
                           size="sm"
-                          disabled={busyId === request.id}
+                          disabled={busyId === request.id || request.student_unresolved}
                           onClick={() => decide(request.id, "approve")}
                         >
                           <Check className="h-4 w-4 mr-1" />

@@ -137,9 +137,8 @@ class Fixture:
             self.students[key] = {"admission": "FIX-%s-%s" % (STAMP, key.upper()),
                                   "email": "fixture.link.%s.%s.student@example.invalid"
                                            % (STAMP, key)}
-        # p4 is only used for the refused registration (unknown admission number), so
-        # it must be a fresh address: a duplicate email is refused before the child is
-        # ever looked up.
+        # p4 registers with an unknown admission number, so it must be a fresh
+        # address: a duplicate email is refused before the child is ever looked up.
         for key in ("p1", "p2", "p3", "p4"):
             self.parents[key] = {"email": "fixture.link.%s.%s@example.invalid" % (STAMP, key),
                                  "name": "Fixture parent " + key.upper()}
@@ -426,12 +425,32 @@ def main():
                db.fails(duplicate, "one_pending"))
 
         # --- 7. unknown admission number --------------------------------
+        # A typo must not be an oracle (the reply matches a real number) and must
+        # not be silently lost either: it is queued as a claim with no student.
         status, body, _ = register("p4", "FIX-" + STAMP + "-NOPE")
-        expect("registering with an unknown admission number is refused with 400",
-               status == 400, "HTTP %s %s" % (status, body.get("error", "")))
-        expect("no account is created by the refused registration",
+        expect("registering with an unknown admission number answers like a known one",
+               status == 201 and body.get("parentLink") == "pending",
+               "HTTP %s %s" % (status, body.get("error", "")))
+        expect("the mistyping parent still gets an account",
                db.one("SELECT count(*) FROM users WHERE email = %s;"
-                      % quote(fixture.parents["p4"]["email"])) == "0")
+                      % quote(fixture.parents["p4"]["email"])) == "1")
+        queue_status, pending = queue()
+        mistyped = [row for row in pending
+                    if row.get("parent_email") == fixture.parents["p4"]["email"]]
+        expect("the admin queue shows the mistyped number as unresolved",
+               queue_status == 200 and len(mistyped) == 1
+               and mistyped[0].get("student_unresolved") is True
+               and mistyped[0].get("student_name") is None,
+               "%d row(s): %s" % (len(mistyped), mistyped[:1]))
+        if len(mistyped) == 1:
+            fixture.requests["p4"] = mistyped[0]["id"]
+            status, body, _ = decide(fixture.requests["p4"], "approve")
+            expect("approving an unresolved claim is refused with 409", status == 409,
+                   "HTTP %s %s" % (status, body.get("error", "")))
+            status, body, _ = decide(fixture.requests["p4"], "reject")
+            expect("an admin can reject the unresolved claim",
+                   status == 200 and body.get("status") == "rejected",
+                   "HTTP %s" % status)
 
         # --- 8. the queue is admin-only ----------------------------------
         status, _, _ = http(base, "GET", "/api/admin/parent-link-requests", token)

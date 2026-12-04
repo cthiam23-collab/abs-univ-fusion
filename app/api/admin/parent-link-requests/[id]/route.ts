@@ -44,6 +44,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       }
 
       if (action === "approve") {
+        // An unresolved claim (admission number matched no student) has nothing
+        // to link; approving it would write a NULL parent_id nowhere. It is
+        // rejectable so the queue can be cleared.
+        if (!linkRequest.student_id) {
+          throw new Error("UNRESOLVED_STUDENT")
+        }
         const students = await tx`
           SELECT id, parent_id FROM students WHERE id = ${linkRequest.student_id} FOR UPDATE
         `
@@ -77,6 +83,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const known: Record<string, [number, string]> = {
       REQUEST_NOT_FOUND: [404, "Request not found"],
       STUDENT_NOT_FOUND: [404, "Student not found"],
+      UNRESOLVED_STUDENT: [
+        409,
+        "No student has that admission number. Reject the request and ask the parent to register again with the correct number.",
+      ],
       ALREADY_DECIDED: [409, "This request has already been decided."],
       ALREADY_LINKED: [409, "Student is already linked to another parent."],
     }

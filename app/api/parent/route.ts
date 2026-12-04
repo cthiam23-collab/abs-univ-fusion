@@ -62,6 +62,9 @@ export async function GET() {
   // What registration queued, so a parent whose child is not linked yet is told
   // why instead of being shown zeroes. `students.parent_id` is only written on
   // approval, so an `approved` row here is history, not a second source of truth.
+  // The inner joins deliberately drop unresolved claims (student_id NULL):
+  // telling the parent "that number does not exist" would make sign-up an oracle
+  // again, one account at a time. Those rows belong to the admin queue only.
   const linkRequests = await sql`
     SELECT r.status, r.admission_number, r.created_at, r.decided_at,
            su.full_name AS student_name
