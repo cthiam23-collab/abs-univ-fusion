@@ -5,7 +5,8 @@
 # Jobs:
 #   1. lint        — ESLint + TypeScript type-check
 #   2. build       — Next.js production build
-#   3. security    — Dependency audit + secret scan
+#   3. fixtures    — parent fixture checks against a disposable PostgreSQL
+#   4. security    — Dependency audit + secret scan
 # =============================================================================
 
 name: CI
@@ -101,7 +102,134 @@ jobs:
             public/
           retention-days: 7
 
-  # ── Job 3: Security Audit ─────────────────────────────────────────────────
+  # ── Job 3: Parent Fixture Checks (disposable PostgreSQL) ──────────────────
+  fixtures:
+    name: Parent Fixture Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture_local_only
+          POSTGRES_DB: absuniv_local
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d absuniv_local"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGPASSWORD: fixture_local_only
+      ABS_DB_URL: postgresql://postgres:fixture_local_only@127.0.0.1:55432/absuniv_local
+      FIXTURE_BASE_URL: http://127.0.0.1:3100
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Ensure a psql client
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          psql --version
+
+      # Same order as scripts/LOCAL-FIXTURE-RECIPE.md; 03 is demo asset data and
+      # is not needed by the fixtures. One psql per file keeps 07's
+      # `ALTER TYPE … ADD VALUE` in autocommit, as its header requires.
+      - name: Apply schema scripts
+        run: |
+          set -euo pipefail
+          for f in 01-init-database 02-assets-schema 04-applications-schema \
+                   05-contact-messages-schema 06-sessions-and-admin \
+                   07-external-partner-role 08-password-resets 09-partner-portal \
+                   10-parent-link-requests; do
+            psql -h 127.0.0.1 -p 55432 -U postgres -d absuniv_local \
+              -X -q -v ON_ERROR_STOP=1 -f "scripts/$f.sql"
+            echo "applied $f.sql"
+          done
+
+      - name: Start the app on loopback
+        env:
+          abs_DATABASE_URL: postgresql://postgres:fixture_local_only@127.0.0.1:55432/absuniv_local
+          NEXT_PUBLIC_SUPABASE_URL: ""
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ""
+        run: |
+          set -euo pipefail
+          pnpm exec next dev --hostname 127.0.0.1 --port 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS "$FIXTURE_BASE_URL/health" >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          # A bare curl failure would not say why the app never came up.
+          if ! curl -fsS "$FIXTURE_BASE_URL/health"; then
+            echo "::error::the app did not answer /health; its log follows"
+            cat /tmp/next.log
+            exit 1
+          fi
+          # Readiness proves the database and schema are reachable.
+          if ! curl -fsS "$FIXTURE_BASE_URL/health/ready"; then
+            echo "::error::the app answers but is not ready; its log follows"
+            cat /tmp/next.log
+            exit 1
+          fi
+
+      - name: Fixture checks (seed)
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-parent-dashboard-status.py seed \
+            --base-url "$FIXTURE_BASE_URL" --db-url "$ABS_DB_URL" \
+            --psql "$(command -v psql)" 2>&1 | tee /tmp/seed.log
+
+      - name: Fixture checks (seed-split)
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-parent-dashboard-status.py seed-split \
+            --base-url "$FIXTURE_BASE_URL" --db-url "$ABS_DB_URL" \
+            --psql "$(command -v psql)" 2>&1 | tee /tmp/split.log
+
+      # Runs even when a check above failed, so a red build does not leave rows
+      # in the database the next step would inspect.
+      - name: Cleanup fixture rows
+        if: always()
+        run: |
+          set -uo pipefail
+          stamps=$(sed -n 's/^fixture stamp: //p' /tmp/seed.log /tmp/split.log 2>/dev/null | sort -u)
+          if [ -z "$stamps" ]; then
+            echo "no fixture stamps found in the run logs"
+            exit 0
+          fi
+          status=0
+          for stamp in $stamps; do
+            echo "cleaning up stamp $stamp"
+            python3 scripts/verify-parent-dashboard-status.py cleanup --stamp "$stamp" \
+              --base-url "$FIXTURE_BASE_URL" --db-url "$ABS_DB_URL" \
+              --psql "$(command -v psql)" || status=1
+          done
+          # The fixtures must leave nothing behind for the next run.
+          psql -h 127.0.0.1 -p 55432 -U postgres -d absuniv_local -X -t -A \
+            -c "select count(*) from students;" | grep -qx 0 || status=1
+          psql -h 127.0.0.1 -p 55432 -U postgres -d absuniv_local -X -t -A \
+            -c "select count(*) from parent_link_requests;" | grep -qx 0 || status=1
+          exit $status
+
+  # ── Job 4: Security Audit ─────────────────────────────────────────────────
   security:
     name: Security Audit
     runs-on: ubuntu-latest
