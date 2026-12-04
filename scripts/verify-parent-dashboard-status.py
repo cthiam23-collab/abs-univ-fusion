@@ -296,6 +296,30 @@ def seed(db, base, stamp):
     status, _, _ = http(base, "GET", "/api/parent")
     expect("the same endpoint stays 401 without a session", status == 401, "HTTP %s" % status)
 
+    # An admission number is a printed identifier, not a secret. Registration
+    # must answer the same way for a number that exists and one that does not,
+    # otherwise the public form is an oracle over the student list.
+    status_unknown, body_unknown, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "ProbeUnknown",
+        "email": "fixture.dash.%s.probe-unknown@example.invalid" % stamp,
+        "password": password, "role": "parent",
+        "childAdmissionNumber": "FIX-%s-NO-SUCH-STUDENT" % stamp})
+    status_known, body_known, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "ProbeKnown",
+        "email": "fixture.dash.%s.probe-known@example.invalid" % stamp,
+        "password": password, "role": "parent",
+        "childAdmissionNumber": child["rejected"]["admission"]})
+    expect("an unknown admission number answers exactly like a known one",
+           status_unknown == status_known == 201
+           and sorted(body_unknown) == sorted(body_known)
+           and body_unknown.get("parentLink") == body_known.get("parentLink") == "pending"
+           and body_unknown.get("message") == body_known.get("message"),
+           "unknown: HTTP %s %s; known: HTTP %s %s"
+           % (status_unknown, sorted(body_unknown), status_known, sorted(body_known)))
+    expect("the unknown admission number leaves no claim behind",
+           db.one("SELECT count(*) FROM parent_link_requests WHERE admission_number = %s;"
+                  % quote("FIX-%s-NO-SUCH-STUDENT" % stamp)) == "0")
+
     print()
     print("STAMP=%s" % stamp)
     print("EMAIL=%s" % parent_email)

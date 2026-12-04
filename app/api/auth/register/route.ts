@@ -78,10 +78,9 @@ export async function POST(request: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Create the account and, for a parent naming a child, queue the claim in the
-    // same transaction: an account is never created without its request because
-    // the second statement failed after the first committed. The link itself is
-    // set later, by an admin, in PATCH /api/admin/parent-link-requests/[id].
+    // Create the account and, when a parent names a child that exists, queue the
+    // claim in the same transaction. The link itself is set later, by an admin,
+    // in PATCH /api/admin/parent-link-requests/[id].
     let user: { id: string; email: string; full_name: string; role: string }
     try {
       user = await sqlClient.begin(async (tx: any) => {
@@ -103,16 +102,20 @@ export async function POST(request: NextRequest) {
           const students = await tx`
             SELECT id FROM students WHERE admission_number = ${childAdmissionNumber} LIMIT 1
           `
-          if (students.length === 0) {
-            throw new Error("CHILD_NOT_FOUND")
+          // An unknown admission number must not be distinguishable from a
+          // known one. Answering "no student found" here made this public form
+          // an oracle over a printed identifier: anyone could test numbers
+          // until one resolved. The account is created either way and the reply
+          // is identical; a claim is queued only when the number resolves.
+          if (students.length > 0) {
+            // Deliberately NOT `UPDATE students SET parent_id`. Knowing an
+            // admission number must not be enough to read a child's grades: the
+            // request sits in the admin queue until it is approved.
+            await tx`
+              INSERT INTO parent_link_requests (parent_id, student_id, admission_number)
+              VALUES (${created.id}, ${students[0].id}, ${childAdmissionNumber})
+            `
           }
-          // Deliberately NOT `UPDATE students SET parent_id`. Knowing an
-          // admission number must not be enough to read a child's grades: the
-          // request sits in the admin queue until it is approved.
-          await tx`
-            INSERT INTO parent_link_requests (parent_id, student_id, admission_number)
-            VALUES (${created.id}, ${students[0].id}, ${childAdmissionNumber})
-          `
         }
 
         return created
@@ -120,12 +123,6 @@ export async function POST(request: NextRequest) {
     } catch (err: any) {
       if (err?.message === "EMAIL_EXISTS") {
         return NextResponse.json({ error: "Email already registered" }, { status: 409 })
-      }
-      if (err?.message === "CHILD_NOT_FOUND") {
-        return NextResponse.json(
-          { error: "No student found with that admission number" },
-          { status: 400 },
-        )
       }
       throw err
     }
@@ -136,8 +133,11 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         parentLink: linkPending ? "pending" : undefined,
+        // Deliberately phrased for both outcomes: it reads the same whether or
+        // not the admission number resolved, so the reply carries no signal
+        // about which numbers exist.
         message: linkPending
-          ? "Account created. Your request to link your child is waiting for an administrator's approval."
+          ? "Account created. If the admission number matches a student, your request to link your child is waiting for an administrator's approval."
           : "Registration successful!",
         user: {
           id: user.id,
