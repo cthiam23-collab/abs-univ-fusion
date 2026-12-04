@@ -1,62 +1,61 @@
 #!/usr/bin/env python3
-"""Prove the parent dashboard explains an unapproved child link, against a live site.
+"""Prove parent pages explain unapproved claims and suppress the card when approved.
 
-Seeds one parent account that has two claims on file and no linked child:
+The seed paths create pending/rejected parent-link fixtures and exercise the
+parent APIs; seed-split puts each unapproved state on a separate parent. Cleanup
+requires the printed stamp. This verifier is intentionally local-only: both
+URLs must be explicit and loopback, and exactly one local database client must
+be selected before any database query or HTTP operation runs.
 
-  * one pending, created the way a real sign-up creates it, through
-    POST /api/auth/register with the child's admission number, and
-  * one rejected, inserted directly, because only an admin decision produces
-    that state and this check must not need an admin password.
+Examples (replace the local password and psql path):
 
-It then signs in as that parent and asserts GET /api/parent returns both claims
-with the child's name and admission number while the parent still has no linked
-child: that payload is what the dashboard card renders. A second parent with no
-claims is checked too, so "no card" is proven as well as "card", and the same
-endpoint without a session must stay 401.
+  python3 scripts/verify-parent-dashboard-status.py seed \
+      --base-url http://127.0.0.1:3000 \
+      --db-url postgresql://abs_local:<password>@127.0.0.1:5432/absuniv_local \
+      --psql /path/to/psql
+  python3 scripts/verify-parent-dashboard-status.py cleanup --stamp <stamp> \
+      --base-url http://127.0.0.1:3000 \
+      --db-url postgresql://abs_local:<password>@127.0.0.1:5432/absuniv_local \
+      --psql /path/to/psql
 
-Seeding and cleanup are separate commands because the card has to be looked at
-in a browser in between:
+For a containerized PostgreSQL instance, use --db-container <disposable-name>
+instead of --psql. Seeding leaves rows for browser inspection; cleanup deletes
+rows matching that stamp. Seed output includes a throwaway fixture password.
 
-  python3 scripts/verify-parent-dashboard-status.py seed
-    -> prints STAMP, EMAIL and PASSWORD, leaves the rows in place
-  python3 scripts/verify-parent-dashboard-status.py seed-split
-    -> the same proof with the two states on two parents: one whose only claim
-       is pending and one whose only claim was refused, each checked to see its
-       own claim and not the other's
-  ... sign in at /login with those, open /parent/dashboard, expect the
-      "Child link request" card with both the pending and the declined text
-  python3 scripts/verify-parent-dashboard-status.py cleanup --stamp <stamp>
-
-Every row carries the stamp in its email and admission number, and cleanup
-deletes by it, so a failed run cannot touch real records.
-
-The password printed by `seed` belongs to a throwaway account that cleanup
-deletes; it is not a secret from any real system.
-
-stdlib only: it runs on the host where nothing can be installed.
-
-Database access: `abs_DATABASE_URL` (or /etc/hermes/abs-db-url) through
-`docker exec <container> psql`, unless --psql points at a psql binary.
-
-Exit codes: 0 checks passed / cleanup verified, 1 a check failed, 2 usage or
-setup refusal.
+Stdlib only. Exit codes: 0 checks passed / cleanup verified, 1 a check failed,
+2 usage or safety refusal.
 """
 import argparse
+import ipaddress
 import json
-import os
 import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
-
-DEFAULT_BASE_URL = "https://www.abs-univ.com"
-DEFAULT_DB_CONTAINER = "supabase-db-k2f4oqha2yn4jxkmiz4i5efl"
-DB_URL_FILE = "/etc/hermes/abs-db-url"
 
 
 class Setup(Exception):
-    """Something needed before any check can run (exit 2)."""
+    """A prerequisite failed before fixture operations (exit 2)."""
+
+
+def validate_loopback_url(value, option, schemes=("http", "https")):
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        if parsed.scheme not in schemes or not parsed.hostname:
+            raise ValueError("expected one of these schemes with a host: %s"
+                             % ", ".join(schemes))
+        hostname = parsed.hostname.rstrip(".").lower()
+        if hostname == "localhost":
+            return
+        address = ipaddress.ip_address(hostname)
+        if not address.is_loopback:
+            raise ValueError("host is not a loopback address")
+    except ValueError as error:
+        raise Setup("%s must use localhost or a loopback IP: %s" % (option, error))
+    except Exception as error:
+        raise Setup("%s is not a valid URL: %s" % (option, error))
 
 
 def quote(value):
@@ -65,8 +64,6 @@ def quote(value):
 
 class Database:
     def __init__(self, url, container=None, psql=None):
-        if not url:
-            raise Setup("no database URL: set abs_DATABASE_URL or use --db-url")
         self.url = url
         self.container = container
         self.psql = psql
@@ -112,7 +109,8 @@ failures = []
 
 
 def expect(label, condition, detail=""):
-    print("%s %s%s" % ("ok  " if condition else "FAIL", label, (" - " + detail) if detail else ""))
+    print("%s %s%s" % ("ok  " if condition else "FAIL", label,
+                       (" - " + detail) if detail else ""))
     if not condition:
         failures.append(label)
 
@@ -138,9 +136,12 @@ def seed(db, base, stamp):
         "rejected": {"admission": "FIX-%s-REJECTED" % stamp,
                      "email": "fixture.dash.%s.student-rejected@example.invalid" % stamp,
                      "name": "Fixture Rejected %s" % stamp},
+        "approved": {"admission": "FIX-%s-APPROVED" % stamp,
+                     "email": "fixture.dash.%s.student-approved@example.invalid" % stamp,
+                     "name": "Fixture Approved %s" % stamp},
     }
 
-    for key, student in child.items():
+    for student in child.values():
         student["user_id"] = db.run(
             "INSERT INTO users (email, password_hash, full_name, role) "
             "VALUES (%s, 'fixture-not-a-login', %s, 'student') RETURNING id;"
@@ -153,11 +154,9 @@ def seed(db, base, stamp):
     print("seeded: 2 students (%s, %s)" % (child["pending"]["admission"],
                                            child["rejected"]["admission"]))
 
-    # The parent, its pending claim, and its login all go through the real
-    # endpoints: the password path and the session cookie are part of the check.
     status, body, _ = http(base, "POST", "/api/auth/register", payload={
-        "firstName": "Fixture", "lastName": "Parent",
-        "email": parent_email, "password": password, "role": "parent",
+        "firstName": "Fixture", "lastName": "Parent", "email": parent_email,
+        "password": password, "role": "parent",
         "childAdmissionNumber": child["pending"]["admission"]})
     parent_id = (body.get("user") or {}).get("id")
     expect("register (parent, child admission no.) answers 201", status == 201,
@@ -165,15 +164,86 @@ def seed(db, base, stamp):
     if not parent_id:
         raise Setup("no parent account was created: %s" % body)
 
-    # Only an admin decision makes a rejected row, so it is seeded directly
-    # rather than by driving the queue with an admin password.
+    approved = child["approved"]
+    approved["subject_code"] = "FIX-%s-APPROVED" % stamp
+    approved["class_name"] = "Fixture approved class %s" % stamp
+    approved["subject_id"] = db.run(
+        "INSERT INTO subjects (name, code, credits) VALUES (%s, %s, 3) RETURNING id;"
+        % (quote("Fixture approved subject " + stamp), quote(approved["subject_code"])))[0]
+    approved["class_id"] = db.run(
+        "INSERT INTO classes (name, level) VALUES (%s, 'fixture') RETURNING id;"
+        % quote(approved["class_name"]))[0]
+    approved["grade_id"] = db.run(
+        "INSERT INTO grades (student_id, subject_id, class_id, score, grade, term, academic_year) "
+        "VALUES (%s, %s, %s, 87, 'B', 'Fixture Term', '2026-2027') RETURNING id;"
+        % (quote(approved["id"]), quote(approved["subject_id"]),
+           quote(approved["class_id"])))[0]
+    approved_parent_email = "fixture.dash.%s.approved@example.invalid" % stamp
+    status, approved_body, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "Approved", "email": approved_parent_email,
+        "password": password, "role": "parent",
+        "childAdmissionNumber": approved["admission"]})
+    approved_parent_id = (approved_body.get("user") or {}).get("id")
+    expect("approved-case parent registers with pending claim", status == 201
+           and approved_body.get("parentLink") == "pending",
+           "HTTP %s %s" % (status, approved_body.get("error", "")))
+    if not approved_parent_id:
+        raise Setup("no approved-case parent account was created")
+    admin_id = db.one("SELECT id FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 1;")
+    if not admin_id:
+        raise Setup("no admin account is available to approve the fixture claim")
+    admin_token = "fixture-admin-" + stamp
+    db.run(
+        "INSERT INTO sessions (user_id, token, expires_at) VALUES (%s, %s, "
+        "now() + interval '15 minutes');" % (quote(admin_id), quote(admin_token)))
+    status, queue_body, _ = http(base, "GET", "/api/admin/parent-link-requests",
+                                 admin_token)
+    approved_rows = [row for row in queue_body.get("data", [])
+                     if row.get("parent_email") == approved_parent_email]
+    expect("approved-case claim appears in admin queue", status == 200 and len(approved_rows) == 1,
+           "HTTP %s; %d matching row(s)" % (status, len(approved_rows)))
+    if len(approved_rows) != 1:
+        raise Setup("could not find exactly one approved-case claim to approve")
+    approved["request_id"] = approved_rows[0]["id"]
+    status, decision, _ = http(
+        base, "PATCH", "/api/admin/parent-link-requests/" + approved["request_id"],
+        admin_token, {"action": "approve"})
+    expect("admin endpoint approves the fixture claim",
+           status == 200 and decision.get("status") == "approved",
+           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
+    expect("approval links the approved-case student to its parent",
+           db.one("SELECT parent_id::text FROM students WHERE id = %s;"
+                  % quote(approved["id"])) == approved_parent_id)
+    status, approved_token, approved_login = login(base, approved_parent_email, password)
+    expect("approved-case parent can sign in", status == 200 and bool(approved_token),
+           "HTTP %s %s" % (status, approved_login.get("error", "")))
+    status, approved_payload, _ = http(base, "GET", "/api/parent", approved_token)
+    expect("approved-case parent reports one linked child and no unapproved claims",
+           status == 200 and approved_payload.get("childrenCount") == 1
+           and not any(row.get("status") in ("pending", "rejected")
+                       for row in approved_payload.get("linkRequests", [])),
+           "HTTP %s; childrenCount=%s; statuses=%s" % (
+               status, approved_payload.get("childrenCount"),
+               [row.get("status") for row in approved_payload.get("linkRequests", [])]))
+    status, grade_payload, _ = http(base, "GET", "/api/grades", approved_token)
+    approved_grades = [row for row in grade_payload.get("data", [])
+                       if row.get("id") == approved["grade_id"]]
+    # `score` is DECIMAL, which the driver returns as a string ("87.00"); compare
+    # the number, not the representation.
+    score = approved_grades[0].get("score") if len(approved_grades) == 1 else None
+    expect("approved-case parent gets the fixture child's grade", status == 200
+           and score is not None and float(score) == 87.0,
+           "HTTP %s; matching grade rows=%d" % (status, len(approved_grades)))
+    print("Approved case: sign in as %s; dashboard and academic progress should show no "
+          "Child link request card, with mark 87 in the grades table." % approved_parent_email)
+
     db.run(
         "INSERT INTO parent_link_requests (parent_id, student_id, admission_number, "
         "status, created_at, decided_at) VALUES (%s, %s, %s, 'rejected', "
         "now() - interval '1 hour', now());"
         % (quote(parent_id), quote(child["rejected"]["id"]),
            quote(child["rejected"]["admission"])))
-    expect("the rejected claim is on file and the child is still unlinked",
+    expect("the rejected claim is on file and both children remain unlinked",
            db.one("SELECT coalesce(parent_id::text, '-') FROM students WHERE id = %s;"
                   % quote(child["pending"]["id"])) == "-"
            and db.one("SELECT coalesce(parent_id::text, '-') FROM students WHERE id = %s;"
@@ -193,40 +263,36 @@ def seed(db, base, stamp):
            "%d row(s): %s" % (len(requests), [row.get("status") for row in requests]))
     expect("the parent still has no linked child", payload.get("childrenCount") == 0,
            "childrenCount=%s" % payload.get("childrenCount"))
-
     pending = [row for row in requests if row.get("status") == "pending"]
     rejected = [row for row in requests if row.get("status") == "rejected"]
     expect("one claim is pending", len(pending) == 1, str(len(pending)))
     expect("one claim is rejected", len(rejected) == 1, str(len(rejected)))
     if len(pending) == 1:
         row = pending[0]
-        expect("the pending row names the right child and admission number",
+        expect("pending row names the right child and admission number",
                row.get("student_name") == child["pending"]["name"]
                and row.get("admission_number") == child["pending"]["admission"],
                "%s / %s" % (row.get("student_name"), row.get("admission_number")))
-        expect("the pending row has no decision time", row.get("decided_at") is None,
+        expect("pending row has no decision time", row.get("decided_at") is None,
                str(row.get("decided_at")))
     if len(rejected) == 1:
         row = rejected[0]
-        expect("the rejected row names the right child and admission number",
+        expect("rejected row names the right child and admission number",
                row.get("student_name") == child["rejected"]["name"]
                and row.get("admission_number") == child["rejected"]["admission"],
                "%s / %s" % (row.get("student_name"), row.get("admission_number")))
-        expect("the rejected row carries its decision time", row.get("decided_at") is not None,
+        expect("rejected row carries its decision time", row.get("decided_at") is not None,
                str(row.get("decided_at")))
 
-    # Negative control: a parent with nothing on file must get an empty list, or
-    # the card would show up for everyone and prove nothing.
     status, body, _ = http(base, "POST", "/api/auth/register", payload={
-        "firstName": "Fixture", "lastName": "NoClaim",
-        "email": plain_email, "password": password, "role": "parent"})
+        "firstName": "Fixture", "lastName": "NoClaim", "email": plain_email,
+        "password": password, "role": "parent"})
     expect("a parent with no child can register", status == 201,
            "HTTP %s %s" % (status, body.get("error", "")))
     status, token, _ = login(base, plain_email, password)
     status, payload, _ = http(base, "GET", "/api/parent", token)
     expect("a parent with no claims gets an empty claim list",
            payload.get("linkRequests") == [], str(payload.get("linkRequests")))
-
     status, _, _ = http(base, "GET", "/api/parent")
     expect("the same endpoint stays 401 without a session", status == 401, "HTTP %s" % status)
 
@@ -234,9 +300,8 @@ def seed(db, base, stamp):
     print("STAMP=%s" % stamp)
     print("EMAIL=%s" % parent_email)
     print("PASSWORD=%s" % password)
-    print("Card: sign in, open /parent/dashboard, expect 'Child link request' with")
-    print("      the pending text for %s and the declined text for %s"
-          % (child["pending"]["admission"], child["rejected"]["admission"]))
+    print("Card should show pending %s and declined %s" %
+          (child["pending"]["admission"], child["rejected"]["admission"]))
 
 
 def seed_split(db, base, stamp):
@@ -256,7 +321,6 @@ def seed_split(db, base, stamp):
             "student_name": "Fixture Split Rejected %s" % stamp,
         },
     }
-
     for parent in parents.values():
         parent["student_user_id"] = db.run(
             "INSERT INTO users (email, password_hash, full_name, role) "
@@ -270,8 +334,6 @@ def seed_split(db, base, stamp):
     print("seeded: 2 students (%s, %s)" % (parents["pending"]["admission"],
                                            parents["rejected"]["admission"]))
 
-    # Both accounts come from the real registration endpoint; only the refused
-    # claim is written directly, because only an admin decision makes one.
     status, body, _ = http(base, "POST", "/api/auth/register", payload={
         "firstName": "Fixture", "lastName": "Pending",
         "email": parents["pending"]["email"], "password": password, "role": "parent",
@@ -279,7 +341,6 @@ def seed_split(db, base, stamp):
     parents["pending"]["id"] = (body.get("user") or {}).get("id")
     expect("the pending parent registers (201)", status == 201,
            "HTTP %s %s" % (status, body.get("error", "")))
-
     status, body, _ = http(base, "POST", "/api/auth/register", payload={
         "firstName": "Fixture", "lastName": "Rejected",
         "email": parents["rejected"]["email"], "password": password, "role": "parent"})
@@ -295,7 +356,6 @@ def seed_split(db, base, stamp):
         "now() - interval '1 hour', now());"
         % (quote(parents["rejected"]["id"]), quote(parents["rejected"]["student_id"]),
            quote(parents["rejected"]["admission"])))
-
     for key, parent in parents.items():
         other = "rejected" if key == "pending" else "pending"
         status, token, body = login(base, parent["email"], password)
@@ -325,8 +385,8 @@ def seed_split(db, base, stamp):
     print("PENDING_EMAIL=%s" % parents["pending"]["email"])
     print("REJECTED_EMAIL=%s" % parents["rejected"]["email"])
     print("PASSWORD=%s" % password)
-    print("Pending card text should name %s; declined text should name %s"
-          % (parents["pending"]["admission"], parents["rejected"]["admission"]))
+    print("Pending card text should name %s; declined text should name %s" %
+          (parents["pending"]["admission"], parents["rejected"]["admission"]))
 
 
 def cleanup(db, stamp):
@@ -336,9 +396,13 @@ def cleanup(db, stamp):
         "DELETE FROM parent_link_requests WHERE student_id IN "
         "(SELECT id FROM students WHERE admission_number LIKE %s) OR parent_id IN "
         "(SELECT id FROM users WHERE email LIKE %s);" % (admission, like),
+        "DELETE FROM grades WHERE student_id IN "
+        "(SELECT id FROM students WHERE admission_number LIKE %s);" % admission,
         "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email LIKE %s);" % like,
         "DELETE FROM students WHERE admission_number LIKE %s;" % admission,
         "DELETE FROM users WHERE email LIKE %s;" % like,
+        "DELETE FROM subjects WHERE code = %s;" % quote("FIX-" + stamp + "-APPROVED"),
+        "DELETE FROM classes WHERE name = %s;" % quote("Fixture approved class " + stamp),
     ]
     for statement in statements:
         db.run(statement)
@@ -346,35 +410,47 @@ def cleanup(db, stamp):
         "SELECT (SELECT count(*) FROM users WHERE email LIKE %s) || '/' || "
         "(SELECT count(*) FROM students WHERE admission_number LIKE %s) || '/' || "
         "(SELECT count(*) FROM parent_link_requests WHERE admission_number LIKE %s) || '/' || "
-        "(SELECT count(*) FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email LIKE %s);"
-        % (like, admission, admission, like))
-    expect("cleanup leaves no rows behind (users/students/claims/sessions)", leftovers == "0/0/0/0",
-           leftovers)
+        "(SELECT count(*) FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.email LIKE %s) || '/' || "
+        "(SELECT count(*) FROM grades g JOIN students st ON st.id = g.student_id "
+        "WHERE st.admission_number LIKE %s) || '/' || "
+        "(SELECT count(*) FROM subjects WHERE code = %s) || '/' || "
+        "(SELECT count(*) FROM classes WHERE name = %s);"
+        % (like, admission, admission, like, admission,
+           quote("FIX-" + stamp + "-APPROVED"), quote("Fixture approved class " + stamp)))
+    expect("cleanup leaves no rows behind (users/students/claims/sessions/grades/subjects/classes)",
+           leftovers == "0/0/0/0/0/0/0", leftovers)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("mode", choices=["seed", "seed-split", "cleanup"])
-    parser.add_argument("--base-url", default=os.environ.get("ABS_BASE_URL", DEFAULT_BASE_URL))
-    parser.add_argument("--db-url", default=os.environ.get("abs_DATABASE_URL"))
-    parser.add_argument("--db-container", default=os.environ.get("ABS_DB_CONTAINER",
-                                                               DEFAULT_DB_CONTAINER))
-    parser.add_argument("--psql", default=None, help="use this psql binary instead of docker exec")
-    parser.add_argument("--stamp", default=None, help="the stamp `seed` printed; required for cleanup")
+    parser.add_argument("--base-url", required=True,
+                        help="explicit app URL using localhost or a loopback IP")
+    parser.add_argument("--db-url", required=True,
+                        help="explicit PostgreSQL URL using localhost or a loopback IP")
+    parser.add_argument("--db-container", default=None,
+                        help="explicit disposable local PostgreSQL container name")
+    parser.add_argument("--psql", default=None,
+                        help="local psql binary; alternative to --db-container")
+    parser.add_argument("--stamp", default=None,
+                        help="the stamp `seed` printed; required for cleanup")
     args = parser.parse_args()
 
-    url = args.db_url
-    if not url and os.path.exists(DB_URL_FILE):
-        with open(DB_URL_FILE, encoding="utf-8") as handle:
-            url = handle.read().strip()
+    # Validate every destination before the first database query or HTTP request.
     try:
-        db = Database(url, args.db_container, args.psql)
+        validate_loopback_url(args.base_url, "--base-url")
+        validate_loopback_url(args.db_url, "--db-url", ("postgres", "postgresql"))
+        if bool(args.db_container) == bool(args.psql):
+            raise Setup("provide exactly one of --db-container or --psql")
+        if args.mode == "cleanup" and not args.stamp:
+            raise Setup("cleanup needs --stamp (the value `seed` printed)")
+        db = Database(args.db_url, args.db_container, args.psql)
         db.run("SELECT 1;")
     except Setup as error:
         print("ABORT:", error)
         return 2
     except Exception as error:  # noqa: BLE001 - reported, not raised
-        print("ABORT: cannot reach the database: %s" % error)
+        print("ABORT: cannot reach the local database: %s" % error)
         return 2
 
     print("API: %s" % args.base_url)
@@ -387,9 +463,6 @@ def main():
             else:
                 seed_split(db, args.base_url, stamp)
         else:
-            if not args.stamp:
-                print("ABORT: cleanup needs --stamp (the value `seed` printed)")
-                return 2
             print("fixture stamp: %s" % args.stamp)
             cleanup(db, args.stamp)
     except Setup as error:
