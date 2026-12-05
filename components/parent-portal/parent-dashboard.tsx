@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/helpers"
 import type { SessionUser } from "@/lib/session-server"
 import { LinkRequestNotice, type LinkRequestStatus } from "@/components/parent-portal/link-request-notice"
 import { ParentClaimForm } from "@/components/parent-portal/parent-claim-form"
+import { shouldOfferClaimForm } from "@/components/parent-portal/claim-form-gate.mjs"
 
 export function ParentDashboard({ user }: { user: SessionUser }) {
   const [parentData, setParentData] = useState<{
@@ -73,9 +74,11 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
         className="md:col-span-2 lg:col-span-4"
       />
 
-      {parentData.childrenCount === 0 && !hasPendingClaim && (
-        <ParentClaimForm className="md:col-span-2 lg:col-span-4" />
-      )}
+      {shouldOfferClaimForm({
+        hasAnswer: true, // parentData only exists once /api/parent answered
+        childrenCount: parentData.childrenCount,
+        hasPendingClaim,
+      }) && <ParentClaimForm className="md:col-span-2 lg:col-span-4" />}
 
       <Card>
         <CardHeader>

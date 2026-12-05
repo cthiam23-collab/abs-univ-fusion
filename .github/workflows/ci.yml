@@ -49,6 +49,12 @@ jobs:
       - name: TypeScript Type Check
         run: npx tsc --noEmit
 
+      # The claim form is client-rendered, so the fixture HTTP checks cannot see
+      # it; this runs the gate those pages share (linked child / pending claim /
+      # before the fetch answers all suppress it).
+      - name: Claim form gate
+        run: pnpm test:claim-gate
+
   # ── Job 2: Production Build ────────────────────────────────────────────────
   build:
     name: Production Build

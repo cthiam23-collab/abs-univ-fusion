@@ -8,6 +8,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "dev": "next dev",
     "lint": "eslint .",
+    "test:claim-gate": "node --test scripts/check-claim-gate.mjs",
     "start": "next start"
   },
   "dependencies": {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { LinkRequestNotice, type LinkRequestStatus } from "@/components/parent-portal/link-request-notice"
 import { ParentClaimForm } from "@/components/parent-portal/parent-claim-form"
+import { shouldOfferClaimForm } from "@/components/parent-portal/claim-form-gate.mjs"
 
 /**
  * The claim notice for pages that carry no parent data of their own - and, when
@@ -46,13 +47,12 @@ export function ParentClaimNotice({ className }: { className?: string }) {
   // Hidden until the fetch answers: before that, "no children" would show the
   // form to every parent, including the ones who already have a linked child.
   const hasPendingClaim = requests.some((request) => request.status === "pending")
+  const offerForm = shouldOfferClaimForm({ hasAnswer: loaded, childrenCount, hasPendingClaim })
 
   return (
     <>
       <LinkRequestNotice requests={requests} className={className} />
-      {loaded && childrenCount === 0 && !hasPendingClaim && (
-        <ParentClaimForm className={className} />
-      )}
+      {offerForm && <ParentClaimForm className={className} />}
     </>
   )
 }
