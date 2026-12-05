@@ -125,6 +125,12 @@ function NavItemContent({
     if (!pending) setShowSpinner(false)
   }, [pending, showSpinner])
 
+  // Visually-hidden status for screen readers: announce when navigation is in flight.
+  // This mirrors the Loader2 spinner sighted users see on the clicked item.
+  const status = pending ? (
+    <span className="sr-only">Navigating</span>
+  ) : null
+
   return (
     <>
       {showSpinner ? (
@@ -133,6 +139,7 @@ function NavItemContent({
         <Icon className="h-4 w-4 flex-shrink-0" />
       )}
       {label}
+      {status}
       <span
         aria-hidden
         className={cn(
