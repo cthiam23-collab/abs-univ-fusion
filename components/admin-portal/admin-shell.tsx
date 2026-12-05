@@ -99,6 +99,8 @@ const navSections = [
 // can hide a page body. `/admin/admissions` uses it too: its queries are
 // server-side and it renders like `/admin`, so the pending state has to come
 // from the shell, not from the page.
+const MIN_SPILL_TIME = 100
+
 function NavItemContent({
   icon: Icon,
   label,
@@ -107,9 +109,25 @@ function NavItemContent({
   label: string
 }) {
   const { pending } = useLinkStatus()
+  const [showSpinner, setShowSpinner] = useState(false)
+
+  useEffect(() => {
+    if (pending) {
+      setShowSpinner(true)
+    }
+  }, [pending])
+
+  useEffect(() => {
+    if (!pending && showSpinner) {
+      const timeout = setTimeout(() => setShowSpinner(false), MIN_SPILL_TIME)
+      return () => clearTimeout(timeout)
+    }
+    if (!pending) setShowSpinner(false)
+  }, [pending, showSpinner])
+
   return (
     <>
-      {pending ? (
+      {showSpinner ? (
         <Loader2 aria-hidden className="h-4 w-4 flex-shrink-0 animate-spin" />
       ) : (
         <Icon className="h-4 w-4 flex-shrink-0" />
@@ -119,7 +137,7 @@ function NavItemContent({
         aria-hidden
         className={cn(
           "ml-auto h-1.5 w-1.5 rounded-full bg-current transition-opacity",
-          pending ? "opacity-70" : "opacity-0"
+          showSpinner ? "opacity-70" : "opacity-0"
         )}
       />
     </>
