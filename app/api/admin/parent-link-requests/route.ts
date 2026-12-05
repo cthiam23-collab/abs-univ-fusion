@@ -11,8 +11,10 @@ import { sql } from "@/lib/db"
  *
  * A claim whose admission number matched no student is included with
  * `student_unresolved: true` and no student fields: that row is why a parent
- * who mistyped a number is not simply lost, and it can be rejected but never
- * approved.
+ * who mistyped a number is not simply lost. It cannot be approved until the
+ * number is corrected - by the admin from this queue (`action: "correct"` on
+ * the PATCH route) or by the parent from their own account - though it can
+ * always be rejected.
  */
 export async function GET(request: NextRequest) {
   try {

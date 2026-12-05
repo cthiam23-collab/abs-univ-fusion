@@ -18,9 +18,16 @@ real endpoints:
   5. an already decided request cannot be approved again (409)
   6. a second pending claim for the same (parent, student) is refused by the
      unique index
-  7. registering with an unknown admission number is refused (400) and creates no
-     account
-  8. the admin queue is refused without an admin session (401)
+  7. an unknown admission number is queued as an unresolved claim (201, the same
+     reply as a real number), the parent corrects it from their own account, and
+     the corrected claim is then approved
+  8. an admin corrects an unresolved claim from the queue: a missing number, a
+     number that matches no student, a child linked to another parent and a
+     duplicate claim are refused (400/404/409), the claim is rewritten without
+     linking the child, a resolved claim is not corrected again (409), and the
+     corrected claim is then approved
+  9. the admin queue is refused without an admin session, and a parent cannot
+     approve or correct a claim (401)
 
 The parent accounts are created through POST /api/auth/register and signed in
 through POST /api/auth/login, so the password path and the session cookie are
@@ -129,17 +136,18 @@ class Fixture:
         self.admin_id = None
         self.students = {}     # "s1"/"s2"/"s3" -> {"id", "user_id", "admission"}
         self.grades = {}
-        self.parents = {}      # "p1"/"p2"/"p3" -> {"id" (once registered), "email", "name"}
-        self.requests = {}     # "p1"/"p2"/"p3" -> request id, filled as the queue shows them
+        self.parents = {}      # "p1".."p5" -> {"id" (once registered), "email", "name"}
+        self.requests = {}     # "p1".."p5" -> request id, filled as the queue shows them
         self.subject_code = "FIX-%s" % STAMP
         self.class_name = "Fixture class %s" % STAMP
         for key in ("s1", "s2", "s3"):
             self.students[key] = {"admission": "FIX-%s-%s" % (STAMP, key.upper()),
                                   "email": "fixture.link.%s.%s.student@example.invalid"
                                            % (STAMP, key)}
-        # p4 registers with an unknown admission number, so it must be a fresh
-        # address: a duplicate email is refused before the child is ever looked up.
-        for key in ("p1", "p2", "p3", "p4"):
+        # p4 and p5 register with an unknown admission number, so they must be
+        # fresh addresses: a duplicate email is refused before the child is ever
+        # looked up.
+        for key in ("p1", "p2", "p3", "p4", "p5"):
             self.parents[key] = {"email": "fixture.link.%s.%s@example.invalid" % (STAMP, key),
                                  "name": "Fixture parent " + key.upper()}
 
@@ -491,7 +499,81 @@ def main():
                    fixture.link_of("s3") == fixture.parents["p4"]["id"],
                    "parent_id=%s" % fixture.link_of("s3")[:8])
 
-        # --- 8. the queue is admin-only ----------------------------------
+        # --- 8. an admin corrects an unresolved claim ---------------------
+        # The parent may be on the phone, so the queue itself has to be able to
+        # save the right number. The claim is rewritten and stays pending:
+        # Approve is still the step that writes students.parent_id.
+        status, body, _ = register("p5", "FIX-%s-ADMIN-NOPE" % STAMP)
+        expect("a fifth parent's mistyped claim is queued",
+               status == 201 and body.get("parentLink") == "pending",
+               "HTTP %s %s" % (status, body.get("error", "")))
+        _, pending = queue()
+        fifth = [row for row in pending
+                 if row.get("parent_email") == fixture.parents["p5"]["email"]]
+        expect("the fifth claim is queued as unresolved",
+               len(fifth) == 1 and fifth[0].get("student_unresolved") is True,
+               "%d row(s)" % len(fifth))
+        if len(fifth) == 1:
+            fixture.requests["p5"] = fifth[0]["id"]
+
+            def correct_claim(admission, session_token=None):
+                return http(base, "PATCH",
+                            "/api/admin/parent-link-requests/" + fixture.requests["p5"],
+                            session_token if session_token is not None else fixture.admin_token,
+                            {"action": "correct", "admissionNumber": admission})
+
+            status, body, _ = correct_claim("")
+            expect("correcting without an admission number is refused with 400",
+                   status == 400, "HTTP %s %s" % (status, body.get("error", "")))
+            status, body, _ = correct_claim("FIX-%s-ADMIN-NOPE-2" % STAMP)
+            expect("correcting to a number that matches no student is refused with 404",
+                   status == 404, "HTTP %s %s" % (status, body.get("error", "")))
+            status, body, _ = correct_claim(fixture.students["s3"]["admission"])
+            expect("correcting onto a child linked to another parent is refused with 409",
+                   status == 409 and "another parent" in str(body.get("error", "")).lower(),
+                   "HTTP %s %s" % (status, body.get("error", "")))
+            # A second open claim for the same (parent, student) is the unique
+            # index case; the endpoint refuses it with a readable message rather
+            # than letting the index answer with a 500.
+            db.run(
+                "INSERT INTO parent_link_requests (parent_id, student_id, admission_number) "
+                "VALUES (%s, %s, %s);"
+                % (quote(fixture.parents["p5"]["id"]), quote(fixture.students["s2"]["id"]),
+                   quote(fixture.students["s2"]["admission"])))
+            status, body, _ = correct_claim(fixture.students["s2"]["admission"])
+            expect("correcting onto a child this parent already claims is refused with 409",
+                   status == 409, "HTTP %s %s" % (status, body.get("error", "")))
+            db.run("DELETE FROM parent_link_requests WHERE parent_id = %s AND student_id = %s;"
+                   % (quote(fixture.parents["p5"]["id"]), quote(fixture.students["s2"]["id"])))
+            status, body, _ = correct_claim(fixture.students["s2"]["admission"])
+            expect("an admin can save the corrected number on an unresolved claim",
+                   status == 200 and body.get("status") == "pending"
+                   and body.get("student_id") == fixture.students["s2"]["id"],
+                   "HTTP %s %s" % (status, body.get("error", body.get("status"))))
+            expect("saving the number does not link the child by itself",
+                   fixture.link_of("s2") == "-", "parent_id=%s" % fixture.link_of("s2"))
+            _, pending = queue()
+            fixed = [row for row in pending if row.get("id") == fixture.requests["p5"]]
+            expect("the queue now shows the corrected claim as resolved",
+                   len(fixed) == 1 and fixed[0].get("student_unresolved") is False
+                   and fixed[0].get("student_admission_number")
+                   == fixture.students["s2"]["admission"],
+                   "%d row(s): %s" % (len(fixed), fixed[:1]))
+            status, body, _ = correct_claim(fixture.students["s1"]["admission"])
+            expect("a claim that already names a student is not corrected again",
+                   status == 409, "HTTP %s %s" % (status, body.get("error", "")))
+            status, body, _ = correct_claim(fixture.students["s2"]["admission"], token)
+            expect("a parent session cannot correct a claim", status == 401,
+                   "HTTP %s" % status)
+            status, body, _ = decide(fixture.requests["p5"], "approve")
+            expect("the corrected claim can then be approved",
+                   status == 200 and body.get("status") == "approved",
+                   "HTTP %s %s" % (status, body.get("error", "")))
+            expect("approval links the corrected child to that parent",
+                   fixture.link_of("s2") == fixture.parents["p5"]["id"],
+                   "parent_id=%s" % fixture.link_of("s2")[:8])
+
+        # --- 9. the queue is admin-only ----------------------------------
         status, _, _ = http(base, "GET", "/api/admin/parent-link-requests", token)
         expect("the queue is refused to a parent session", status == 401, "HTTP %s" % status)
         status, _, _ = http(base, "PATCH",

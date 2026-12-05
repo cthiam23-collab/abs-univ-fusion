@@ -16,8 +16,10 @@
 -- `student_id` is nullable: a mistyped admission number resolves to no student,
 -- but the claim still has to reach an administrator, otherwise the parent waits
 -- forever with nothing in the queue. Such a row is `student_id IS NULL`, shows
--- in the queue as unresolved, cannot be approved (there is no student to link)
--- and is normally rejected. The reply to the parent is identical in both cases,
+-- in the queue as unresolved, and cannot be approved until a corrected number
+-- resolves it: the admin can save that number from the queue itself, the parent
+-- can submit it from their account, and otherwise the claim is rejected. The
+-- reply to the parent is identical in both cases,
 -- so the public form stays no oracle over the printed numbers.
 --
 -- ON DELETE CASCADE on both sides: deleting the parent account removes its

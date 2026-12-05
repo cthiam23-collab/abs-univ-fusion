@@ -418,6 +418,64 @@ def seed(db, base, stamp):
                status == 200 and decision.get("status") == "rejected",
                "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
 
+    # The parent may be on the phone, so an admin saves the corrected number in
+    # the queue. The rewrite resolves the claim only: students.parent_id is still
+    # written by Approve, never by a correction.
+    adminfix_email = "fixture.dash.%s.probe-adminfix@example.invalid" % stamp
+    adminfix_admission = "FIX-%s-ADMIN-NOPE" % stamp
+    status, adminfix_body, _ = http(base, "POST", "/api/auth/register", payload={
+        "firstName": "Fixture", "lastName": "ProbeAdminFix", "email": adminfix_email,
+        "password": password, "role": "parent",
+        "childAdmissionNumber": adminfix_admission})
+    adminfix_id = db.one(
+        "SELECT id FROM parent_link_requests WHERE admission_number = %s "
+        "AND student_id IS NULL ORDER BY created_at DESC LIMIT 1;" % quote(adminfix_admission))
+    expect("the admin-correction parent's mistyped claim is queued unresolved",
+           status == 201 and adminfix_id != "", "HTTP %s; id=%s" % (status, adminfix_id))
+
+    def correct_claim(admission, request_id=None, session_token=None):
+        return http(base, "PATCH",
+                    "/api/admin/parent-link-requests/" + (request_id or adminfix_id),
+                    session_token if session_token is not None else admin_token,
+                    {"action": "correct", "admissionNumber": admission})
+
+    status, decision, _ = correct_claim("FIX-%s-ADMIN-STILL-WRONG" % stamp)
+    expect("correcting to a number that matches no student is refused",
+           status == 404, "HTTP %s %s" % (status, decision.get("error", "")))
+    status, decision, _ = correct_claim(child["rejected"]["admission"])
+    expect("correcting onto a child linked to another parent is refused",
+           status == 409, "HTTP %s %s" % (status, decision.get("error", "")))
+    status, decision, _ = correct_claim(child["pending"]["admission"],
+                                        session_token=token_unknown)
+    expect("a parent cannot correct a claim from the admin queue",
+           status == 401, "HTTP %s" % status)
+    status, decision, _ = correct_claim(child["pending"]["admission"])
+    expect("an admin can save the corrected number on an unresolved claim",
+           status == 200 and decision.get("status") == "pending",
+           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
+    expect("the admin correction does not link the child by itself",
+           db.one("SELECT coalesce(parent_id::text, '-') FROM students WHERE id = %s;"
+                  % quote(child["pending"]["id"])) == "-")
+    status, queue_body, _ = http(base, "GET", "/api/admin/parent-link-requests",
+                                 admin_token)
+    fixed_rows = [row for row in queue_body.get("data", [])
+                  if row.get("id") == adminfix_id]
+    expect("the queue now shows the corrected claim as resolved",
+           status == 200 and len(fixed_rows) == 1
+           and fixed_rows[0].get("student_unresolved") is False
+           and fixed_rows[0].get("student_name") == child["pending"]["name"],
+           "HTTP %s; %s" % (status, fixed_rows[:1]))
+    status, decision, _ = http(base, "PATCH",
+                               "/api/admin/parent-link-requests/" + adminfix_id,
+                               admin_token, {"action": "approve"})
+    expect("the corrected claim can then be approved",
+           status == 200 and decision.get("status") == "approved",
+           "HTTP %s %s" % (status, decision.get("error", decision.get("status"))))
+    expect("approval links the corrected child to the admin-correction parent",
+           db.one("SELECT coalesce(parent_id::text, '-') FROM students WHERE id = %s;"
+                  % quote(child["pending"]["id"])) ==
+           (adminfix_body.get("user") or {}).get("id"))
+
     print()
     print("STAMP=%s" % stamp)
     print("EMAIL=%s" % parent_email)
