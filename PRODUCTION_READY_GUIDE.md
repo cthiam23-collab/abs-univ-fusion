@@ -140,7 +140,19 @@ load while only a client-side navigation rendered it. Vercel's own workaround fo
 the production variant is the same removal (vercel/next.js#94750).
 
 What that costs: no skeleton between admin pages on client-side navigation - the
-previous page stays visible until the next one renders.
+previous page stays visible until the next one renders. Where a page has data to
+wait for, it draws the pending state itself, in its own body: 
+`/admin/dashboard/comprehensive` renders the block skeleton while its one-second
+timer runs, and `/admin/messages`, `exams/manage`, `library/manage` and `schedule`
+render the same spinner their deleted `loading.tsx` did, inline. The six pages whose data is already in the bundle (finance, hostel, parents,
+reports, transport, system-settings) have no fetch to wait for, but they still
+flash the skeleton their deleted `loading.tsx` used while the client mounts -
+the mount is the only load they have, so the skeleton is gated on a `mounted`
+flag instead of a data flag. It lives in `components/admin-portal/admin-skeletons.tsx`
+and is rendered in-page by each page. `/admin/admissions` is the one server page:
+its queries run before its body, like `/admin`, so its feedback is the shell's
+pending dot on the clicked sidebar item (`useLinkStatus`), which every admin route
+shares - the single documented exception, with no in-page skeleton.
 
 ## Error Handling
 
