@@ -30,6 +30,45 @@ import { formatCurrency } from "@/lib/helpers"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Progress } from "@/components/ui/progress"
 
+// The page delays itself by a second to let the charts settle; this is what it
+// draws meanwhile. Shipped inline, in the first response: a route-level
+// loading.tsx would stream the body into a hidden segment nobody reveals in a
+// tab that is not painting (see app/admin/layout.tsx and pnpm check:admin-loading).
+function ComprehensiveSkeleton() {
+  return (
+    <div className="container mx-auto p-6 space-y-6">
+      <div className="flex justify-between items-center">
+        <div className="space-y-2">
+          <div className="h-8 w-64 bg-muted animate-pulse rounded" />
+          <div className="h-4 w-96 bg-muted animate-pulse rounded" />
+        </div>
+        <div className="flex gap-2">
+          <div className="h-10 w-32 bg-muted animate-pulse rounded" />
+          <div className="h-10 w-32 bg-muted animate-pulse rounded" />
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="h-32 bg-muted animate-pulse rounded-lg" />
+        ))}
+      </div>
+
+      <div className="h-12 bg-muted animate-pulse rounded" />
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="col-span-2 h-64 bg-muted animate-pulse rounded-lg" />
+        <div className="h-64 bg-muted animate-pulse rounded-lg" />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="h-96 bg-muted animate-pulse rounded-lg" />
+        <div className="h-96 bg-muted animate-pulse rounded-lg" />
+      </div>
+    </div>
+  )
+}
+
 export default function ComprehensiveDashboard() {
   const [timeRange, setTimeRange] = useState("month")
   const [loading, setLoading] = useState(true)
@@ -92,11 +131,7 @@ export default function ComprehensiveDashboard() {
   ]
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-      </div>
-    )
+    return <ComprehensiveSkeleton />
   }
 
   return (

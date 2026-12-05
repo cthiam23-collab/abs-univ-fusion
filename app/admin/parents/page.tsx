@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { ParentsSkeleton } from "@/components/admin-portal/admin-skeletons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -143,6 +144,8 @@ const mockParents = [
 ]
 
 export default function ParentsPage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [parents, setParents] = useState(mockParents)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -192,6 +195,8 @@ export default function ParentsPage() {
         return "bg-gray-100 text-gray-800"
     }
   }
+
+  if (!mounted) return <ParentsSkeleton />
 
   return (
     <div className="space-y-6">

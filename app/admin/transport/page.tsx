@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { TransportSkeleton } from "@/components/admin-portal/admin-skeletons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -183,6 +184,8 @@ const mockVehicles = [
 ]
 
 export default function TransportPage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [routes, setRoutes] = useState(mockRoutes)
   const [vehicles, setVehicles] = useState(mockVehicles)
   const [searchTerm, setSearchTerm] = useState("")
@@ -241,6 +244,8 @@ export default function TransportPage() {
         return <Badge variant="outline">{status}</Badge>
     }
   }
+
+  if (!mounted) return <TransportSkeleton />
 
   return (
     <div className="space-y-6">

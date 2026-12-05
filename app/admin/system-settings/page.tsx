@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { SystemSettingsSkeleton } from "@/components/admin-portal/admin-skeletons"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -63,6 +64,8 @@ interface SystemSettings {
 }
 
 export default function SystemSettingsPage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [settings, setSettings] = useState<SystemSettings>({
     general: {
       institutionName: "ABS Université",
@@ -154,6 +157,8 @@ export default function SystemSettingsPage() {
       setSaving(false)
     }
   }
+
+  if (!mounted) return <SystemSettingsSkeleton />
 
   return (
     <div className="container mx-auto p-6 space-y-6">

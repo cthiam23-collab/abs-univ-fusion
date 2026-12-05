@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { HostelSkeleton } from "@/components/admin-portal/admin-skeletons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -179,6 +180,8 @@ const mockResidents = [
 ]
 
 export default function HostelPage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const [hostels, setHostels] = useState(mockHostels)
   const [rooms, setRooms] = useState(mockRooms)
   const [residents, setResidents] = useState(mockResidents)
@@ -251,6 +254,8 @@ export default function HostelPage() {
         return <Badge variant="outline">{type}</Badge>
     }
   }
+
+  if (!mounted) return <HostelSkeleton />
 
   return (
     <div className="space-y-6">

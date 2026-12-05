@@ -1,68 +1,41 @@
 import { NextResponse } from "next/server"
 import { getAdminSession } from "@/lib/session-server"
 
-export async function GET(request: Request) {
+export async function GET() {
   const session = await getAdminSession()
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const { searchParams } = new URL(request.url)
-  const reportType = searchParams.get("type")
-
-  let reportData
-
-  switch (reportType) {
-    case "enrollment":
-      reportData = {
-        totalStudents: 1000,
-        newEnrollments: 250,
-        departmentBreakdown: {
-          "Computer Science": 300,
-          Business: 250,
-          Engineering: 200,
-          Arts: 150,
-          Sciences: 100,
-        },
-      }
-      break
-    case "financial":
-      reportData = {
-        totalRevenue: 5000000,
-        totalExpenses: 4000000,
-        netProfit: 1000000,
-        revenueBreakdown: {
-          Tuition: 4000000,
-          Grants: 800000,
-          Donations: 200000,
-        },
-        expenseBreakdown: {
-          Salaries: 2500000,
-          Facilities: 1000000,
-          Research: 500000,
-        },
-      }
-      break
-    case "academic":
-      reportData = {
-        averageGPA: 3.2,
-        departmentPerformance: {
-          "Computer Science": 3.4,
-          Business: 3.1,
-          Engineering: 3.3,
-          Arts: 3.5,
-          Sciences: 3.2,
-        },
-        topPerformingCourses: [
-          "CS101: Introduction to Programming",
-          "BUS201: Principles of Management",
-          "ENG102: Academic Writing",
-        ],
-      }
-      break
-    default:
-      return NextResponse.json({ error: "Invalid report type" }, { status: 400 })
+  // Simulated reports data (replace with actual database operations in a real application)
+  const reportsData = {
+    totalReports: 248,
+    scheduledReports: 12,
+    customDashboards: 8,
+    dataPoints: 1200000,
+    categories: [
+      {
+        title: "Academic Reports",
+        count: 4,
+        reports: ["Student Performance Report", "Attendance Report", "Class Performance Report", "Exam Analysis Report"],
+      },
+      {
+        title: "Financial Reports",
+        count: 4,
+        reports: ["Revenue Report", "Expense Report", "Fee Collection Report", "Profit & Loss Statement"],
+      },
+      {
+        title: "Administrative Reports",
+        count: 4,
+        reports: ["Student Enrollment Report", "Staff Performance Report", "Resource Utilization Report", "Admission Report"],
+      },
+      {
+        title: "Custom Reports",
+        count: 4,
+        reports: ["Custom Analytics Dashboard", "Comparative Analysis", "Trend Analysis", "Predictive Analytics"],
+      },
+    ],
   }
 
-  return NextResponse.json(reportData)
+  return NextResponse.json(reportsData)
 }

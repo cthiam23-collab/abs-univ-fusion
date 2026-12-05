@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { FinanceSkeleton } from "@/components/admin-portal/admin-skeletons"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,6 +24,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress"
 
 export default function FinancePage() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
   const [filterPeriod, setFilterPeriod] = useState("all")
@@ -90,6 +93,8 @@ export default function FinancePage() {
       description: "Financial report is being generated...",
     })
   }
+
+  if (!mounted) return <FinanceSkeleton />
 
   return (
     <div className="container mx-auto p-6 space-y-6">
