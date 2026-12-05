@@ -9,6 +9,7 @@
     "dev": "next dev",
     "lint": "eslint .",
     "test:claim-gate": "node --test scripts/check-claim-gate.mjs",
+    "check:admin-loading": "node scripts/check-no-admin-loading.mjs",
     "start": "next start"
   },
   "dependencies": {

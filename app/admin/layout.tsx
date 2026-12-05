@@ -21,6 +21,11 @@ import { AdminShell } from "@/components/admin-portal/admin-shell"
  * même carte « Accès réservé » que sur admissions, tandis qu'un visiteur sans
  * session part vers `/login`. La seconde lecture ne se fait que dans ce cas, si
  * bien qu'un admin paie une seule requête.
+ *
+ * Pas de `loading.tsx` sous `/admin` : une frontière de route fait diffuser le
+ * corps dans un conteneur caché qu'un `requestAnimationFrame` doit révéler, donc
+ * un chargement dur dans un onglet qui ne peint pas reste vide. Garde :
+ * `pnpm check:admin-loading`.
  */
 export const dynamic = "force-dynamic"
 

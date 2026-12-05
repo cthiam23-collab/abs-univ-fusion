@@ -55,6 +55,12 @@ jobs:
       - name: Claim form gate
         run: pnpm test:claim-gate
 
+      # A loading.tsx here does not add a spinner: it streams the page body into a
+      # hidden segment the browser only reveals on a paint, so a hard load in a
+      # tab that is not painting shows the shell and nothing else.
+      - name: No admin loading boundary
+        run: pnpm check:admin-loading
+
   # ── Job 2: Production Build ────────────────────────────────────────────────
   build:
     name: Production Build
@@ -156,16 +162,17 @@ jobs:
           fi
           psql --version
 
-      # Same order as scripts/LOCAL-FIXTURE-RECIPE.md; 03 is demo asset data and
-      # is not needed by the fixtures. One psql per file keeps 07's
+      # Same order as scripts/LOCAL-FIXTURE-RECIPE.md, all ten: 03 is demo asset
+      # data the fixtures never read, and it is applied anyway so a fresh database
+      # still proves that seed loads. One psql per file keeps 07's
       # `ALTER TYPE … ADD VALUE` in autocommit, as its header requires.
       - name: Apply schema scripts
         run: |
           set -euo pipefail
-          for f in 01-init-database 02-assets-schema 04-applications-schema \
-                   05-contact-messages-schema 06-sessions-and-admin \
-                   07-external-partner-role 08-password-resets 09-partner-portal \
-                   10-parent-link-requests; do
+          for f in 01-init-database 02-assets-schema 03-assets-seed-data \
+                   04-applications-schema 05-contact-messages-schema \
+                   06-sessions-and-admin 07-external-partner-role \
+                   08-password-resets 09-partner-portal 10-parent-link-requests; do
             psql -h 127.0.0.1 -p 55432 -U postgres -d absuniv_local \
               -X -q -v ON_ERROR_STOP=1 -f "scripts/$f.sql"
             echo "applied $f.sql"
