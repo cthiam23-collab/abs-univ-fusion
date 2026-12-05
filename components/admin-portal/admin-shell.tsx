@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link, { useLinkStatus } from "next/link"
 import { usePathname } from "next/navigation"
 import type React from "react"
 import { cn } from "@/lib/utils"
@@ -27,6 +27,7 @@ import {
   Bell,
   Shield,
   ArrowLeft,
+  Loader2,
 } from "lucide-react"
 
 const navSections = [
@@ -89,6 +90,42 @@ const navSections = [
   },
 ]
 
+// The admin pages ship their body in the first flush, so there is no route
+// skeleton left to show while a navigation is in flight - the previous page
+// stays on screen. This is the feedback instead: the clicked item's icon turns
+// into a spinner until the next page renders. `useLinkStatus` only reports the
+// navigation its own link started, so the spinner appears on the item that was
+// clicked and nowhere else. No Suspense boundary is involved, so nothing here
+// can hide a page body. `/admin/admissions` uses it too: its queries are
+// server-side and it renders like `/admin`, so the pending state has to come
+// from the shell, not from the page.
+function NavItemContent({
+  icon: Icon,
+  label,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+}) {
+  const { pending } = useLinkStatus()
+  return (
+    <>
+      {pending ? (
+        <Loader2 aria-hidden className="h-4 w-4 flex-shrink-0 animate-spin" />
+      ) : (
+        <Icon className="h-4 w-4 flex-shrink-0" />
+      )}
+      {label}
+      <span
+        aria-hidden
+        className={cn(
+          "ml-auto h-1.5 w-1.5 rounded-full bg-current transition-opacity",
+          pending ? "opacity-70" : "opacity-0"
+        )}
+      />
+    </>
+  )
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
@@ -131,8 +168,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                         : "text-muted-foreground hover:text-foreground hover:bg-accent"
                     )}
                   >
-                    <item.icon className="h-4 w-4 flex-shrink-0" />
-                    {item.label}
+                    <NavItemContent icon={item.icon} label={item.label} />
                   </Link>
                 ))}
               </div>
