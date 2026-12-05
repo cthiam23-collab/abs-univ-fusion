@@ -42,13 +42,16 @@ until docker exec abs-fixture-pg pg_isready -U postgres -d absuniv_local >/dev/n
 done
 ```
 
-Apply the schema in this order. `03-assets-seed-data.sql` is demo content and is
-not needed by the fixtures.
+Apply the schema in this order, all ten scripts.
+`03-assets-seed-data.sql` is demo asset data — it does not affect the
+parent-dashboard fixture logic, but the fixtures CI job applies it anyway
+so a fresh database still proves that seed loads. One psql per file keeps
+07's `ALTER TYPE … ADD VALUE` in autocommit, as its header requires.
 
 ```bash
-for f in 01-init-database 02-assets-schema 04-applications-schema \
-         05-contact-messages-schema 06-sessions-and-admin 07-external-partner-role \
-         08-password-resets 09-partner-portal 10-parent-link-requests; do
+for f in 01-init-database 02-assets-schema 03-assets-seed-data \
+         04-applications-schema 05-contact-messages-schema 06-sessions-and-admin \
+         07-external-partner-role 08-password-resets 09-partner-portal 10-parent-link-requests; do
   docker exec -i abs-fixture-pg psql -U postgres -d absuniv_local \
     -X -q -v ON_ERROR_STOP=1 < "scripts/$f.sql" || break
 done
@@ -95,9 +98,9 @@ unzip -q "$TMP/pg.zip" -d "$TMP/pgzip"
 PSQL="$TMP/pgzip/pgsql/bin/psql.exe"
 
 "$PSQL" -h 127.0.0.1 -p 55432 -U postgres -c 'CREATE DATABASE absuniv_local;'
-for f in 01-init-database 02-assets-schema 04-applications-schema \
-         05-contact-messages-schema 06-sessions-and-admin 07-external-partner-role \
-         08-password-resets 09-partner-portal 10-parent-link-requests; do
+for f in 01-init-database 02-assets-schema 03-assets-seed-data \
+         04-applications-schema 05-contact-messages-schema 06-sessions-and-admin \
+         07-external-partner-role 08-password-resets 09-partner-portal 10-parent-link-requests; do
   "$PSQL" -h 127.0.0.1 -p 55432 -U postgres -d absuniv_local \
     -X -q -v ON_ERROR_STOP=1 -f "scripts/$f.sql" || break
 done
