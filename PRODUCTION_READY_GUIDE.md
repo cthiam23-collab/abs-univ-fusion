@@ -131,11 +131,16 @@ This is a comprehensive educational management system built with Next.js 14, fea
 
 ## Loading States
 
-All major pages include skeleton loading states:
-- Transport loading screen
-- Parents loading screen
-- Hostel loading screen
-- All admin pages have proper loading.tsx files
+Admin routes ship their body in the first response. The per-route `loading.tsx`
+files that used to wrap them are gone: a route-level Suspense boundary makes Next
+flush the shell first and stream the page into `<div hidden id="S:0">`, and the
+reveal runs on a `requestAnimationFrame` that never fires in a tab that is not
+painting (vercel/next.js#95588, react#36741), so the body stayed hidden on a hard
+load while only a client-side navigation rendered it. Vercel's own workaround for
+the production variant is the same removal (vercel/next.js#94750).
+
+What that costs: no skeleton between admin pages on client-side navigation - the
+previous page stays visible until the next one renders.
 
 ## Error Handling
 
