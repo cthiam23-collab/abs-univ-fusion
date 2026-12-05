@@ -3,7 +3,10 @@
 
 The seed paths create pending/rejected parent-link fixtures and exercise the
 parent APIs; seed-split puts each unapproved state on a separate parent. Cleanup
-requires the printed stamp. This verifier is intentionally local-only: both
+requires the printed stamp. The claim form's host pages (/parent/children and
+/parent/finance) are fetched as an unlinked and as a linked parent: both must
+answer, and neither may carry a server-rendered form, since the form is chosen
+on the client from /api/parent - the payload those checks read. This verifier is intentionally local-only: both
 URLs must be explicit and loopback, and exactly one local database client must
 be selected before any database query or HTTP operation runs.
 
@@ -103,6 +106,32 @@ def http(base_url, method, path, token=None, payload=None):
             return error.code, json.loads(body), error.headers
         except ValueError:
             return error.code, {"raw": body[:200]}, error.headers
+
+
+def page(base_url, path, token=None):
+    """The page as served, HTML included.
+
+    /parent/children and /parent/finance mount `ParentClaimNotice`, a client
+    component that renders the card and the form from `/api/parent` after it
+    loads. The server therefore sends neither the notice nor the
+    admission-number form to anyone, and this text cannot say which parent a
+    browser would show the form to - it answers what the HTML actually carries.
+    Returns (status, text).
+    """
+    request = urllib.request.Request(base_url.rstrip("/") + path)
+    request.add_header("Accept", "text/html")
+    if token:
+        request.add_header("Cookie", "session_token=" + token)
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8", "replace")
+
+
+# What the admission-number form renders: the input's id and the card's title.
+# Both are client-side markup, so their absence from a page's HTML is expected.
+CLAIM_FORM_HTML_MARKERS = ("claim-admission-number", "Link a child to this account")
 
 
 failures = []
@@ -293,8 +322,32 @@ def seed(db, base, stamp):
     status, payload, _ = http(base, "GET", "/api/parent", token)
     expect("a parent with no claims gets an empty claim list",
            payload.get("linkRequests") == [], str(payload.get("linkRequests")))
+    expect("a parent with no claims reports no linked child",
+           payload.get("childrenCount") == 0,
+           "childrenCount=%s" % payload.get("childrenCount"))
     status, _, _ = http(base, "GET", "/api/parent")
     expect("the same endpoint stays 401 without a session", status == 401, "HTTP %s" % status)
+
+    # The claim form's host pages. `/parent/children` and `/parent/finance` are
+    # static detail pages that mount `ParentClaimNotice`; the notice and the form
+    # are rendered on the client from `/api/parent`, so the HTML carries neither
+    # for any parent. These checks cover what the HTML does carry: both pages
+    # answer a signed-in parent, and no parent - linked or not - is ever sent a
+    # server-rendered form that the client would then have to remove. Whether the
+    # form appears is decided by the payload above (childrenCount 0 and no
+    # pending claim), which a browser, not an HTTP client, can watch happen.
+    for path, heading in (("/parent/children", "My Children"),
+                          ("/parent/finance", "Parent Finance")):
+        for who, session in (("unlinked", token), ("linked", approved_token)):
+            status, html = page(base, path, session)
+            served = status == 200 and heading in html
+            rendered = [marker for marker in CLAIM_FORM_HTML_MARKERS if marker in html]
+            expect("the %s parent gets %s" % (who, path), served,
+                   "HTTP %s; heading present=%s" % (status, heading in html))
+            expect("%s ships no server-rendered claim form to the %s parent"
+                   % (path, who), not rendered,
+                   "markers in HTML: %s" % rendered if rendered
+                   else "no form markers in the HTML")
 
     # An admission number is a printed identifier, not a secret. Registration
     # must answer the same way for a number that exists and one that does not,

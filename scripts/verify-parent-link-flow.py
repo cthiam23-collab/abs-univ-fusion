@@ -28,6 +28,10 @@ real endpoints:
      corrected claim is then approved
   9. the admin queue is refused without an admin session, and a parent cannot
      approve or correct a claim (401)
+ 10. the claim form's host pages (/parent/children, /parent/finance) answer both
+     an unlinked and a linked parent and carry no server-rendered form; the form
+     itself is chosen on the client from /api/parent, whose childrenCount is
+     asserted here
 
 The parent accounts are created through POST /api/auth/register and signed in
 through POST /api/auth/login, so the password path and the session cookie are
@@ -125,6 +129,31 @@ def http(base_url, method, path, token=None, payload=None):
             return error.code, json.loads(body), error.headers
         except ValueError:
             return error.code, {"raw": body[:200]}, error.headers
+
+
+def page(base_url, path, token=None):
+    """The page as served, HTML included.
+
+    /parent/children and /parent/finance mount `ParentClaimNotice`, a client
+    component that renders the notice and the admission-number form from
+    `/api/parent` after it loads. The server sends neither to anyone, so this
+    text cannot say which parent a browser would show the form to - it answers
+    what the HTML actually carries. Returns (status, text).
+    """
+    request = urllib.request.Request(base_url.rstrip("/") + path)
+    request.add_header("Accept", "text/html")
+    if token:
+        request.add_header("Cookie", "session_token=" + token)
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8", "replace")
+
+
+# What the admission-number form renders: the input's id and the card's title.
+# Both are client-side markup, so their absence from a page's HTML is expected.
+CLAIM_FORM_HTML_MARKERS = ("claim-admission-number", "Link a child to this account")
 
 
 class Fixture:
@@ -580,6 +609,43 @@ def main():
                             "/api/admin/parent-link-requests/" + str(fixture.requests.get("p2", "")),
                             token, {"action": "approve"})
         expect("a parent cannot approve a claim", status == 401, "HTTP %s" % status)
+
+        # --- 10. the claim form's host pages ------------------------------
+        # Both pages are static: they mount ParentClaimNotice, which renders the
+        # notice and the admission-number form on the client from /api/parent.
+        # The HTML therefore carries neither for anyone. What it can prove is
+        # that both pages answer a signed-in parent and that no parent, linked or
+        # not, is sent a server-rendered form the client would then have to
+        # remove. The payload the form gates on is asserted alongside: presence
+        # is decided by childrenCount 0 with no pending claim, which a browser,
+        # not an HTTP client, can watch happen.
+        status, unlinked_payload, _ = http(base, "GET", "/api/parent", token3)
+        statuses = [row.get("status") for row in unlinked_payload.get("linkRequests", [])]
+        expect("the unlinked parent's payload reports no child and only the declined claim",
+               status == 200 and unlinked_payload.get("childrenCount") == 0
+               and statuses == ["rejected"],
+               "HTTP %s; childrenCount=%s; statuses=%s"
+               % (status, unlinked_payload.get("childrenCount"), statuses))
+        status, linked_payload, _ = http(base, "GET", "/api/parent", token)
+        expect("the linked parent's payload reports the one child and no open claim",
+               status == 200 and linked_payload.get("childrenCount") == 1
+               and not any(row.get("status") in ("pending", "rejected")
+                           for row in linked_payload.get("linkRequests", [])),
+               "HTTP %s; childrenCount=%s; statuses=%s"
+               % (status, linked_payload.get("childrenCount"),
+                  [row.get("status") for row in linked_payload.get("linkRequests", [])]))
+        for path, heading in (("/parent/children", "My Children"),
+                              ("/parent/finance", "Parent Finance")):
+            for who, session in (("unlinked", token3), ("linked", token)):
+                status, html = page(base, path, session)
+                rendered = [marker for marker in CLAIM_FORM_HTML_MARKERS if marker in html]
+                expect("the %s parent gets %s" % (who, path),
+                       status == 200 and heading in html,
+                       "HTTP %s; heading present=%s" % (status, heading in html))
+                expect("%s ships no server-rendered claim form to the %s parent"
+                       % (path, who), not rendered,
+                       "markers in HTML: %s" % rendered if rendered
+                       else "no form markers in the HTML")
 
         code = 0 if not failures else 1
     finally:
