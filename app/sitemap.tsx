@@ -86,28 +86,20 @@ function walkRoutes(dir: string, base = ""): string[] {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const appDir = path.join(process.cwd(), "app")
-  const projectRoot = process.cwd()
 
   const entries: MetadataRoute.Sitemap = []
 
   for (const route of ["/", ...walkRoutes(appDir)]) {
     const url = route === "/" ? BASE_URL : `${BASE_URL}${route}`
-    // `lastmod` = mtime du fichier de la page. L'accueil est un cas particulier :
-    // sa page serveur ne porte que les métadonnées, le contenu est rendu par
-    // components/home-page-view.tsx, donc on retient la plus récente des deux.
-    const lastModified =
-      route === "/"
-        ? latestMtime([
-            path.join(appDir, "page.tsx"),
-            path.join(projectRoot, "components", "home-page-view.tsx"),
-          ])
-        : mtimeOf(path.join(appDir, route, "page.tsx"))
+    // Note: lastModified is intentionally omitted for all entries.
+    // Coolify builds from a fresh clone without git history, making file mtimes
+    // unreliable (all equal to the build timestamp). Google handles missing
+    // lastmod gracefully, and a uniform date is worse than none.
     const entry: MetadataRoute.Sitemap[number] = {
       url,
       changeFrequency: "weekly" as const,
       priority: route === "/" ? 1 : 0.7,
     }
-    if (lastModified) entry.lastModified = lastModified
     // Pages traduites : alternates hreflang vers chaque version linguistique.
     if (isTranslated(route)) {
       const languages: Record<string, string> = {}
@@ -123,11 +115,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Fiches Masters dynamiques ([slug]) : ajoutées explicitement avec hreflang,
   // car walkRoutes exclut les routes dynamiques.
   // Le gabarit [slug]/page.tsx et les données de lib/masters-data.ts portent le
-  // contenu de ces fiches ; on prend la plus récente des deux dates.
-  const masterLastModified = latestMtime([
-    path.join(appDir, "programs", "masters", "[slug]", "page.tsx"),
-    path.join(projectRoot, "lib", "masters-data.ts"),
-  ])
+  // contenu de ces fiches. Note: lastModified is omitted for the same reason as
+  // regular pages (Coolify clone timestamp vs real git mtimes).
   for (const slug of DYNAMIC_MASTER_SLUGS) {
     const route = `/programs/masters/${slug}`
     const languages: Record<string, string> = {}
@@ -141,7 +130,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
       alternates: { languages },
     }
-    if (masterLastModified) masterEntry.lastModified = masterLastModified
     entries.push(masterEntry)
   }
 
