@@ -90,20 +90,30 @@ export const TRANSLATED_DYNAMIC_PREFIXES: readonly string[] = ["/programs/master
 export function localizedPath(language: string, path: string): string {
   if (language === "fr" || language === DEFAULT_LOCALE) return path
   if (TRANSLATED.has(path)) return `/${language}${path === "/" ? "" : path}`
-  for (const dyn of TRANSLATED_DYNAMIC_PREFIXES) {
-    if (path === dyn || path.startsWith(dyn.endsWith("/") ? dyn : dyn + "/")) {
-      return `/${language}${path}`
-    }
-  }
+  if (isTranslatedDynamic(path)) return `/${language}${path}`
   return path
+}
+
+/**
+ * Une route dynamique n'est traduite qu'au niveau du slug : /<préfixe>/<slug>
+ * existe dans chaque arbre de locale, mais ses sous-pages (ex.
+ * /programs/masters/project-management/certifications) n'existent qu'en
+ * français. Sans cette limite d'un seul segment, le sitemap annonçait des
+ * alternates hreflang vers /en|es|de|ar/programs/masters/project-management/
+ * certifications, qui répondaient 404, et le sélecteur de langue y menait.
+ */
+function isTranslatedDynamic(path: string): boolean {
+  return TRANSLATED_DYNAMIC_PREFIXES.some((dyn) => {
+    const prefix = dyn.endsWith("/") ? dyn : `${dyn}/`
+    if (!path.startsWith(prefix)) return false
+    const rest = path.slice(prefix.length)
+    return rest.length > 0 && !rest.includes("/")
+  })
 }
 
 /** Indique si un chemin de page française possède une version traduite. */
 export function isTranslated(path: string): boolean {
-  if (TRANSLATED.has(path)) return true
-  return TRANSLATED_DYNAMIC_PREFIXES.some(
-    (dyn) => path === dyn || path.startsWith(dyn.endsWith("/") ? dyn : dyn + "/"),
-  )
+  return TRANSLATED.has(path) || isTranslatedDynamic(path)
 }
 
 /** Libellés des jours d'ouverture, traduits par langue. */

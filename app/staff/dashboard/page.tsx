@@ -1,12 +1,7 @@
-import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session-server"
-import { StaffDashboard } from "@/components/staff-portal/staff-dashboard"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
-export const dynamic = "force-dynamic"
-
-export default async function StaffDashboardPage() {
-  const user = await getSession()
-  if (!user) redirect("/login")
-
-  return <StaffDashboard user={user} />
+// Route historique : 308 permanent vers la page documentée.
+export default function LegacyRedirectPage() {
+  permanentRedirect(legacyRedirect("/staff/dashboard"))
 }

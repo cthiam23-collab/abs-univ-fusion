@@ -1,12 +1,7 @@
-import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session-server"
-import { ParentMessages } from "@/components/parent-portal/parent-messages"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
-export const dynamic = "force-dynamic"
-
-export default async function ParentMessagesPage() {
-  const user = await getSession()
-  if (!user) redirect("/login")
-
-  return <ParentMessages user={user} />
+// Route historique : 308 permanent vers la page documentée.
+export default function LegacyRedirectPage() {
+  permanentRedirect(legacyRedirect("/parent/messages"))
 }

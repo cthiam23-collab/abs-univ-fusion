@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
 // Page exhaustive supprimée : redirection vers la page documentée (règles éditoriales ABS).
 export default function LegacyRedirectPage() {
-  redirect("/library")
+  permanentRedirect(legacyRedirect("/library/hours"))
 }

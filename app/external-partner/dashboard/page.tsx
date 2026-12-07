@@ -1,12 +1,7 @@
-import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session-server"
-import { ExternalPartnerDashboard } from "@/components/external-partner-portal/external-partner-dashboard"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
-export const dynamic = "force-dynamic"
-
-export default async function ExternalPartnerDashboardPage() {
-  const user = await getSession()
-  if (!user) redirect("/login")
-
-  return <ExternalPartnerDashboard user={user} />
+// Route historique : 308 permanent vers la page documentée.
+export default function LegacyRedirectPage() {
+  permanentRedirect(legacyRedirect("/external-partner/dashboard"))
 }

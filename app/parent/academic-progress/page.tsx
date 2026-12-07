@@ -1,12 +1,7 @@
-import { redirect } from "next/navigation"
-import { getSession } from "@/lib/session-server"
-import { ParentAcademicProgress } from "@/components/parent-portal/parent-academic-progress"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
-export const dynamic = "force-dynamic"
-
-export default async function ParentAcademicProgressPage() {
-  const user = await getSession()
-  if (!user) redirect("/login")
-
-  return <ParentAcademicProgress user={user} />
+// Route historique : 308 permanent vers la page documentée.
+export default function LegacyRedirectPage() {
+  permanentRedirect(legacyRedirect("/parent/academic-progress"))
 }

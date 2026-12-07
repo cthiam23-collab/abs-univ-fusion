@@ -4,11 +4,14 @@ import path from "path"
 import { LOCALEalternates, SITE_URL, absoluteUrl } from "@/lib/seo"
 import { isTranslated } from "@/lib/i18n"
 import { DYNAMIC_MASTER_SLUGS } from "@/lib/masters-data"
+import { LEGACY_REDIRECT_PATHS } from "@/lib/legacy-redirects"
 
 const BASE_URL = SITE_URL
 
 // Segments exclus du sitemap : pages internes, outils, portails connectés,
 // démonstrateurs de composants et arbres de locales (traités séparément avec hreflang).
+const LEGACY_PATHS = new Set<string>(LEGACY_REDIRECT_PATHS)
+
 const EXCLUDED_SEGMENTS = [
   "admin",
   "api",
@@ -46,7 +49,11 @@ function walkRoutes(dir: string, base = ""): string[] {
     const name = entry.name
     const segment = base ? `${base}/${name}` : `/${name}`
     if (name.startsWith("[") || name.startsWith("_") || EXCLUDED_SEGMENTS.includes(name)) continue
-    if (fs.existsSync(path.join(dir, name, "page.tsx"))) {
+    // Les routes historiques redirigent (308) : elles n'ont pas de contenu à
+    // indexer, et une URL en redirection dans le sitemap ressort dans Search
+    // Console comme « Page avec redirection ». Le sous-arbre reste parcouru,
+    // pour ne pas perdre une éventuelle page réelle placée dessous.
+    if (fs.existsSync(path.join(dir, name, "page.tsx")) && !LEGACY_PATHS.has(segment)) {
       routes.push(segment === "/" ? "" : segment)
     }
     routes = routes.concat(walkRoutes(path.join(dir, name), segment))

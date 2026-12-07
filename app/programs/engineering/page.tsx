@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation"
+import { permanentRedirect } from "next/navigation"
+import { legacyRedirect } from "@/lib/legacy-redirects"
 
-// Route historique : redirige vers la fiche documentée (contenus issus des documents officiels ABS).
+// Route historique : 308 permanent vers la fiche documentée (contenus issus des documents officiels ABS).
 export default function LegacyRedirectPage() {
-  redirect("/programs/engineering/computer-science")
+  permanentRedirect(legacyRedirect("/programs/engineering"))
 }
