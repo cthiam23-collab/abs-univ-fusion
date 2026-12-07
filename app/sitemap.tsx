@@ -36,6 +36,29 @@ const EXCLUDED_SEGMENTS = [
   "housing",
 ]
 
+/**
+ * Date de dernière modification réelle d'un fichier, ou undefined s'il est
+ * absent : dans ce cas l'entrée n'aura pas de `<lastmod>`, ce que la norme
+ * autorise. Mieux vaut pas de date qu'une date inventée : Google apprend à
+ * ignorer un `lastmod` qui vaut toujours le jour de la publication.
+ */
+function mtimeOf(file: string): Date | undefined {
+  try {
+    return fs.statSync(file).mtime
+  } catch {
+    return undefined
+  }
+}
+
+/** La plus récente des dates des fichiers fournis, en ignorant les absents. */
+function latestMtime(files: string[]): Date | undefined {
+  const times = files
+    .map(mtimeOf)
+    .filter((d): d is Date => d !== undefined)
+    .map((d) => d.getTime())
+  return times.length > 0 ? new Date(Math.max(...times)) : undefined
+}
+
 function walkRoutes(dir: string, base = ""): string[] {
   let routes: string[] = []
   let entries: fs.Dirent[]
@@ -63,18 +86,28 @@ function walkRoutes(dir: string, base = ""): string[] {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const appDir = path.join(process.cwd(), "app")
-  const now = new Date()
+  const projectRoot = process.cwd()
 
   const entries: MetadataRoute.Sitemap = []
 
   for (const route of ["/", ...walkRoutes(appDir)]) {
     const url = route === "/" ? BASE_URL : `${BASE_URL}${route}`
+    // `lastmod` = mtime du fichier de la page. L'accueil est un cas particulier :
+    // sa page serveur ne porte que les métadonnées, le contenu est rendu par
+    // components/home-page-view.tsx, donc on retient la plus récente des deux.
+    const lastModified =
+      route === "/"
+        ? latestMtime([
+            path.join(appDir, "page.tsx"),
+            path.join(projectRoot, "components", "home-page-view.tsx"),
+          ])
+        : mtimeOf(path.join(appDir, route, "page.tsx"))
     const entry: MetadataRoute.Sitemap[number] = {
       url,
-      lastModified: now,
       changeFrequency: "weekly" as const,
       priority: route === "/" ? 1 : 0.7,
     }
+    if (lastModified) entry.lastModified = lastModified
     // Pages traduites : alternates hreflang vers chaque version linguistique.
     if (isTranslated(route)) {
       const languages: Record<string, string> = {}
@@ -89,6 +122,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Fiches Masters dynamiques ([slug]) : ajoutées explicitement avec hreflang,
   // car walkRoutes exclut les routes dynamiques.
+  // Le gabarit [slug]/page.tsx et les données de lib/masters-data.ts portent le
+  // contenu de ces fiches ; on prend la plus récente des deux dates.
+  const masterLastModified = latestMtime([
+    path.join(appDir, "programs", "masters", "[slug]", "page.tsx"),
+    path.join(projectRoot, "lib", "masters-data.ts"),
+  ])
   for (const slug of DYNAMIC_MASTER_SLUGS) {
     const route = `/programs/masters/${slug}`
     const languages: Record<string, string> = {}
@@ -96,13 +135,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       languages[l] = l === "fr" ? absoluteUrl(route) : `${BASE_URL}/${l}${route}`
     }
     languages["x-default"] = absoluteUrl(route)
-    entries.push({
+    const masterEntry: MetadataRoute.Sitemap[number] = {
       url: absoluteUrl(route),
-      lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.7,
       alternates: { languages },
-    })
+    }
+    if (masterLastModified) masterEntry.lastModified = masterLastModified
+    entries.push(masterEntry)
   }
 
   return entries
