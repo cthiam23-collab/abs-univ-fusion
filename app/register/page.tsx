@@ -39,12 +39,12 @@ export default function RegisterPage() {
     setSuccess("")
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match")
+      setError("Les deux mots de passe ne correspondent pas.")
       return
     }
 
     if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters long")
+      setError("Le mot de passe doit contenir au moins 8 caractères.")
       return
     }
 
@@ -68,16 +68,16 @@ export default function RegisterPage() {
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.error || "Registration failed")
+        setError(data.error || "L’inscription n’a pas abouti. Réessayez dans un instant.")
         return
       }
 
-      setSuccess(data.message || "Registration successful!")
+      setSuccess(data.message || "Compte créé. Vous allez être redirigé vers la connexion.")
       setTimeout(() => {
         router.push("/login")
       }, 2000)
     } catch (err) {
-      setError("An error occurred. Please try again.")
+      setError("Une erreur est survenue. Veuillez réessayer.")
       console.error("Registration error:", err)
     } finally {
       setLoading(false)
@@ -88,8 +88,10 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
-          <CardDescription className="text-center">Join African Business School (ABS) and start your journey</CardDescription>
+          <CardTitle className="text-2xl font-bold text-center">Créer un compte</CardTitle>
+          <CardDescription className="text-center">
+            Rejoignez l’African Business School (ABS) et commencez votre parcours.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -107,10 +109,10 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
+                <Label htmlFor="firstName">Prénom</Label>
                 <Input
                   id="firstName"
-                  placeholder="John"
+                  placeholder="Aminata"
                   value={formData.firstName}
                   onChange={(e) => handleChange("firstName", e.target.value)}
                   required
@@ -119,10 +121,10 @@ export default function RegisterPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
+                <Label htmlFor="lastName">Nom</Label>
                 <Input
                   id="lastName"
-                  placeholder="Doe"
+                  placeholder="Traoré"
                   value={formData.lastName}
                   onChange={(e) => handleChange("lastName", e.target.value)}
                   required
@@ -136,7 +138,7 @@ export default function RegisterPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="prenom.nom@abs-univ.com"
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 required
@@ -145,11 +147,11 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone (Optional)</Label>
+              <Label htmlFor="phone">Téléphone (facultatif)</Label>
               <Input
                 id="phone"
                 type="tel"
-                placeholder="+1234567890"
+                placeholder="+223 00 00 00 00"
                 value={formData.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
                 disabled={loading}
@@ -157,38 +159,38 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="role">I am a</Label>
+              <Label htmlFor="role">Je suis</Label>
               <Select value={formData.role} onValueChange={(value) => handleChange("role", value)} disabled={loading}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select your role" />
+                  <SelectValue placeholder="Choisissez votre profil" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="staff">Staff Member</SelectItem>
-                  <SelectItem value="parent">Parent/Guardian</SelectItem>
+                  <SelectItem value="student">Étudiant(e)</SelectItem>
+                  <SelectItem value="staff">Membre du personnel</SelectItem>
+                  <SelectItem value="parent">Parent ou tuteur</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {formData.role === "parent" && (
               <div className="space-y-2">
-                <Label htmlFor="childAdmissionNumber">Child's Admission Number</Label>
+                <Label htmlFor="childAdmissionNumber">Numéro d’admission de l’enfant</Label>
                 <Input
                   id="childAdmissionNumber"
-                  placeholder="e.g. ABS-2024-001"
+                  placeholder="ex. ABS-2024-001"
                   value={formData.childAdmissionNumber}
                   onChange={(e) => handleChange("childAdmissionNumber", e.target.value)}
                   disabled={loading}
                 />
                 <p className="text-xs text-gray-500">
-                  Enter your child's admission number to request the link. An administrator
-                  approves it before any grades become visible.
+                  Indiquez le numéro d’admission de votre enfant pour demander le rattachement. Un
+                  administrateur le valide avant que les notes ne deviennent visibles.
                 </p>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Mot de passe</Label>
               <Input
                 id="password"
                 type="password"
@@ -198,11 +200,11 @@ export default function RegisterPage() {
                 required
                 disabled={loading}
               />
-              <p className="text-xs text-gray-500">Must be at least 8 characters long</p>
+              <p className="text-xs text-gray-500">Au moins 8 caractères.</p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -218,17 +220,17 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating account...
+                  Création du compte…
                 </>
               ) : (
-                "Create Account"
+                "Créer un compte"
               )}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              Already have an account?{" "}
+              Vous avez déjà un compte ?{" "}
               <Link href="/login" className="text-blue-600 hover:underline font-medium">
-                Sign in here
+                Connectez-vous ici
               </Link>
             </div>
           </form>

@@ -223,7 +223,7 @@ any source copy you made in temp.
 | `ABORT: provide exactly one of --db-container or --psql` | none, or both, were given |
 | `ABORT: cannot reach the local database` | cluster down, wrong port, or `absuniv_local` missing |
 | `/health/ready` is not `200` | the database or schema is missing; re-run the script loop |
-| `register … 500 Internal server error` | `10-parent-link-requests.sql` not applied to this database |
+| `register … 500 Erreur interne du serveur` | `10-parent-link-requests.sql` not applied to this database |
 | `no admin account is available to approve the fixture claim` | `06-sessions-and-admin.sql` not applied |
 | `Another next dev server is already running` | stop the other server, or run from a temp copy with `--webpack` |
 | `Symlink … is invalid, it points out of the filesystem root` | Turbopack plus a `node_modules` junction; add `--webpack` |

@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       typeof body.phone === "string" && body.phone.trim() ? body.phone.trim() : null
 
     if (!email || !password || !name) {
-      return NextResponse.json({ error: "Email, password, and name are required" }, { status: 400 })
+      return NextResponse.json({ error: "L’adresse email, le mot de passe et le nom sont obligatoires" }, { status: 400 })
     }
 
     if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     `
 
     if (existingUsers.length > 0) {
-      return NextResponse.json({ error: "Email already registered" }, { status: 409 })
+      return NextResponse.json({ error: "Cette adresse email est déjà enregistrée" }, { status: 409 })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
       })
     } catch (err: any) {
       if (err?.message === "EMAIL_EXISTS") {
-        return NextResponse.json({ error: "Email already registered" }, { status: 409 })
+        return NextResponse.json({ error: "Cette adresse email est déjà enregistrée" }, { status: 409 })
       }
       throw err
     }
@@ -136,8 +136,8 @@ export async function POST(request: NextRequest) {
         // not the admission number resolved, so the reply carries no signal
         // about which numbers exist.
         message: linkPending
-          ? "Account created. If the admission number matches a student, your request to link your child is waiting for an administrator's approval."
-          : "Registration successful!",
+          ? "Compte créé. Si le numéro d’admission correspond à un élève, votre demande de rattachement attend la validation d’un administrateur."
+          : "Compte créé. Vous allez être redirigé vers la connexion.",
         user: {
           id: user.id,
           email: user.email,
@@ -149,6 +149,6 @@ export async function POST(request: NextRequest) {
     )
   } catch (error: any) {
     console.error("Registration error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    return NextResponse.json({ error: "Erreur interne du serveur" }, { status: 500 })
   }
 }
