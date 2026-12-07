@@ -29,6 +29,17 @@ import {
 import { getMockExamData } from "@/lib/mock-data"
 import { exportToCSV, formatDate, formatTime, getStatusBadgeColor } from "@/lib/helpers"
 
+// Keys are the stored values (`examType: "midterm"` in the records), not the
+// display text: a map keyed on "Midterm" left every real exam untranslated.
+const EXAM_TYPE_LABELS: Record<string, string> = {
+  midterm: "Partiel",
+  final: "Final",
+  quiz: "Quiz",
+  assignment: "Devoir",
+  practical: "Travaux pratiques",
+  oral: "Oral",
+}
+
 interface Exam {
   id: string
   title: string
@@ -137,7 +148,7 @@ export default function ExamsManagePage() {
   })
 
   const uniqueClasses = Array.from(new Set(exams.map((e) => e.className)))
-  const examTypes = ["Midterm", "Final", "Quiz", "Assignment", "Practical", "Oral"]
+  const examTypes = ["midterm", "final", "quiz", "assignment", "practical", "oral"]
 
   const stats = {
     totalExams: exams.length,
@@ -391,7 +402,7 @@ export default function ExamsManagePage() {
                     <SelectContent>
                       {examTypes.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {type}
+                          {EXAM_TYPE_LABELS[type] ?? type}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -579,7 +590,7 @@ export default function ExamsManagePage() {
                       <SelectItem value="all">All Types</SelectItem>
                       {examTypes.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {type}
+                          {EXAM_TYPE_LABELS[type] ?? type}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -617,7 +628,7 @@ export default function ExamsManagePage() {
                     <TableCell>{exam.subject}</TableCell>
                     <TableCell>{exam.className}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{exam.examType}</Badge>
+                      <Badge variant="outline">{EXAM_TYPE_LABELS[exam.examType] ?? exam.examType}</Badge>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
