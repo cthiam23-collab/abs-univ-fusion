@@ -74,7 +74,7 @@ export default function HomePage() {
               <span>{ORGANIZATION.territoire}</span>
             </div>
             <p className="mb-4 font-semibold uppercase tracking-[0.28em] text-cyan-300">{ORGANIZATION.signature}</p>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">ABS — African Business School</h1>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">ABS — African Business School à Bamako</h1>
             <p className="mt-4 text-xl font-medium text-cyan-200 sm:text-2xl">{ORGANIZATION.signatureSecondaire}</p>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-200">À Bamako, ABS porte une vision de l’enseignement supérieur qui associe connaissances, compétences pratiques, ouverture internationale et responsabilité. Notre ambition : accompagner les étudiants dans la construction de leur projet académique et professionnel, avec une attention particulière portée aux réalités africaines et aux transformations du monde.</p>
             <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
