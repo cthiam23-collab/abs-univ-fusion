@@ -2,8 +2,12 @@ import type { MetadataRoute } from "next";
 import { SITE_URL as BASE_URL } from "@/lib/seo";
 import { LEGACY_REDIRECTS } from "@/lib/legacy-redirects";
 import { DYNAMIC_MASTER_SLUGS } from "@/lib/masters-data";
-import { isTranslated } from "@/lib/i18n";
 
+/**
+ * Routes éditoriales servies en français. Cette liste est la source de vérité
+ * du contenu : elle est entretenue à la main, page par page, et le sitemap ne
+ * fait que l'assembler avec les pages masters dynamiques ci-dessous.
+ */
 const CANONICAL_ROUTES = [
   "/",
   "/about",
@@ -37,6 +41,10 @@ const CANONICAL_ROUTES = [
   "/campus",
   "/campus/map",
   "/campus-life",
+  "/campus-life/dining",
+  "/campus-life/housing",
+  "/campus-life/organizations",
+  "/campus-life/recreation",
   "/campus-tour",
   "/career-services",
   "/career-services/counseling",
@@ -111,26 +119,52 @@ const CANONICAL_ROUTES = [
   "/visit",
 ] as const;
 
+/**
+ * Une page master est servie sous /programs/masters/<slug> par
+ * app/programs/masters/[slug]/page.tsx — jamais à la racine.
+ */
+const MASTER_ROUTE_PREFIX = "/programs/masters";
+
+/**
+ * Routes des pages masters, assemblées depuis la liste éditoriale.
+ *
+ * La liste est un intrant obligatoire : vide, elle ferait disparaître ces pages
+ * du sitemap sans que rien ne le signale (c'est déjà arrivé, le filtre portait
+ * sur le slug nu au lieu du chemin complet). On échoue donc au build plutôt que
+ * de publier un sitemap amputé.
+ */
+function masterRoutes(slugs: readonly string[] = DYNAMIC_MASTER_SLUGS): string[] {
+  if (slugs.length === 0) {
+    throw new Error(
+      "DYNAMIC_MASTER_SLUGS est vide dans lib/masters-data.ts : le sitemap " +
+        "omettrait toutes les pages masters. Renseigner la liste ou la retirer explicitement.",
+    );
+  }
+  return slugs.map((slug) => {
+    if (!slug || slug.startsWith("/") || slug.endsWith("/")) {
+      throw new Error(
+        `Slug master invalide dans lib/masters-data.ts : ${JSON.stringify(slug)} ` +
+          "(attendu : un segment sans barre oblique).",
+      );
+    }
+    return `${MASTER_ROUTE_PREFIX}/${slug}`;
+  });
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
+  const seen = new Set<string>();
 
-  for (const route of CANONICAL_ROUTES) {
-    const url = route === "/" ? BASE_URL : `${BASE_URL}${route}`;
-    if (/^\/[^/]+$/.test(route) && Object.hasOwn(LEGACY_REDIRECTS, route)) {
+  for (const route of [...CANONICAL_ROUTES, ...masterRoutes()]) {
+    // Une URL qui redirige n'a rien à faire dans le sitemap (voir LEGACY_REDIRECTS).
+    if (route !== "/" && Object.hasOwn(LEGACY_REDIRECTS, route)) {
       continue;
     }
-    entries.push({ url });
-  }
-
-  for (const slug of DYNAMIC_MASTER_SLUGS) {
-    if (!isTranslated(slug)) {
+    if (seen.has(route)) {
       continue;
     }
-    const url = `${BASE_URL}/${slug}`;
-    if (Object.hasOwn(LEGACY_REDIRECTS, slug)) {
-      continue;
-    }
-    entries.push({ url });
+    seen.add(route);
+    entries.push({ url: route === "/" ? BASE_URL : `${BASE_URL}${route}` });
   }
 
   return entries;
