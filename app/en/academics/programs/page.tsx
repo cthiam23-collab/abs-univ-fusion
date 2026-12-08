@@ -302,7 +302,7 @@ export default function AcademicProgramsPage() {
                           ).
                         </p>
                         <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
-                          <Link href={f.link}>
+                          <Link href={f.link} aria-label={`Discover the field : ${f.title}`}>
                             Discover the field <ArrowRight className="ml-2 h-4 w-4" />
                           </Link>
                         </Button>

@@ -135,7 +135,7 @@ export default function MastersProgramsPage() {
               <CardContent className="flex flex-col gap-4 flex-1">
                 <p className="text-muted-foreground text-sm flex-1">{master.description}</p>
                 <Button asChild variant="secondary" className="w-full">
-                  <Link href={master.href!}>
+                  <Link href={master.href!} aria-label={`Explore this track : ${master.title}`}>
                     Explore this track
                   </Link>
                 </Button>
@@ -164,7 +164,7 @@ export default function MastersProgramsPage() {
               <CardDescription className="flex-1">{master.description}</CardDescription>
               {master.href ? (
                 <Button asChild variant="secondary" size="sm" className="w-full">
-                  <Link href={master.href}>
+                  <Link href={master.href} aria-label={`View the track page : ${master.title}`}>
                     View the track page
                   </Link>
                 </Button>

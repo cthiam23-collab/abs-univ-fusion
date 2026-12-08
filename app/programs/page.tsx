@@ -141,7 +141,7 @@ export default function ProgramsPage() {
                 >
                   Découvrir la filière
                 </Link>
-                <Link href={f.link} aria-label={f.title}>
+                <Link href={f.link} aria-label={`${f.title} — Licence`}>
                   <ArrowRight className="h-4 w-4 text-blue-700" />
                 </Link>
               </div>

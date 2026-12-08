@@ -250,7 +250,7 @@ export default function FacilitiesPage() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Button asChild className="bg-blue-700 hover:bg-blue-900">
-                <Link href="/contact">
+                <Link href="/visit">
                   Planifier une visite <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

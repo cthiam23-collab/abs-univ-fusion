@@ -273,7 +273,7 @@ export default function HousingPage() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
-              <Link href="/campus-tour">
+              <Link href="/visit">
                 Planifier une visite
               </Link>
             </Button>

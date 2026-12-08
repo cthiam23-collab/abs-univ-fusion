@@ -83,7 +83,7 @@ export default function ResourcesPage() {
             <CardContent>
               <p className="mb-4">{resource.description}</p>
               <Button asChild>
-                <Link href={resource.link}>Learn More</Link>
+                <Link href={resource.link} aria-label={`Learn More : ${resource.title}`}>Learn More</Link>
               </Button>
             </CardContent>
           </Card>

@@ -309,7 +309,7 @@ export default function EventsPage() {
                 </Link>
               </Button>
               <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-700 hover:text-white">
-                <Link href="/calendar">Calendrier académique</Link>
+                <Link href="/academics/calendar">Calendrier académique</Link>
               </Button>
             </div>
           </div>

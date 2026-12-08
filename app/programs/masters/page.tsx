@@ -162,7 +162,7 @@ export default function MastersProgramsPage() {
               <CardDescription className="flex-1">{master.description}</CardDescription>
               {master.href ? (
                 <Button asChild variant="secondary" size="sm" className="w-full">
-                  <Link href={master.href}>
+                  <Link href={master.href} aria-label={`Voir la fiche du parcours : ${master.title}`}>
                     Voir la fiche du parcours
                   </Link>
                 </Button>

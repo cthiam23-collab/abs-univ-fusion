@@ -72,7 +72,7 @@ export default function StudentResourcesPage() {
             </CardHeader>
             <CardContent className="mt-auto">
               <Button asChild variant="outline" className="w-full">
-                <Link href={resource.link}>
+                <Link href={resource.link} aria-label={`اطّلع على المزيد : ${resource.title}`}>
                   اطّلع على المزيد
                 </Link>
               </Button>
