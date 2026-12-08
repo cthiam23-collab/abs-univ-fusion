@@ -15,6 +15,10 @@ FROM node:20-alpine AS builder
 # Install pnpm (required by this project)
 RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
 
+# python3 runs check-sitemap-src.py at the end of `pnpm build` (via
+# scripts/check-sitemap.mjs). Builder stage only: the runner image stays clean.
+RUN apk add --no-cache python3
+
 WORKDIR /app
 
 # Copy dependency manifests and config first (Docker layer caching)
