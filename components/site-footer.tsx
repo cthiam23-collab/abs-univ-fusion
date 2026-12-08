@@ -126,7 +126,7 @@ export function SiteFooter() {
             </p>
             <p className="flex items-start gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-cyan-400" aria-hidden="true" />
-              <a href={`tel:${ORGANIZATION.contact.phone}`} className="transition-colors hover:text-white">
+              <a href={`tel:${ORGANIZATION.contact.phone.replace(/\s+/g, "")}`} className="transition-colors hover:text-white">
                 {ORGANIZATION.contact.phone}
               </a>
             </p>
