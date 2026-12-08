@@ -283,7 +283,6 @@ function DropdownNavItem({
       <button
         type="button"
         className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-700"
-        aria-haspopup="true"
         aria-expanded={open}
         onFocus={() => setOpen(true)}
       >
@@ -294,8 +293,11 @@ function DropdownNavItem({
           aria-hidden="true"
         />
       </button>
+      {/* Panneau de navigation : de simples liens dans le <nav>, pas un widget
+          ARIA menu. Le role="menu" promettait des role="menuitem" et échouait
+          aria-required-children ; le bouton porte aria-expanded et le panneau
+          reste un conteneur de liens. */}
       <div
-        role="menu"
         className={cn(
           "fixed left-1/2 top-12 z-50 -translate-x-1/2 pt-4 transition-all",
           open ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none",
@@ -310,7 +312,6 @@ function DropdownNavItem({
             wide ? "w-[640px] max-w-full" : "w-72 max-w-full",
             open ? "block" : "hidden",
           )}
-          role="presentation"
         >
           {children}
         </div>
