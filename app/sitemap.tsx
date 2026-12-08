@@ -65,6 +65,7 @@ const CANONICAL_ROUTES = [
   "/english-academy",
   "/events",
   "/events/annual-career-fair",
+  "/faculty",
   "/faq",
   "/financial-aid",
   "/gallery",
@@ -98,9 +99,11 @@ const CANONICAL_ROUTES = [
   "/student-life",
   "/student-life/athletics",
   "/student-life/athletics/contact",
+  "/student-life/dining",
   "/student-life/events",
   "/student-life/extracurricular-activities",
   "/student-life/facilities",
+  "/student-life/housing",
   "/student-life/organizations",
   "/student-life/support",
   "/student-resources",
@@ -128,10 +131,11 @@ const MASTER_ROUTE_PREFIX = "/programs/masters";
 /**
  * Routes des pages masters, assemblées depuis la liste éditoriale.
  *
- * La liste est un intrant obligatoire : vide, elle ferait disparaître ces pages
- * du sitemap sans que rien ne le signale (c'est déjà arrivé, le filtre portait
- * sur le slug nu au lieu du chemin complet). On échoue donc au build plutôt que
- * de publier un sitemap amputé.
+ * DYNAMIC_MASTER_SLUGS est un intrant obligatoire et vérifié : vide, il ferait
+ * disparaître 13 pages du sitemap sans que rien ne le signale (c'est déjà
+ * arrivé, le filtre portait alors sur le slug nu au lieu du chemin complet). On
+ * échoue donc au build plutôt que de publier un sitemap amputé, et
+ * check-sitemap-src.py refuse la même liste vide de son côté.
  */
 function masterRoutes(slugs: readonly string[] = DYNAMIC_MASTER_SLUGS): string[] {
   if (slugs.length === 0) {

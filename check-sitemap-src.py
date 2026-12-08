@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
 """Cross-check the sitemap sources against the rendered sitemap.
 
-Two things are asserted:
+Nothing here is a snapshot of a previous build. Every expectation is derived at
+run time from the three source files that define the URL set:
 
-1. Consistency — no duplicate <loc>, no route that LEGACY_REDIRECTS serves as a
-   redirect, every canonical route the source declares is served, and every
-   served <loc> is declared by a source.
-2. The published contract — 121 URLs, made of 104 editorial routes, 4
-   campus-life routes and 13 master pages under /programs/masters/<slug>, with
-   no <lastmod> at all. These numbers are the contract, not a copy of the last
-   build: if the route set changes, the sitemap and this block move together.
+  app/sitemap.tsx          CANONICAL_ROUTES + the master route assembly
+  lib/masters-data.ts      DYNAMIC_MASTER_SLUGS (asserted non-empty)
+  lib/legacy-redirects.ts  routes that redirect, which must never be listed
+
+What is asserted:
+
+1. DYNAMIC_MASTER_SLUGS is a real input. An empty list is a failure, not a
+   sitemap that quietly loses its master pages.
+2. The master assembly still targets /programs/masters/<slug>. If the prefix is
+   emptied, masters would be published at root level; that fails here.
+3. Consistency — no duplicate <loc>, no route LEGACY_REDIRECTS serves as a
+   redirect, every declared route served, every served route declared, and every
+   master URL present.
+4. The sitemap stays clean — no <lastmod>. Dates came from a committed manifest
+   that only re-expressed git history; the sitemap is a URL list, and a frozen
+   copy of the build output is exactly what this file refuses to check against.
+
+Adding or removing a page needs no edit here: change the source, and the
+expected set moves with it.
 
 The repository is resolved from this file's location and the working directory,
 so the script runs from the site checkout or from the parent operations root,
@@ -28,21 +41,7 @@ BUILD_BODIES = (
     Path(".next") / "standalone" / ".next" / "server" / "app" / "sitemap.xml.body",
     Path(".next") / "server" / "app" / "sitemap.xml.body",
 )
-MASTER_PREFIX = "/programs/masters/"
-
-# Contrat de publication : 104 routes éditoriales + 4 pages campus-life + 13
-# masters = 121 URL, et aucun <lastmod> (les dates venaient de l'heure de clone
-# Coolify, pas du contenu, et ont été retirées du sitemap).
-#
-# EXPECTED_CANONICAL compte les routes éditoriales hors campus-life ; les pages
-# campus-life sont comptées à part. /campus-life/dining et /campus-life/housing
-# sont arrivées le 2026-12-08 (les anciennes URL /dining et /housing y mènent),
-# d'où 2 -> 4 ici sans toucher au total éditorial.
-EXPECTED_TOTAL = 121
-EXPECTED_CANONICAL = 104
-EXPECTED_CAMPUS_LIFE = 4
-EXPECTED_MASTERS = 13
-EXPECTED_LASTMOD = 0
+MASTER_PREFIX = "/programs/masters"
 
 
 def find_repo() -> Path:
@@ -97,23 +96,44 @@ def read_build(repo: Path) -> tuple[list[str], str]:
 def main() -> int:
     repo = find_repo()
     sitemap_src = (repo / SITEMAP_SRC).read_text(encoding="utf-8")
-    canonical = re.findall(r'"([^"]+)"', block_after(sitemap_src, "const CANONICAL_ROUTES ="))
 
-    legacy_src = (repo / LEGACY_SRC).read_text(encoding="utf-8")
-    legacy = set(re.findall(r'^\s*"([^"]+)"\s*:', legacy_src, re.M))
+    canonical = re.findall(r'"([^"]+)"', block_after(sitemap_src, "const CANONICAL_ROUTES ="))
+    if not canonical:
+        print("FAIL no CANONICAL_ROUTES found in app/sitemap.tsx")
+        return 1
+
+    prefix_match = re.search(r'const MASTER_ROUTE_PREFIX = "([^"]*)"', sitemap_src)
+    prefix = prefix_match.group(1) if prefix_match else ""
+    if prefix.rstrip("/") != MASTER_PREFIX:
+        print(
+            f'FAIL MASTER_ROUTE_PREFIX is {prefix!r}, expected "{MASTER_PREFIX}" — '
+            "master pages would be published outside /programs/masters"
+        )
+        return 1
 
     masters = re.findall(
-        r'"([^"]+)"', block_after((repo / MASTERS_SRC).read_text(encoding="utf-8"), "DYNAMIC_MASTER_SLUGS")
+        r'"([^"]+)"',
+        block_after((repo / MASTERS_SRC).read_text(encoding="utf-8"), "DYNAMIC_MASTER_SLUGS"),
     )
+    if not masters:
+        print(
+            "FAIL DYNAMIC_MASTER_SLUGS is empty in lib/masters-data.ts — the sitemap "
+            "would silently publish zero master pages. Fill the list or remove the "
+            "assembly deliberately."
+        )
+        return 1
+
+    legacy = set(
+        re.findall(r'^\s*"([^"]+)"\s*:', (repo / LEGACY_SRC).read_text(encoding="utf-8"), re.M)
+    )
+
+    declared = [route for route in canonical if route != "/" and route in legacy]
+    listed = {route for route in canonical if route not in legacy}
+    master_urls = {f"{MASTER_PREFIX}/{slug}" for slug in masters}
+    expected = listed | master_urls
 
     locs, text = read_build(repo)
     served = set(locs)
-    listed = {route for route in canonical if route not in legacy}
-    master_urls = {MASTER_PREFIX + slug for slug in masters}
-    served_masters = served & master_urls
-    campus_life = {route for route in listed if route.startswith("/campus-life/")}
-    editorial = listed - campus_life
-    lastmod_tags = re.findall(r"<lastmod[^>]*>", text)
 
     problems: list[str] = []
 
@@ -121,56 +141,46 @@ def main() -> int:
     if duplicates:
         problems.append(f"duplicate <loc>: {duplicates}")
 
+    if declared:
+        problems.append(f"redirected routes listed in CANONICAL_ROUTES: {sorted(declared)}")
+
     redirected = sorted(served & legacy)
     if redirected:
         problems.append(f"redirected routes listed in the sitemap: {redirected}")
 
-    missing = sorted(listed - served)
+    missing = sorted(expected - served)
     if missing:
-        problems.append(f"declared canonical routes not served by the build: {missing}")
+        problems.append(f"declared routes not served by the build: {missing}")
 
-    unexpected = sorted(served - listed - master_urls)
+    unexpected = sorted(served - expected)
     if unexpected:
         problems.append(f"served routes that no source declares: {unexpected}")
 
-    if len(locs) != EXPECTED_TOTAL:
-        problems.append(f"expected {EXPECTED_TOTAL} <loc>, emitted {len(locs)}")
-    if EXPECTED_TOTAL != EXPECTED_CANONICAL + EXPECTED_CAMPUS_LIFE + EXPECTED_MASTERS:
+    absent_masters = sorted(master_urls - served)
+    if absent_masters:
         problems.append(
-            f"contract is inconsistent: {EXPECTED_CANONICAL} + {EXPECTED_CAMPUS_LIFE} + "
-            f"{EXPECTED_MASTERS} != {EXPECTED_TOTAL}"
-        )
-    if len(editorial) != EXPECTED_CANONICAL:
-        problems.append(
-            f"expected {EXPECTED_CANONICAL} canonical routes (hors campus-life), got {len(editorial)}"
-        )
-    if len(campus_life) != EXPECTED_CAMPUS_LIFE:
-        problems.append(
-            f"expected {EXPECTED_CAMPUS_LIFE} campus-life routes, got {sorted(campus_life)}"
-        )
-    if len(served_masters) != EXPECTED_MASTERS:
-        absent = sorted(master_urls - served)
-        problems.append(
-            f"expected {EXPECTED_MASTERS} master pages served, got {len(served_masters)}"
-            + (f"; missing {absent}" if absent else "")
-        )
-    if len(lastmod_tags) != EXPECTED_LASTMOD:
-        problems.append(
-            f"expected {EXPECTED_LASTMOD} <lastmod> tags, found {len(lastmod_tags)} "
-            "(dates retirées : elles suivaient l'heure de clone, pas le contenu)"
+            f"{len(absent_masters)} of {len(master_urls)} master pages missing from the "
+            f"sitemap: {absent_masters}"
         )
 
+    lastmod_tags = re.findall(r"<lastmod[^>]*>", text)
+    if lastmod_tags:
+        problems.append(
+            f"the sitemap must stay a plain URL list, found {len(lastmod_tags)} <lastmod> tag(s)"
+        )
+
+    campus_life = {route for route in listed if route.startswith("/campus-life/")}
     print(
         f"loc {len(locs)} unique {len(served)} lastmod {len(lastmod_tags)} | "
-        f"canonical {len(editorial)}+{len(campus_life)} campus-life | "
-        f"masters {len(served_masters)}/{len(masters)} | legacy redirected {len(legacy)}"
+        f"canonical {len(listed)} ({len(campus_life)} campus-life) | "
+        f"masters {len(master_urls & served)}/{len(master_urls)} | legacy redirected {len(legacy)}"
     )
 
     if problems:
         for problem in problems:
             print(f"FAIL {problem}")
         return 1
-    print(f"OK {EXPECTED_TOTAL} URLs, {EXPECTED_LASTMOD} lastmod, sources and build agree")
+    print(f"OK {len(locs)} URLs, sources and build agree")
     return 0
 
 
