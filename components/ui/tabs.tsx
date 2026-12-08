@@ -57,6 +57,7 @@ export function Tabs({
                 (v) =>
                   `[data-tabs="${baseId}"]:has(input[value="${v}"]:checked) [data-trigger="${v}"]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);box-shadow:0 1px 3px 0 rgb(0 0 0 / 0.15)}`,
               ),
+              `[data-tabs="${baseId}"] [data-trigger]:has(input:focus-visible){outline:2px solid var(--ring, #0e7490);outline-offset:2px}`,
             ].join("\n"),
           }}
         />
@@ -70,7 +71,7 @@ export function TabsList({ className, children, ...props }: React.HTMLAttributes
   return (
     <div
       data-tabs-list=""
-      role="tablist"
+      role="radiogroup"
       className={cn(
         "inline-flex flex-wrap items-center justify-center gap-1 rounded-lg bg-slate-100 p-1 text-slate-600",
         className,
@@ -105,8 +106,6 @@ export function TabsTrigger({
         value={value}
         defaultChecked={ctx.defaultValue === value}
         className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
       />
       {children}
     </label>
@@ -124,9 +123,7 @@ export function TabsContent({
   return (
     <div
       data-panel={value}
-      role="tabpanel"
-      tabIndex={0}
-      className={cn("mt-2 focus-visible:outline-none", className)}
+      className={cn("mt-2", className)}
       {...props}
     >
       {children}
