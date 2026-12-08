@@ -112,7 +112,7 @@ export function SiteHeader() {
         {/* Menu mobile — <details> natif, fonctionne sans JS. Le panneau est
             ancré au header (positionné) pour occupe toute la largeur. */}
         <details className="xl:hidden" open={mobileOpen} onToggle={(e) => setMobileOpen((e.target as HTMLDetailsElement).open)}>
-          <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+          <summary aria-label="Menu de navigation" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
             {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
@@ -228,8 +228,13 @@ function NavItem({ label, href }: { label: string; href: string }) {
 }
 
 /**
- * Menu déroulant CSS pur : s'ouvre au survol ET au focus clavier
- * (group-hover / focus-within) — aucun JavaScript requis.
+ * Menu déroulant avec état : la visibilité et aria-expanded sont pilotés
+ * par le même état React, donc un lecteur d'écran annonce « développé »
+ * seulement quand le sous-menu est réellement affiché.
+ *
+ * Ouverture : survol de la ligne ou focus clavier sur le bouton.
+ * Fermeture : sortie du survol, ou sortie du focus hors du menu
+ * (le focus à l'intérieur du sous-menu remet ouvert à vrai).
  */
 function DropdownNavItem({
   label,
@@ -240,27 +245,72 @@ function DropdownNavItem({
   children: React.ReactNode
   wide?: boolean
 }) {
+  const rowRef = React.useRef<HTMLLIElement>(null)
+  const [open, setOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    const row = rowRef.current
+    if (!row) return
+
+    const setOpenIfHovered = (value: boolean) => {
+      // Ne pas fermer si la souris est toujours dans la ligne.
+      if (row.matches(":hover")) return
+      setOpen(value)
+    }
+
+    const onMouseEnter = () => setOpen(true)
+    const onMouseLeave = () => setOpen(false)
+    const onFocusIn = () => setOpen(true)
+    const onFocusOut = (e: FocusEvent) => {
+      if (row.contains(e.relatedTarget as Node)) return
+      setOpen(false)
+    }
+
+    row.addEventListener("mouseenter", onMouseEnter)
+    row.addEventListener("mouseleave", onMouseLeave)
+    row.addEventListener("focusin", onFocusIn)
+    row.addEventListener("focusout", onFocusOut)
+    return () => {
+      row.removeEventListener("mouseenter", onMouseEnter)
+      row.removeEventListener("mouseleave", onMouseLeave)
+      row.removeEventListener("focusin", onFocusIn)
+      row.removeEventListener("focusout", onFocusOut)
+    }
+  }, [])
+
   return (
-    <li className="group relative">
+    <li className="relative" ref={rowRef}>
       <button
         type="button"
-        className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors group-hover:bg-slate-100 group-hover:text-blue-700"
+        className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-700"
         aria-haspopup="true"
+        aria-expanded={open}
+        onFocus={() => setOpen(true)}
       >
         {label}
-        <ChevronDown className="size-4 transition-transform group-hover:rotate-180" />
+        <ChevronDown
+          className="size-4 transition-transform"
+          style={{ transform: open ? "rotate(180deg)" : undefined }}
+          aria-hidden="true"
+        />
       </button>
       <div
+        role="menu"
         className={cn(
-          "invisible fixed left-1/2 top-12 z-50 -translate-x-1/2 pt-4 opacity-0 transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100",
+          "fixed left-1/2 top-12 z-50 -translate-x-1/2 pt-4 transition-all",
+          open ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none",
           "max-w-[calc(100vw-2rem)]",
         )}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
       >
         <div
           className={cn(
             "max-h-[75vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-3 shadow-xl",
             wide ? "w-[640px] max-w-full" : "w-72 max-w-full",
+            open ? "block" : "hidden",
           )}
+          role="presentation"
         >
           {children}
         </div>

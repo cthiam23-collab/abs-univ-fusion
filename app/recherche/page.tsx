@@ -83,7 +83,7 @@ function ResultItem({
           <Highlight text={title} terms={terms} />
         </span>
         {meta ? (
-          <span className="ml-2 align-middle text-[11px] font-medium uppercase tracking-wide text-slate-400">{meta}</span>
+          <span className="ml-2 align-middle text-[11px] font-medium uppercase tracking-wide text-metadata-ink">{meta}</span>
         ) : null}
         {summary ? (
           <span className="mt-1 block text-sm text-slate-600">
@@ -130,7 +130,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 type="search"
                 defaultValue={query}
                 placeholder="Formation, page, publication…"
-                className="h-11 flex-1 rounded-md border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-400"
+                className="h-11 flex-1 rounded-md border border-slate-300 bg-white px-4 text-sm text-slate-900 placeholder:text-slate-500"
               />
               <button
                 type="submit"
