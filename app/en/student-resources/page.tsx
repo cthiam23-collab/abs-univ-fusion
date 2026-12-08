@@ -72,11 +72,11 @@ export default function StudentResourcesPage() {
               <CardDescription>{resource.description}</CardDescription>
             </CardHeader>
             <CardContent className="mt-auto">
-              <Link href={resource.link} aria-label={`Learn More : ${resource.title}`}>
-                <Button variant="outline" className="w-full">
+              <Button asChild variant="outline" className="w-full">
+                <Link href={resource.link} aria-label={`Learn More : ${resource.title}`}>
                   Learn More
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -150,9 +150,9 @@ export default function StudentResourcesPage() {
           Our Student Services team is here to assist you. Don't hesitate to reach out if you have any questions or need
           support.
         </p>
-        <Link href="/contact">
-          <Button>Contact Student Services</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/contact">Contact Student Services</Link>
+        </Button>
       </div>
     </div>
   )

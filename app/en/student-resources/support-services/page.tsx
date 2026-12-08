@@ -32,9 +32,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               Support in organising your studies and succeeding in your programme.
             </CardDescription>
-            <Link href="/student-resources/academic-advising">
-              <Button className="mt-4">Learn more</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/academic-advising" aria-label="Learn more : Academic monitoring">Learn more</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -52,9 +52,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               A team available to listen to you and guide you in case of personal or academic difficulties.
             </CardDescription>
-            <Link href="/student-resources/counseling">
-              <Button className="mt-4">Learn more</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/counseling" aria-label="Learn more : Listening and support">Learn more</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -72,9 +72,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               Support in building your career plan, in line with your academic school.
             </CardDescription>
-            <Link href="/career-services">
-              <Button className="mt-4">Learn more</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/career-services" aria-label="Learn more : Career guidance">Learn more</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

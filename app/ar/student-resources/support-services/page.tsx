@@ -32,9 +32,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               مرافقة في تنظيم دراستكم ونجاح مسار تكوينكم.
             </CardDescription>
-            <Link href="/student-resources/academic-advising" aria-label="اعرف المزيد : التتبّع الأكاديمي">
-              <Button className="mt-4">اعرف المزيد</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/academic-advising" aria-label="اعرف المزيد : التتبّع الأكاديمي">اعرف المزيد</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -52,9 +52,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               فريق متاح ليُصغي إليكم ويوجّهكم عند الصعوبات الشخصية أو الأكاديمية.
             </CardDescription>
-            <Link href="/student-resources/counseling" aria-label="اعرف المزيد : الإصغاء والمرافقة">
-              <Button className="mt-4">اعرف المزيد</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/counseling" aria-label="اعرف المزيد : الإصغاء والمرافقة">اعرف المزيد</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -72,9 +72,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               دعم في بناء مشروعكم المهني، بالانسجام مع قطب تكوينكم.
             </CardDescription>
-            <Link href="/career-services" aria-label="اعرف المزيد : التوجّه المهني">
-              <Button className="mt-4">اعرف المزيد</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/career-services" aria-label="اعرف المزيد : التوجّه المهني">اعرف المزيد</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

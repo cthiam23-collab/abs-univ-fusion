@@ -44,9 +44,9 @@ export default function AlumniNetworkingPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4">{opportunity.description}</p>
-              <Link href={opportunity.link} aria-label={`${t("exploreMore")} : ${opportunity.title}`}>
-                <Button>{t("exploreMore")}</Button>
-              </Link>
+              <Button asChild>
+                <Link href={opportunity.link} aria-label={`${t("exploreMore")} : ${opportunity.title}`}>{t("exploreMore")}</Link>
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -55,9 +55,9 @@ export default function AlumniNetworkingPage() {
       <div className="mt-12">
         <h2 className="text-2xl font-bold mb-4">{t("upcomingNetworkingEvents")}</h2>
         <p className="mb-4">{t("upcomingNetworkingEventsDesc")}</p>
-        <Link href="/alumni/events">
-          <Button>{t("viewEvents")}</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/alumni/events">{t("viewEvents")}</Link>
+        </Button>
       </div>
     </div>
   )
