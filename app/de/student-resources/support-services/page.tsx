@@ -32,9 +32,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               Eine Begleitung bei der Organisation Ihres Studiums und beim Gelingen Ihres Studienwegs.
             </CardDescription>
-            <Link href="/student-resources/academic-advising" aria-label="Mehr erfahren : Akademische Begleitung">
-              <Button className="mt-4">Mehr erfahren</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/academic-advising" aria-label="Mehr erfahren : Akademische Begleitung">Mehr erfahren</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -53,9 +53,9 @@ export default function StudentSupportServicesPage() {
               Ein Team, das für Sie da ist, um zuzuhören und Sie bei persönlichen oder akademischen Schwierigkeiten
               zu orientieren.
             </CardDescription>
-            <Link href="/student-resources/counseling" aria-label="Mehr erfahren : Zuhören und Begleitung">
-              <Button className="mt-4">Mehr erfahren</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/student-resources/counseling" aria-label="Mehr erfahren : Zuhören und Begleitung">Mehr erfahren</Link>
+            </Button>
           </CardContent>
         </Card>
         <Card>
@@ -73,9 +73,9 @@ export default function StudentSupportServicesPage() {
             <CardDescription>
               Eine Unterstützung beim Aufbau Ihres beruflichen Projekts, im Einklang mit Ihrem Ausbildungsbereich.
             </CardDescription>
-            <Link href="/career-services" aria-label="Mehr erfahren : Berufsorientierung">
-              <Button className="mt-4">Mehr erfahren</Button>
-            </Link>
+            <Button asChild className="mt-4">
+              <Link href="/career-services" aria-label="Mehr erfahren : Berufsorientierung">Mehr erfahren</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>

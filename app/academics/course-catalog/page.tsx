@@ -317,6 +317,7 @@ export default function CourseCatalogPage() {
                 <div className="flex flex-wrap items-center gap-4">
                   <Link
                     href={f.lien}
+                    aria-label={`Voir la fiche complète de la filière : ${f.label}`}
                     className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900"
                   >
                     Voir la fiche complète de la filière <ArrowRight className="h-4 w-4" />
@@ -366,20 +367,20 @@ export default function CourseCatalogPage() {
             vérifier les parcours ouverts, les maquettes et les conditions d&apos;admission.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/academics/programs">
-              <Button size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg">
+            <Button asChild size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg">
+              <Link href="/academics/programs">
                 Voir les programmes <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/contact">
                 Demander des informations
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

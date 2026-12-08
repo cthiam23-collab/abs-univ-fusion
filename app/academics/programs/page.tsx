@@ -228,23 +228,23 @@ export default function AcademicProgramsPage() {
             ouvertes.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="#formations">
-              <Button
+            <Button asChild
                 size="lg"
                 className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="#formations">
                 Explorer les formations <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/admissions">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/admissions">
                 Conditions d&apos;admission
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -326,11 +326,11 @@ export default function AcademicProgramsPage() {
                           </Link>
                           ).
                         </p>
-                        <Link href={f.link}>
-                          <Button className="bg-blue-700 hover:bg-blue-900 text-white">
+                        <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                          <Link href={f.link} aria-label={`Découvrir la filière : ${f.title}`}>
                             Découvrir la filière <ArrowRight className="ml-2 h-4 w-4" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </CardContent>
                     </div>
                   </Card>
@@ -416,11 +416,11 @@ export default function AcademicProgramsPage() {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <Link href="/apply">
-              <Button size="lg" className="bg-blue-700 hover:bg-blue-900 text-white px-8 py-3 text-lg">
+            <Button asChild size="lg" className="bg-blue-700 hover:bg-blue-900 text-white px-8 py-3 text-lg">
+              <Link href="/apply">
                 Déposer ma candidature <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -435,23 +435,23 @@ export default function AcademicProgramsPage() {
             disponibles.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/academics/course-catalog">
-              <Button
+            <Button asChild
                 size="lg"
                 className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/academics/course-catalog">
                 Catalogue des cours
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/contact">
                 Nous contacter
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

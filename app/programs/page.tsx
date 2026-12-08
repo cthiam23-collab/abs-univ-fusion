@@ -134,7 +134,11 @@ export default function ProgramsPage() {
                 <Badge variant="secondary">Licence — 3 ans · 6 semestres · 180 crédits</Badge>
               </div>
               <div className="mt-auto flex items-center justify-between">
-                <Link href={f.link} className="text-primary hover:underline font-medium">
+                <Link
+                  href={f.link}
+                  aria-label={`Découvrir la filière : ${f.title}`}
+                  className="text-primary hover:underline font-medium"
+                >
                   Découvrir la filière
                 </Link>
                 <Link href={f.link} aria-label={f.title}>
@@ -154,11 +158,11 @@ export default function ProgramsPage() {
           Direction avant affichage comme admissions ouvertes. Chaque fiche de Master précise le diplôme
           délivré, les prérequis, la durée, la maquette, les frais et les conditions de candidature.
         </p>
-        <Link href="/programs/masters">
-          <Button className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold">
+        <Button asChild className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold">
+          <Link href="/programs/masters">
             Consulter le catalogue des Masters <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       {/* Garde-fou éditorial */}

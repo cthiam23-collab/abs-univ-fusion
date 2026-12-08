@@ -44,9 +44,9 @@ export default function InternationalPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4">{service.description}</p>
-              <Link href={service.link} aria-label={`${t("learnMore")} : ${service.title}`}>
-                <Button>{t("learnMore")}</Button>
-              </Link>
+              <Button asChild>
+                <Link href={service.link} aria-label={`${t("learnMore")} : ${service.title}`}>{t("learnMore")}</Link>
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -55,9 +55,9 @@ export default function InternationalPage() {
       <div className="mt-12">
         <h2 className="text-2xl font-bold mb-4">{t("globalPartnerships")}</h2>
         <p className="mb-4">{t("globalPartnershipsDesc")}</p>
-        <Link href="/international/partnerships">
-          <Button>{t("explorePartnerships")}</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/international/partnerships">{t("explorePartnerships")}</Link>
+        </Button>
       </div>
     </div>
   )

@@ -84,9 +84,9 @@ export default function EventsPage() {
                 <CardContent>
                   <p className="mb-4">{event.description}</p>
                   {event.link && (
-                    <Link href={event.link} aria-label={`En savoir plus : ${event.title}`}>
-                      <Button>En savoir plus</Button>
-                    </Link>
+                    <Button asChild>
+                      <Link href={event.link} aria-label={`En savoir plus : ${event.title}`}>En savoir plus</Link>
+                    </Button>
                   )}
                 </CardContent>
               </Card>
