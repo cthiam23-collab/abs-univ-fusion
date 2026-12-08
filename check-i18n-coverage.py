@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Reconcile TRANSLATED_PATHS with the pages the locale trees actually contain.
+
+Each of app/en, app/es, app/de, app/ar holds one static page per entry of
+TRANSLATED_PATHS plus the dynamic /programs/masters/[slug] route, so the
+expected file count is len(TRANSLATED_PATHS) + 1. This check proves that, and
+names the exact path when it stops being true, instead of leaving a count to
+be remembered.
+
+stdlib only. Exit codes: 0 in sync, 1 drift, 2 usage error.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+LOCALES = ("en", "es", "de", "ar")
+DYNAMIC_MARKER = "["
+
+
+def repo_root() -> pathlib.Path:
+    here = pathlib.Path(__file__).resolve().parent
+    for candidate in (here, pathlib.Path.cwd()):
+        if (candidate / "lib" / "i18n.ts").is_file():
+            return candidate
+    sys.exit("usage: run from the repository root (lib/i18n.ts not found)")
+
+
+def listed_paths(root: pathlib.Path) -> tuple[list[str], list[str]]:
+    source = (root / "lib" / "i18n.ts").read_text(encoding="utf-8")
+    try:
+        static_block = source.split("TRANSLATED_PATHS: readonly string[] = [", 1)[1].split("]", 1)[0]
+    except IndexError:
+        sys.exit("usage: TRANSLATED_PATHS not found in lib/i18n.ts")
+    static = re.findall(r'"([^"]+)"', static_block)
+
+    prefixes: list[str] = []
+    if "TRANSLATED_DYNAMIC_PREFIXES" in source:
+        dynamic_block = source.split("TRANSLATED_DYNAMIC_PREFIXES: readonly string[] = [", 1)[1].split("]", 1)[0]
+        prefixes = re.findall(r'"([^"]+)"', dynamic_block)
+    return static, prefixes
+
+
+def tree(root: pathlib.Path, locale: str) -> tuple[set[str], set[str]]:
+    base = root / "app" / locale
+    static: set[str] = set()
+    dynamic: set[str] = set()
+    for page in base.rglob("page.tsx"):
+        rel = str(page.parent.relative_to(base)).replace("\\", "/")
+        path = "/" if rel in (".", "") else f"/{rel}"
+        (dynamic if DYNAMIC_MARKER in path else static).add(path)
+    return static, dynamic
+
+
+def main() -> int:
+    root = repo_root()
+    static_listed, dynamic_prefixes = listed_paths(root)
+    listed = set(static_listed)
+    dupes = sorted({p for p in static_listed if static_listed.count(p) > 1})
+
+    problems: list[str] = []
+    if dupes:
+        problems.append(f"TRANSLATED_PATHS repeats: {', '.join(dupes)}")
+    if len(static_listed) != len(listed):
+        problems.append(f"TRANSLATED_PATHS has {len(static_listed)} entries, {len(listed)} unique")
+
+    print(f"TRANSLATED_PATHS: {len(static_listed)} static path(s)")
+    print(f"TRANSLATED_DYNAMIC_PREFIXES: {dynamic_prefixes or 'none'}")
+
+    for locale in LOCALES:
+        if not (root / "app" / locale).is_dir():
+            problems.append(f"app/{locale}: tree missing")
+            continue
+        pages, dynamic_pages = tree(root, locale)
+        missing_entry = sorted(pages - listed)     # page exists, list does not name it
+        stale_entry = sorted(listed - pages)       # list names it, no page exists
+        uncovered_dynamic = [
+            d for d in sorted(dynamic_pages)
+            if not any(d.startswith(prefix) for prefix in dynamic_prefixes)
+        ]
+        total = len(pages) + len(dynamic_pages)
+        status = "OK" if not (missing_entry or stale_entry or uncovered_dynamic) else "DRIFT"
+        print(
+            f"app/{locale}: {total} page.tsx = {len(pages)} static + {len(dynamic_pages)} dynamic"
+            f"  [{status}]"
+            + (f" dynamic routes: {', '.join(sorted(dynamic_pages))}" if dynamic_pages else "")
+        )
+        for path in missing_entry:
+            problems.append(f"app/{locale}{path}: page exists but is absent from TRANSLATED_PATHS")
+        for path in stale_entry:
+            problems.append(f"app/{locale}{path}: listed in TRANSLATED_PATHS but no page.tsx")
+        for path in uncovered_dynamic:
+            problems.append(f"app/{locale}{path}: dynamic route not covered by TRANSLATED_DYNAMIC_PREFIXES")
+
+    if problems:
+        print("\nFAIL")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
+
+    print("\nOK: every locale tree matches TRANSLATED_PATHS plus its dynamic route(s).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
