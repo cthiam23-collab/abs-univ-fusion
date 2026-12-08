@@ -41,3 +41,8 @@ out/
 *.tsbuildinfo
 # Local browser/session cookie jars: credentials, never versioned (AGENTS.md)
 cookies.txt
+# Scratch probes and dumps from manual checks (never committed)
+.sm.xml
+sitemap-live.xml
+tmp-*.txt
+abs-univ-fusion-test-*
