@@ -183,6 +183,27 @@ const steps = [
 export default function AcademicProgramsPage() {
   return (
     <div className="flex flex-col min-h-screen">
+      {/* Structured data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "itemListElement": filieres.map((f) => ({
+              "@type": "Course",
+              "name": f.title,
+              "description": f.intro,
+              "provider": {
+                "@type": "CollegeOrUniversity",
+                "name": "ABS International Business School",
+                "sameAs": "https://www.abs-univ.com",
+              },
+            })),
+          }),
+        }}
+      />
+
       {/* Hero */}
       <section className="relative h-[55vh] flex items-center justify-center text-white">
         <Image
@@ -271,6 +292,10 @@ export default function AcademicProgramsPage() {
                       <span className="absolute top-4 left-4 rounded-full bg-blue-900/90 text-white text-xs font-semibold px-3 py-1">
                         {f.duration}
                       </span>
+                      <p className="absolute bottom-3 right-3 text-xs text-white/80 max-w-[160px] leading-tight">
+                        Pour les débouchés académiques et professionnels de chaque filière, voir la page
+                        correspondante.
+                      </p>
                     </div>
                     <div className="md:w-3/5">
                       <CardHeader>
