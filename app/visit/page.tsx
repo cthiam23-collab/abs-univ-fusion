@@ -226,21 +226,21 @@ export default function VisitPage() {
             qui vous convient.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/campus-tour">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50">
+              <Link href="/campus-tour">
                 Réserver une visite guidée
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white/40 bg-transparent text-white hover:bg-white/10"
               >
+              <Link href="/contact">
                 Nous contacter
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

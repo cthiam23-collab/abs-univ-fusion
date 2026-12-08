@@ -119,12 +119,12 @@ export default function FaqPage() {
               Sehen Sie sich die Kontaktseite für die offiziellen Kontaktdaten an oder nutzen Sie das Formular
               „Rückkontakt wünschen“: Das Verwaltungsteam antwortet Ihnen schnellstmöglich.
             </p>
-            <Link href="/contact">
-              <Button className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/contact">
                 ABS kontaktieren
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

@@ -90,9 +90,9 @@ export default function CareerServicesPage() {
                 <li>Hinweise zum Networking und zur Kontaktaufnahme</li>
                 <li>Ansätze für die Studienfortsetzung, vom Licence (Bachelorabschluss) bis zum Master</li>
               </ul>
-              <Link href="/career-services">
-                <Button className="mt-4">Zu den Ressourcen</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services">Zu den Ressourcen</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -107,9 +107,9 @@ export default function CareerServicesPage() {
                 Jährliches Karriereforum, Konferenzen mit Fachleuten und Begegnungen nach Branchen: Die Termine
                 werden angekündigt, sobald die Veranstaltungen offiziell geplant sind.
               </p>
-              <Link href="/career-services/events">
-                <Button className="mt-4">Karriereveranstaltungen ansehen</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services/events">Karriereveranstaltungen ansehen</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -131,9 +131,9 @@ export default function CareerServicesPage() {
                 <li>Studierende im Rahmen der Personalgewinnung treffen</li>
                 <li>Über Studierendenprojekte austauschen, gemäß den Studienplänen</li>
               </ul>
-              <Link href="/employers/recruit">
-                <Button>Talente der ABS gewinnen</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/employers/recruit">Talente der ABS gewinnen</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -157,9 +157,9 @@ export default function CareerServicesPage() {
               <p className="text-sm text-muted-foreground">
                 Kontaktieren Sie die Verwaltung, um die derzeit für Absolventen geöffneten Services zu erfahren.
               </p>
-              <Link href="/alumni/career-services">
-                <Button>Services für Absolventen entdecken</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/alumni/career-services">Services für Absolventen entdecken</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -171,9 +171,9 @@ export default function CareerServicesPage() {
           Das Team für Berufseinstieg ist für Sie da. Fordern Sie ein Gespräch an, um Ihre Ziele zu besprechen und
           persönliche Ratschläge zu erhalten.
         </p>
-        <Link href="/contact">
-          <Button variant="default">Ein Gespräch anfragen</Button>
-        </Link>
+        <Button asChild variant="default">
+          <Link href="/contact">Ein Gespräch anfragen</Link>
+        </Button>
       </div>
     </div>
   )

@@ -135,12 +135,12 @@ export default function PartnershipsPage() {
                 ومجال نشاطكم وشكل التعاون المتصور. وستدرس الفريق مقترحكم ويعود إليكم وفق الإمكانات
                 وأولويات المؤسسة.
               </p>
-              <Link href="/contact">
-                <Button size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+              <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+                <Link href="/contact">
                   اقترح شراكة
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

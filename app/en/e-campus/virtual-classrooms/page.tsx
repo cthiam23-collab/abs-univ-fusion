@@ -112,9 +112,9 @@ export default function VirtualClassroomsPage() {
           Having a technical problem with the virtual classrooms? Contact the administration to be directed to the
           appropriate support.
         </p>
-        <Link href="/e-campus/support">
-          <Button size="lg">Get technical support</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/e-campus/support">Get technical support</Link>
+        </Button>
       </section>
     </div>
   )

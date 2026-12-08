@@ -79,9 +79,9 @@ export default function LibraryPage() {
       <section>
         <h2 className="text-2xl font-semibold mb-4">Visit the Library</h2>
         <p className="mb-4">Explore our resources and get support for your academic needs.</p>
-        <Link href="/resources/library/visit">
-          <Button size="lg">Plan Your Visit</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/resources/library/visit">Plan Your Visit</Link>
+        </Button>
       </section>
     </div>
   )

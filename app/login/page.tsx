@@ -127,9 +127,9 @@ export default function LoginPage() {
             </Link>
           </div>
         </form>
-        <Link href="/" className="mt-4 block">
-          <Button className="w-full">Retour à l&apos;accueil</Button>
-        </Link>
+        <Button asChild className="w-full">
+          <Link href="/" className="mt-4 block">Retour à l&apos;accueil</Link>
+        </Button>
       </div>
     </div>
   )

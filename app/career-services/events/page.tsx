@@ -36,9 +36,9 @@ export default function CareerEventsPage() {
               Un temps de rencontre entre étudiants et entreprises de différents secteurs, au service de l'insertion
               professionnelle.
             </p>
-            <Link href="/events/annual-career-fair">
-              <Button>En savoir plus sur le forum annuel des carrières</Button>
-            </Link>
+            <Button asChild>
+              <Link href="/events/annual-career-fair">En savoir plus sur le forum annuel des carrières</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -88,9 +88,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">Construire un CV et une lettre de motivation clairs et convaincants.</p>
-            <Link href="/career-services/resume-workshop">
-              <Button variant="outline">Voir les ateliers CV</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/resume-workshop">Voir les ateliers CV</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -100,9 +100,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">S'entraîner à présenter son parcours et à répondre avec assurance.</p>
-            <Link href="/career-services/counseling">
-              <Button variant="outline">Voir le conseil en orientation</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/counseling">Voir le conseil en orientation</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -122,14 +122,14 @@ export default function CareerEventsPage() {
         Vous souhaitez accueillir un événement, intervenir comme professionnel ou proposer une thématique ? Contactez
         l'administration : nous serons heureux d'échanger avec vous.
       </p>
-      <Link href="/contact">
-        <Button>Nous contacter</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/contact">Nous contacter</Link>
+      </Button>
 
       <div className="mt-12">
-        <Link href="/career-services">
-          <Button variant="outline">Retour aux services carrières</Button>
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/career-services">Retour aux services carrières</Link>
+        </Button>
       </div>
     </div>
   )

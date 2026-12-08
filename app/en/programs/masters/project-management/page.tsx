@@ -190,19 +190,19 @@ export default function ProjectManagementPage() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link href="/contact">
-              <Button size="lg">Request information</Button>
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/contact">Request information</Link>
+            </Button>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
               <Button size="lg" variant="outline">
                 <MessageCircle className="size-4 mr-2" /> WhatsApp
               </Button>
             </a>
-            <Link href="/apply">
-              <Button size="lg" variant="secondary">
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/apply">
                 Apply now
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

@@ -330,20 +330,20 @@ export default async function MasterProgramPage({
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <Link href="/es/admissions/graduate/apply">
-                <Button size="lg" className="bg-cyan-600 hover:bg-cyan-500 text-white w-full sm:w-auto">
+              <Button asChild size="lg" className="bg-cyan-600 hover:bg-cyan-500 text-white w-full sm:w-auto">
+                <Link href="/es/admissions/graduate/apply">
                   Candidatarse en línea
-                </Button>
-              </Link>
-              <Link href="/es/contact">
-                <Button
+                </Link>
+              </Button>
+              <Button asChild
                   size="lg"
                   variant="outline"
                   className="border-cyan-400 text-cyan-100 hover:bg-cyan-950 hover:text-white w-full sm:w-auto"
                 >
+                <Link href="/es/contact">
                   Solicitar información
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

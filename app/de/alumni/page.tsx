@@ -123,16 +123,16 @@ export default function AlumniPage() {
                 des Netzwerks.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/alumni/networking">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/alumni/networking">
                     Dem Netzwerk beitreten
-                  </Button>
-                </Link>
-                <Link href="/alumni/career-services">
-                  <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  <Link href="/alumni/career-services">
                     Services für Ehemalige
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -213,11 +213,11 @@ export default function AlumniPage() {
                       ist die ABS-Tradition — jeder hat empfangen, jeder gibt.
                     </p>
                   </div>
-                  <Link href="/alumni/networking">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                    <Link href="/alumni/networking">
                       Mein Mentoring anbieten
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -260,9 +260,9 @@ export default function AlumniPage() {
                   <strong>Sie sind Absolventin oder Absolvent der ABS?</strong> Teilen Sie Ihren Werdegang
                   mit der Community: Ihre Geschichte kann die kommenden Jahrgänge zum gleichen Erfolg führen.
                 </p>
-                <Link href="/alumni/networking">
-                  <Button className="mt-4 bg-blue-700 hover:bg-blue-900">Mein Zeugnis senden</Button>
-                </Link>
+                <Button asChild className="mt-4 bg-blue-700 hover:bg-blue-900">
+                  <Link href="/alumni/networking">Mein Zeugnis senden</Link>
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>
@@ -315,14 +315,14 @@ export default function AlumniPage() {
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-4 mt-8">
-                  <Link href="/alumni/networking">
-                    <Button className="bg-blue-700 hover:bg-blue-900">Dem Netzwerk beitreten</Button>
-                  </Link>
-                  <Link href="/events">
-                    <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                    <Link href="/alumni/networking">Dem Netzwerk beitreten</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Link href="/events">
                       Veranstaltungen ansehen
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
               <div className="space-y-6">
@@ -351,11 +351,11 @@ export default function AlumniPage() {
                       <Mail className="h-4 w-4 text-cyan-600 shrink-0" />
                       {ORGANIZATION.contact.email}
                     </p>
-                    <Link href="/contact">
-                      <Button variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/contact">
                         Uns schreiben
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -374,16 +374,16 @@ export default function AlumniPage() {
             lassen Sie den Einfluss der ABS in Afrika und darüber hinaus — gemeinsam — wachsen.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/alumni/networking">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/alumni/networking">
                 Im Netzwerk registrieren
-              </Button>
-            </Link>
-            <Link href="/gallery">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/gallery">
                 Das Campusleben ansehen
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

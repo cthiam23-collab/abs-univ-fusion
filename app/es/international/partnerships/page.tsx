@@ -138,12 +138,12 @@ export default function PartnershipsPage() {
                 forma de colaboración prevista. El equipo estudiará su propuesta y
                 se pondrá en contacto con usted según las posibilidades y las prioridades de la institución.
               </p>
-              <Link href="/contact">
-                <Button size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+              <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+                <Link href="/contact">
                   Proponer una colaboración
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

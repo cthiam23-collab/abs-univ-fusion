@@ -146,16 +146,16 @@ export default function InternationalStudentsPage() {
                 de prédilection est l&apos;intégration et l&apos;unité africaine.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/apply/international">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/apply/international">
                     Candidater en ligne
-                  </Button>
-                </Link>
-                <Link href="/contact/international-admissions">
-                  <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  <Link href="/contact/international-admissions">
                     Poser une question
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -214,16 +214,16 @@ export default function InternationalStudentsPage() {
                       internationaux, poursuite d&apos;études à l&apos;étranger.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                      <Link href="/international/partnerships">
-                        <Button variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                      <Button asChild variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                        <Link href="/international/partnerships">
                           Nos partenariats
-                        </Button>
-                      </Link>
-                      <Link href="/programs/masters">
-                        <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                        </Link>
+                      </Button>
+                      <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                        <Link href="/programs/masters">
                           Nos 16 Masters
-                        </Button>
-                      </Link>
+                        </Link>
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -266,21 +266,21 @@ export default function InternationalStudentsPage() {
                     reconnaissance de diplômes, les passerelles entre universités et les reprises d&apos;études.
                     Apportez vos relevés de notes : nous évaluons vos équivalences.
                   </p>
-                  <Link href="/admissions/international">
-                    <Button className="bg-blue-700 hover:bg-blue-900 shrink-0">Détails des admissions</Button>
-                  </Link>
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900 shrink-0">
+                    <Link href="/admissions/international">Détails des admissions</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
             <div className="flex flex-wrap gap-4">
-              <Link href="/apply/international">
-                <Button className="bg-blue-700 hover:bg-blue-900">Déposer ma candidature</Button>
-              </Link>
-              <Link href="/international">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                <Link href="/apply/international">Déposer ma candidature</Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/international">
                   Pôle international
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -343,11 +343,11 @@ export default function InternationalStudentsPage() {
                         aux démarches de séjour.
                       </li>
                     </ul>
-                    <Link href="/housing">
-                      <Button variant="outline" size="sm" className="mt-4 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-4 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/housing">
                         Infos logement
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -384,14 +384,14 @@ export default function InternationalStudentsPage() {
                   </li>
                 </ul>
                 <div className="flex flex-wrap gap-4">
-                  <Link href="/english-academy">
-                    <Button className="bg-blue-700 hover:bg-blue-900">Découvrir l&apos;English Academy</Button>
-                  </Link>
-                  <Link href="/admissions">
-                    <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                    <Link href="/english-academy">Découvrir l&apos;English Academy</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Link href="/admissions">
                       Admissions ABS
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
               <div className="relative h-80 rounded-xl overflow-hidden shadow-md">
@@ -416,16 +416,16 @@ export default function InternationalStudentsPage() {
             logement et l&apos;installation à Bamako.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mb-8">
-            <Link href="/apply/international">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/apply/international">
                 Candidater maintenant
-              </Button>
-            </Link>
-            <Link href="/contact/international-admissions">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/contact/international-admissions">
                 Contacter les admissions internationales
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-300">
             <span className="flex items-center gap-2">

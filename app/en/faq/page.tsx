@@ -119,12 +119,12 @@ export default function FaqPage() {
               See the Contact page for the official contact details or use the "Get a callback"
               form: the administrative team will reply as soon as possible.
             </p>
-            <Link href="/contact">
-              <Button className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/contact">
                 Contact ABS
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

@@ -138,16 +138,16 @@ export default function LibraryPage() {
                 recherche documentaire.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/library/catalog">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/library/catalog">
                     Rechercher dans le catalogue
-                  </Button>
-                </Link>
-                <Link href="/library/hours">
-                  <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  <Link href="/library/hours">
                     Horaires d&apos;ouverture
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -200,11 +200,11 @@ export default function LibraryPage() {
                       documentation ABS vous suit partout, du campus de Hamdallaye à votre domicile.
                     </p>
                   </div>
-                  <Link href="/resources/library">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                    <Link href="/resources/library">
                       Ressources en ligne
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -237,18 +237,18 @@ export default function LibraryPage() {
               ))}
             </div>
             <div className="flex flex-wrap gap-4">
-              <Link href="/library/catalog">
-                <Button className="bg-blue-700 hover:bg-blue-900">
+              <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                <Link href="/library/catalog">
                   <Search className="mr-2 h-4 w-4" />
                   Explorer le catalogue
-                </Button>
-              </Link>
-              <Link href="/library/hours">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/library/hours">
                   <Clock className="mr-2 h-4 w-4" />
                   Planifier ma visite
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -284,11 +284,11 @@ export default function LibraryPage() {
                       Les horaires peuvent varier pendant les périodes d&apos;examens, les vacances académiques et les
                       jours fériés maliens. Consultez la page dédiée pour les mises à jour.
                     </p>
-                    <Link href="/library/hours">
-                      <Button variant="outline" size="sm" className="mt-3 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-3 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/library/hours">
                         Horaires détaillés
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -336,11 +336,11 @@ export default function LibraryPage() {
                       <Mail className="h-4 w-4 text-cyan-600 shrink-0" />
                       {ORGANIZATION.contact.email}
                     </p>
-                    <Link href="/contact">
-                      <Button variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/contact">
                         Envoyer une question
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -358,16 +358,16 @@ export default function LibraryPage() {
             partenaire de réussite. Venez la découvrir.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/library/catalog">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/library/catalog">
                 Consulter le catalogue
-              </Button>
-            </Link>
-            <Link href="/campus-tour">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/campus-tour">
                 Visiter le campus
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

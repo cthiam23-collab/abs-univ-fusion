@@ -120,12 +120,12 @@ export default function FaqPage() {
               اطلعوا على صفحة الاتصال للمعطيات الرسمية أو استخدموا استمارة «ليتم الاتصال بك»:
               سيجيبكم الفريق الإداري في أقرب الآجال.
             </p>
-            <Link href="/contact">
-              <Button className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/contact">
                 الاتصال بـ ABS
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

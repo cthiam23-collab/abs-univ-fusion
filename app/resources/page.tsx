@@ -82,9 +82,9 @@ export default function ResourcesPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4">{resource.description}</p>
-              <Link href={resource.link}>
-                <Button>Learn More</Button>
-              </Link>
+              <Button asChild>
+                <Link href={resource.link}>Learn More</Link>
+              </Button>
             </CardContent>
           </Card>
         ))}

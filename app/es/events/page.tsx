@@ -85,9 +85,9 @@ export default function EventsPage() {
                 <CardContent>
                   <p className="mb-4">{event.description}</p>
                   {event.link && (
-                    <Link href={event.link}>
-                      <Button>Saber más</Button>
-                    </Link>
+                    <Button asChild>
+                      <Link href={event.link}>Saber más</Link>
+                    </Button>
                   )}
                 </CardContent>
               </Card>

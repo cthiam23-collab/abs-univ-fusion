@@ -91,9 +91,9 @@ export default function LMSPage() {
           هل تواجهون صعوبة مع المنصة؟ تواصلوا مع الإدارة: سوف يوجّهكم الفريق نحو المساعدة المناسبة ويبلّغكم بترتيبات
           الدخول.
         </p>
-        <Link href="/e-campus/lms/support">
-          <Button size="lg">الحصول على مساعدة</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/e-campus/lms/support">الحصول على مساعدة</Link>
+        </Button>
       </section>
     </div>
   )

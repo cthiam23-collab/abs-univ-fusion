@@ -89,9 +89,9 @@ export default function CareerServicesPage() {
                 <li>Conseils de réseautage et de prise de contact</li>
                 <li>Pistes de poursuite d'études, de la Licence au Master</li>
               </ul>
-              <Link href="/career-services">
-                <Button className="mt-4">Accéder aux ressources</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services">Accéder aux ressources</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -106,9 +106,9 @@ export default function CareerServicesPage() {
                 Forum annuel des carrières, conférences avec des professionnels et rencontres par secteur : les dates
                 sont annoncées lorsque les événements sont officiellement programmés.
               </p>
-              <Link href="/career-services/events">
-                <Button className="mt-4">Voir les événements carrières</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services/events">Voir les événements carrières</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -130,9 +130,9 @@ export default function CareerServicesPage() {
                 <li>Rencontrer les étudiants dans le cadre du recrutement</li>
                 <li>Échanger sur les projets étudiants, selon les maquettes de formation</li>
               </ul>
-              <Link href="/employers/recruit">
-                <Button>Recruter les talents de l'ABS</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/employers/recruit">Recruter les talents de l'ABS</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -156,9 +156,9 @@ export default function CareerServicesPage() {
               <p className="text-sm text-muted-foreground">
                 Contactez l'administration pour connaître les services actuellement ouverts aux diplômés.
               </p>
-              <Link href="/alumni/career-services">
-                <Button>Explorer les services aux diplômés</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/alumni/career-services">Explorer les services aux diplômés</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -170,9 +170,9 @@ export default function CareerServicesPage() {
           L'équipe chargée de l'insertion professionnelle est là pour vous aider. Demandez un entretien pour discuter
           de vos objectifs et recevoir des conseils personnalisés.
         </p>
-        <Link href="/contact">
-          <Button variant="default">Demander un entretien</Button>
-        </Link>
+        <Button asChild variant="default">
+          <Link href="/contact">Demander un entretien</Link>
+        </Button>
       </div>
     </div>
   )

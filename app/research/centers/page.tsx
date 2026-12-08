@@ -49,20 +49,20 @@ export default function ResearchCentersPage() {
             secteur clé de l'économie malienne et ouest-africaine, du mobile money à l'or et à la bauxite.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/collaborate">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/collaborate">
                 Collaborer avec un centre <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/research/publications">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/research/publications">
                 Nos publications
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -136,11 +136,11 @@ export default function ResearchCentersPage() {
                                 </li>
                               ))}
                             </ul>
-                            <Link href="/research/collaborate">
-                              <Button variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                            <Button asChild variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                              <Link href="/research/collaborate">
                                 Travailler avec ce centre <ArrowRight className="ml-2 h-4 w-4" />
-                              </Button>
-                            </Link>
+                              </Link>
+                            </Button>
                           </CardContent>
                         </div>
                       </Card>
@@ -178,16 +178,16 @@ export default function ResearchCentersPage() {
               professionnelles dans les secteurs qui recrutent au Mali.
             </p>
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Link href="/programs/masters">
-                <Button className="bg-blue-900 text-white hover:bg-blue-700">
+              <Button asChild className="bg-blue-900 text-white hover:bg-blue-700">
+                <Link href="/programs/masters">
                   Nos masters adossés aux centres <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/career-services">
-                <Button variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                <Link href="/career-services">
                   Débouchés & carrière <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -202,20 +202,20 @@ export default function ResearchCentersPage() {
             demande de collaboration, d'expertise ou d'étude commanditée.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/collaborate">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/collaborate">
                 Proposer une collaboration
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/contact">
                 Nous contacter
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="mt-8 flex flex-col items-center justify-center gap-2 text-sm text-slate-300 sm:flex-row sm:gap-6">
             <span className="inline-flex items-center gap-2">

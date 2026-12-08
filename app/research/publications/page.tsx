@@ -51,20 +51,20 @@ export default function ResearchPublicationsPage() {
             mines et développement durable, entrepreneuriat, IA appliquée à la gestion, gouvernance et médias.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/collaborate">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/collaborate">
                 Co-publier avec l'ABS <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/research/centers">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/research/centers">
                 Découvrir nos centres
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -112,16 +112,16 @@ export default function ResearchPublicationsPage() {
               institutions du Mali et de l'Afrique de l'Ouest.
             </p>
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Link href="/research/partnerships">
-                <Button variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+              <Button asChild variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                <Link href="/research/partnerships">
                   Nos partenariats de recherche <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/about/faculty-staff">
-                <Button variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                <Link href="/about/faculty-staff">
                   Rencontrer le corps professoral <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
@@ -211,20 +211,20 @@ export default function ResearchPublicationsPage() {
             rejoignez nos équipes. La recherche appliquée se construit à plusieurs.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/collaborate">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/collaborate">
                 <Download className="mr-2 h-4 w-4" /> Proposer une collaboration
-              </Button>
-            </Link>
-            <Link href="/apply">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/apply">
                 Candidater à un master
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <p className="mt-8 text-sm text-slate-400">
             {ORGANIZATION.contact.address.formatted} · {ORGANIZATION.contact.phone} · {ORGANIZATION.contact.email}

@@ -96,11 +96,11 @@ export default function DiningPage() {
             cuisine malienne : bien manger fait partie de la réussite à l&apos;ABS.
           </p>
           <div className="mt-8">
-            <Link href="/campus/map">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/campus/map">
                 Localiser la cafétéria sur le campus
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -137,9 +137,9 @@ export default function DiningPage() {
                 La cafétéria centrale se trouve au cœur du campus de l&apos;ABS, Hamdallaye ACI 2000, Bamako — à
                 quelques pas des amphithéâtres et de la bibliothèque.
               </p>
-              <Link href="/campus/map">
-                <Button className="bg-blue-700 hover:bg-blue-900 text-white">Voir le plan du campus</Button>
-              </Link>
+              <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                <Link href="/campus/map">Voir le plan du campus</Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -204,21 +204,21 @@ export default function DiningPage() {
             le campus lors d&apos;une visite guidée.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/contact">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/contact">
                 Nous contacter
-              </Button>
-            </Link>
-            <Link href="/campus-tour">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/campus-tour">
                 Planifier une visite
-              </Button>
-            </Link>
-            <Link href="/campus-life">
-              <Button size="lg" variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+              <Link href="/campus-life">
                 Retour à la vie de campus
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

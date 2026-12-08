@@ -151,11 +151,11 @@ export default function EventPage({ params }: { params: { id: string } }) {
                 <p>
                   <strong>Category:</strong> {event.category}
                 </p>
-                <Link href="/student-life/events">
-                  <Button variant="link" className="p-0">
+                <Button asChild variant="link" className="p-0">
+                  <Link href="/student-life/events">
                     View All Events
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

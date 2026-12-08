@@ -135,11 +135,11 @@ export default function MastersProgramsPage() {
               </CardHeader>
               <CardContent className="flex flex-col gap-4 flex-1">
                 <p className="text-muted-foreground text-sm flex-1">{master.description}</p>
-                <Link href={master.href!}>
-                  <Button variant="secondary" className="w-full">
+                <Button asChild variant="secondary" className="w-full">
+                  <Link href={master.href!}>
                     Studiengang entdecken
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           ))}
@@ -165,11 +165,11 @@ export default function MastersProgramsPage() {
             <CardContent className="flex flex-col gap-4 flex-1">
               <CardDescription className="flex-1">{master.description}</CardDescription>
               {master.href ? (
-                <Link href={master.href}>
-                  <Button variant="secondary" size="sm" className="w-full">
+                <Button asChild variant="secondary" size="sm" className="w-full">
+                  <Link href={master.href}>
                     Steckbrief des Studiengangs ansehen
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               ) : (
                 <p className="text-xs text-muted-foreground italic">
                   Studiengang wird derzeit bestätigt — bitte kontaktieren Sie die Verwaltung.
@@ -259,14 +259,14 @@ export default function MastersProgramsPage() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link href="/contact">
-              <Button size="lg">Informationen anfordern</Button>
-            </Link>
-            <Link href="/apply">
-              <Button size="lg" variant="outline">
+            <Button asChild size="lg">
+              <Link href="/contact">Informationen anfordern</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/apply">
                 Bewerben
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

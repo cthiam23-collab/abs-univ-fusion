@@ -206,23 +206,23 @@ export default function AcademicProgramsPage() {
             مساراته قبل إعلانها كقبولات مفتوحة.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="#formations">
-              <Button
+            <Button asChild
                 size="lg"
                 className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="#formations">
                 استكشف البرامج التكوينية <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/admissions">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/admissions">
                 شروط القبول
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -299,11 +299,11 @@ export default function AcademicProgramsPage() {
                           </Link>
                           ).
                         </p>
-                        <Link href={f.link}>
-                          <Button className="bg-blue-700 hover:bg-blue-900 text-white">
+                        <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                          <Link href={f.link}>
                             اكتشف الفرع <ArrowRight className="ml-2 h-4 w-4" />
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       </CardContent>
                     </div>
                   </Card>
@@ -388,11 +388,11 @@ export default function AcademicProgramsPage() {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <Link href="/apply">
-              <Button size="lg" className="bg-blue-700 hover:bg-blue-900 text-white px-8 py-3 text-lg">
+            <Button asChild size="lg" className="bg-blue-700 hover:bg-blue-900 text-white px-8 py-3 text-lg">
+              <Link href="/apply">
                 تقديم ملف ترشّحي <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -406,23 +406,23 @@ export default function AcademicProgramsPage() {
             الشروط والوثائق المطلوبة والأماكن المتاحة.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/academics/course-catalog">
-              <Button
+            <Button asChild
                 size="lg"
                 className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/academics/course-catalog">
                 كتالوغ المواد
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/contact">
                 اتصل بنا
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

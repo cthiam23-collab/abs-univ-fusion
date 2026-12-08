@@ -90,9 +90,9 @@ export default function CareerServicesPage() {
                 <li>Networking and outreach advice</li>
                 <li>Further study options, from the Licence to the Master</li>
               </ul>
-              <Link href="/career-services">
-                <Button className="mt-4">Access the resources</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services">Access the resources</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -107,9 +107,9 @@ export default function CareerServicesPage() {
                 Annual career fair, conferences with professionals and sector meetings: dates are announced once the
                 events are officially scheduled.
               </p>
-              <Link href="/career-services/events">
-                <Button className="mt-4">View career events</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services/events">View career events</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -131,9 +131,9 @@ export default function CareerServicesPage() {
                 <li>Meet students as part of your recruitment</li>
                 <li>Discuss student projects, in line with the programme frameworks</li>
               </ul>
-              <Link href="/employers/recruit">
-                <Button>Recruit ABS talent</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/employers/recruit">Recruit ABS talent</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -157,9 +157,9 @@ export default function CareerServicesPage() {
               <p className="text-sm text-muted-foreground">
                 Contact the administration to find out which services are currently open to graduates.
               </p>
-              <Link href="/alumni/career-services">
-                <Button>Explore graduate services</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/alumni/career-services">Explore graduate services</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -171,9 +171,9 @@ export default function CareerServicesPage() {
           The employability team is here to help you. Request a meeting to discuss your goals and receive personalised
           advice.
         </p>
-        <Link href="/contact">
-          <Button variant="default">Request a meeting</Button>
-        </Link>
+        <Button asChild variant="default">
+          <Link href="/contact">Request a meeting</Link>
+        </Button>
       </div>
     </div>
   )

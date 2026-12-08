@@ -97,17 +97,17 @@ export default function NewsPage() {
               les premières publications.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-4">
-              <Link href="/admissions">
-                <Button className="bg-blue-700 text-white hover:bg-blue-900">
+              <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+                <Link href="/admissions">
                   Explorer les admissions
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/contact">
                   Nous contacter
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

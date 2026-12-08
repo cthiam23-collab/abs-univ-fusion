@@ -546,11 +546,11 @@ export default function GeologicalCivilMiningEngineeringPage() {
             calendar and the places available.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/contact">
-              <Button size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/contact">
                 Request information
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
               <Button
                 size="lg"
@@ -560,15 +560,15 @@ export default function GeologicalCivilMiningEngineeringPage() {
                 <Phone className="mr-2 h-4 w-4" /> Contact ABS on WhatsApp
               </Button>
             </a>
-            <Link href="/apply">
-              <Button
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
+              <Link href="/apply">
                 Apply now
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <p className="mt-8 text-sm text-slate-300 flex flex-col sm:flex-row items-center justify-center gap-4">
             <span className="inline-flex items-center gap-1">

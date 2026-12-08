@@ -172,20 +172,20 @@ export default function CareerServicesPage() {
                 everything is designed so that every student leaves ABS with a career, not just a degree.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/career-services/job-board">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/career-services/job-board">
                     Browse the job board
-                  </Button>
-                </Link>
-                <Link href="/career-services/counseling">
-                  <Button
+                  </Link>
+                </Button>
+                <Button asChild
                     size="lg"
                     variant="outline"
                     className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900"
                   >
+                  <Link href="/career-services/counseling">
                     Book an appointment
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -249,14 +249,14 @@ export default function CareerServicesPage() {
               </div>
             </div>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/career-services/counseling">
-                <Button className="bg-blue-700 hover:bg-blue-900">Discover one-on-one counselling</Button>
-              </Link>
-              <Link href="/student-resources/career-services">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                <Link href="/career-services/counseling">Discover one-on-one counselling</Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/student-resources/career-services">
                   Student resources
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -293,27 +293,27 @@ export default function CareerServicesPage() {
                     Academic internships, professional contracts, freelance assignments: browse the listings, upload
                     your CV and track your applications.
                   </p>
-                  <Link href="/career-services/job-board">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold w-full">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold w-full">
+                    <Link href="/career-services/job-board">
                       Go to the job board
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             </div>
             <div className="flex flex-wrap gap-4">
-              <Link href="/career-services/global-careers">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/career-services/global-careers">
                   <Globe className="mr-2 h-4 w-4" />
                   International careers
-                </Button>
-              </Link>
-              <Link href="/career-services/events">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/career-services/events">
                   <Users className="mr-2 h-4 w-4" />
                   Career events
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -339,11 +339,11 @@ export default function CareerServicesPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">{w.description}</p>
-                    <Link href={w.href}>
-                      <Button variant="outline" size="sm" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href={w.href}>
                         {w.cta}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -356,9 +356,9 @@ export default function CareerServicesPage() {
                     <strong>ABS tip:</strong> take part in at least one workshop per semester and one company event
                     per year. That is the rhythm followed by the graduates who land jobs fastest.
                   </p>
-                  <Link href="/career-services/resume-workshop">
-                    <Button className="bg-blue-700 hover:bg-blue-900 shrink-0">See the CV workshops</Button>
-                  </Link>
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900 shrink-0">
+                    <Link href="/career-services/resume-workshop">See the CV workshops</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -398,12 +398,12 @@ export default function CareerServicesPage() {
                       Co-design educational projects with the 80% practical dimension of our programmes.
                     </li>
                   </ul>
-                  <Link href="/employers/recruit">
-                    <Button className="bg-blue-700 hover:bg-blue-900">
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                    <Link href="/employers/recruit">
                       <Handshake className="mr-2 h-4 w-4" />
                       Recruitment services
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
               <Card className="bg-blue-950 text-white border-0">
@@ -416,11 +416,11 @@ export default function CareerServicesPage() {
                       regional groups.</li>
                     <li>Values of integrity and African unity, dear to the general management, Mrs Sokhna M. Thiam.</li>
                   </ul>
-                  <Link href="/academics/programs">
-                    <Button variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                  <Button asChild variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                    <Link href="/academics/programs">
                       Our programmes
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             </div>
@@ -439,16 +439,16 @@ export default function CareerServicesPage() {
             internship and job offers right now.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mb-8">
-            <Link href="/career-services/job-board">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/career-services/job-board">
                 See the offers
-              </Button>
-            </Link>
-            <Link href="/employers/recruit">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/employers/recruit">
                 I am an employer
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-300">
             <span className="flex items-center gap-2">

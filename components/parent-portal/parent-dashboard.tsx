@@ -89,9 +89,9 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Number of Children: {parentData.childrenCount}</p>
-          <Link href="/parent/children">
-            <Button className="mt-4 w-full">View Children's Profiles</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/parent/children">View Children's Profiles</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -109,9 +109,9 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
               ? "not available yet — no grades recorded"
               : `${parentData.averageScore}%`}
           </p>
-          <Link href="/parent/academic-progress">
-            <Button className="mt-4 w-full">View Progress</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/parent/academic-progress">View Progress</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -124,9 +124,9 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Outstanding Balance: {formatCurrency(parentData.outstandingBalance)}</p>
-          <Link href="/parent/finance">
-            <Button className="mt-4 w-full">View Financial Details</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/parent/finance">View Financial Details</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -139,9 +139,9 @@ export function ParentDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Unread Messages: {parentData.unreadMessages}</p>
-          <Link href="/parent/messages">
-            <Button className="mt-4 w-full">View Messages</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/parent/messages">View Messages</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>
