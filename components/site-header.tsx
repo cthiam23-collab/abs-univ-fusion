@@ -245,7 +245,6 @@ function DropdownNavItem({
       <button
         type="button"
         className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors group-hover:bg-slate-100 group-hover:text-blue-700"
-        aria-haspopup="true"
       >
         {label}
         <ChevronDown className="size-4 transition-transform group-hover:rotate-180" />
