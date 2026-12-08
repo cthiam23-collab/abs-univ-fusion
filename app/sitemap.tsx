@@ -1,137 +1,137 @@
-import type { MetadataRoute } from "next"
-import fs from "fs"
-import path from "path"
-import { LOCALEalternates, SITE_URL, absoluteUrl } from "@/lib/seo"
-import { isTranslated } from "@/lib/i18n"
-import { DYNAMIC_MASTER_SLUGS } from "@/lib/masters-data"
-import { LEGACY_REDIRECT_PATHS } from "@/lib/legacy-redirects"
+import type { MetadataRoute } from "next";
+import { SITE_URL as BASE_URL } from "@/lib/seo";
+import { LEGACY_REDIRECTS } from "@/lib/legacy-redirects";
+import { DYNAMIC_MASTER_SLUGS } from "@/lib/masters-data";
+import { isTranslated } from "@/lib/i18n";
 
-const BASE_URL = SITE_URL
-
-// Segments exclus du sitemap : pages internes, outils, portails connectés,
-// démonstrateurs de composants et arbres de locales (traités séparément avec hreflang).
-const LEGACY_PATHS = new Set<string>(LEGACY_REDIRECT_PATHS)
-
-const EXCLUDED_SEGMENTS = [
-  "admin",
-  "api",
-  "auth",
-  "components",
-  "en",
-  "es",
-  "de",
-  "ar",
-  "login",
-  "register",
-  "forgot-password",
-  "reset-password",
-  "student-portal",
-  "student",
-  "staff",
-  "parent",
-  "external-partner",
-  "faculty",
-  "dashboard",
-  "dining",
-  "housing",
-]
-
-/**
- * Date de dernière modification réelle d'un fichier, ou undefined s'il est
- * absent : dans ce cas l'entrée n'aura pas de `<lastmod>`, ce que la norme
- * autorise. Mieux vaut pas de date qu'une date inventée : Google apprend à
- * ignorer un `lastmod` qui vaut toujours le jour de la publication.
- */
-function mtimeOf(file: string): Date | undefined {
-  try {
-    return fs.statSync(file).mtime
-  } catch {
-    return undefined
-  }
-}
-
-/** La plus récente des dates des fichiers fournis, en ignorant les absents. */
-function latestMtime(files: string[]): Date | undefined {
-  const times = files
-    .map(mtimeOf)
-    .filter((d): d is Date => d !== undefined)
-    .map((d) => d.getTime())
-  return times.length > 0 ? new Date(Math.max(...times)) : undefined
-}
-
-function walkRoutes(dir: string, base = ""): string[] {
-  let routes: string[] = []
-  let entries: fs.Dirent[]
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true })
-  } catch {
-    return routes
-  }
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue
-    const name = entry.name
-    const segment = base ? `${base}/${name}` : `/${name}`
-    if (name.startsWith("[") || name.startsWith("_") || EXCLUDED_SEGMENTS.includes(name)) continue
-    // Les routes historiques redirigent (308) : elles n'ont pas de contenu à
-    // indexer, et une URL en redirection dans le sitemap ressort dans Search
-    // Console comme « Page avec redirection ». Le sous-arbre reste parcouru,
-    // pour ne pas perdre une éventuelle page réelle placée dessous.
-    if (fs.existsSync(path.join(dir, name, "page.tsx")) && !LEGACY_PATHS.has(segment)) {
-      routes.push(segment === "/" ? "" : segment)
-    }
-    routes = routes.concat(walkRoutes(path.join(dir, name), segment))
-  }
-  return routes
-}
+const CANONICAL_ROUTES = [
+  "/",
+  "/about",
+  "/about/faculty-staff",
+  "/about/gallery",
+  "/about/governance",
+  "/about/history",
+  "/about/mission",
+  "/about/mot-de-la-directrice",
+  "/about/news",
+  "/about/values",
+  "/academics/calendar",
+  "/academics/course-catalog",
+  "/academics/departments",
+  "/academics/pedagogy",
+  "/academics/programs",
+  "/admissions",
+  "/admissions/graduate",
+  "/admissions/graduate/apply",
+  "/admissions/graduate/requirements",
+  "/admissions/international",
+  "/admissions/undergraduate",
+  "/alumni",
+  "/alumni/career-services",
+  "/alumni/networking",
+  "/announcements",
+  "/apply",
+  "/apply/international",
+  "/apply/undergraduate",
+  "/calendar",
+  "/campus",
+  "/campus/map",
+  "/campus-life",
+  "/campus-tour",
+  "/career-services",
+  "/career-services/counseling",
+  "/career-services/employers/recruit",
+  "/career-services/events",
+  "/career-services/resume-workshop",
+  "/contact",
+  "/contact/graduate-admissions",
+  "/contact/international-admissions",
+  "/contact/library",
+  "/cookie-policy",
+  "/cultural-integration",
+  "/e-campus",
+  "/e-campus/it-support",
+  "/e-campus/lms",
+  "/e-campus/virtual-classrooms",
+  "/employers/recruit",
+  "/english-academy",
+  "/events",
+  "/events/annual-career-fair",
+  "/faq",
+  "/financial-aid",
+  "/gallery",
+  "/innovation",
+  "/international",
+  "/international/partnerships",
+  "/international-students",
+  "/library",
+  "/library/contact",
+  "/privacy-policy",
+  "/programs",
+  "/programs/business-administration",
+  "/programs/engineering/computer-science",
+  "/programs/geological-civil-mining-engineering",
+  "/programs/international-relations",
+  "/programs/journalism-communication",
+  "/programs/masters",
+  "/programs/masters/international-business",
+  "/programs/masters/mba",
+  "/programs/masters/project-management",
+  "/programs/masters/project-management/certifications",
+  "/recherche",
+  "/research",
+  "/research/centers",
+  "/research/partnerships",
+  "/research/publications",
+  "/resources",
+  "/resources/career-services",
+  "/resources/library",
+  "/resources/library/visit",
+  "/student-life",
+  "/student-life/athletics",
+  "/student-life/athletics/contact",
+  "/student-life/events",
+  "/student-life/extracurricular-activities",
+  "/student-life/facilities",
+  "/student-life/organizations",
+  "/student-life/support",
+  "/student-resources",
+  "/student-resources/academic-advising",
+  "/student-resources/academic-calendar",
+  "/student-resources/career-services",
+  "/student-resources/career-services/book-consultation",
+  "/student-resources/career-services/events",
+  "/student-resources/career-services/resources",
+  "/student-resources/counseling",
+  "/student-resources/health-services",
+  "/student-resources/library",
+  "/student-resources/library/databases",
+  "/student-resources/support-services",
+  "/terms-of-service",
+  "/visit",
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const appDir = path.join(process.cwd(), "app")
+  const entries: MetadataRoute.Sitemap = [];
 
-  const entries: MetadataRoute.Sitemap = []
-
-  for (const route of ["/", ...walkRoutes(appDir)]) {
-    const url = route === "/" ? BASE_URL : `${BASE_URL}${route}`
-    // Note: lastModified is intentionally omitted for all entries.
-    // Coolify builds from a fresh clone without git history, making file mtimes
-    // unreliable (all equal to the build timestamp). Google handles missing
-    // lastmod gracefully, and a uniform date is worse than none.
-    const entry: MetadataRoute.Sitemap[number] = {
-      url,
-      changeFrequency: "weekly" as const,
-      priority: route === "/" ? 1 : 0.7,
+  for (const route of CANONICAL_ROUTES) {
+    const url = route === "/" ? BASE_URL : `${BASE_URL}${route}`;
+    if (/^\/[^/]+$/.test(route) && Object.hasOwn(LEGACY_REDIRECTS, route)) {
+      continue;
     }
-    // Pages traduites : alternates hreflang vers chaque version linguistique.
-    if (isTranslated(route)) {
-      const languages: Record<string, string> = {}
-      for (const l of LOCALEalternates) {
-        languages[l] = l === "fr" ? absoluteUrl(route) : `${BASE_URL}/${l}${route === "/" ? "" : route}`
-      }
-      languages["x-default"] = absoluteUrl(route)
-      entry.alternates = { languages }
-    }
-    entries.push(entry)
+    entries.push({ url });
   }
 
-  // Fiches Masters dynamiques ([slug]) : ajoutées explicitement avec hreflang,
-  // car walkRoutes exclut les routes dynamiques.
-  // Le gabarit [slug]/page.tsx et les données de lib/masters-data.ts portent le
-  // contenu de ces fiches. Note: lastModified is omitted for the same reason as
-  // regular pages (Coolify clone timestamp vs real git mtimes).
   for (const slug of DYNAMIC_MASTER_SLUGS) {
-    const route = `/programs/masters/${slug}`
-    const languages: Record<string, string> = {}
-    for (const l of LOCALEalternates) {
-      languages[l] = l === "fr" ? absoluteUrl(route) : `${BASE_URL}/${l}${route}`
+    if (!isTranslated(slug)) {
+      continue;
     }
-    languages["x-default"] = absoluteUrl(route)
-    const masterEntry: MetadataRoute.Sitemap[number] = {
-      url: absoluteUrl(route),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-      alternates: { languages },
+    const url = `${BASE_URL}/${slug}`;
+    if (Object.hasOwn(LEGACY_REDIRECTS, slug)) {
+      continue;
     }
-    entries.push(masterEntry)
+    entries.push({ url });
   }
 
-  return entries
+  return entries;
 }

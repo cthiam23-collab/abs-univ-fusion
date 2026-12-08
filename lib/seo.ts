@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { isTranslated } from "@/lib/i18n"
+import manifestLastmod from "@/public/sitemap-lastmod.json" with { type: "json" }
 
 /**
  * Hôte canonique. Le site est servi et indexé sur www.abs-univ.com : l'apex
