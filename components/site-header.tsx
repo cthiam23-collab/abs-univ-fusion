@@ -112,7 +112,7 @@ export function SiteHeader() {
         {/* Menu mobile — <details> natif, fonctionne sans JS. Le panneau est
             ancré au header (positionné) pour occupe toute la largeur. */}
         <details className="xl:hidden" open={mobileOpen} onToggle={(e) => setMobileOpen((e.target as HTMLDetailsElement).open)}>
-          <summary aria-label="Menu de navigation" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+          <summary className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
             {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             <span className="sr-only">{t("nav.menu")}</span>
           </summary>
