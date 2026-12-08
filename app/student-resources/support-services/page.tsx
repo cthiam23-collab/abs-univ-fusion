@@ -32,7 +32,7 @@ export default function StudentSupportServicesPage() {
               Un accompagnement dans l'organisation de vos études et la réussite de votre parcours de formation.
             </CardDescription>
             <Link href="/student-resources/academic-advising">
-              <Button className="mt-4">En savoir plus</Button>
+              <Button className="mt-4">En savoir plus sur le suivi académique</Button>
             </Link>
           </CardContent>
         </Card>
@@ -53,7 +53,7 @@ export default function StudentSupportServicesPage() {
               académiques.
             </CardDescription>
             <Link href="/student-resources/counseling">
-              <Button className="mt-4">En savoir plus</Button>
+              <Button className="mt-4">En savoir plus sur l’écoute et l’accompagnement</Button>
             </Link>
           </CardContent>
         </Card>
@@ -73,7 +73,7 @@ export default function StudentSupportServicesPage() {
               Un appui dans la construction de votre projet professionnel, en cohérence avec votre pôle de formation.
             </CardDescription>
             <Link href="/career-services">
-              <Button className="mt-4">En savoir plus</Button>
+              <Button className="mt-4">En savoir plus sur les services carrières</Button>
             </Link>
           </CardContent>
         </Card>

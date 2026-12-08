@@ -37,7 +37,7 @@ export default function CareerEventsPage() {
               professionnelle.
             </p>
             <Link href="/events/annual-career-fair">
-              <Button>En savoir plus</Button>
+              <Button>En savoir plus sur le forum annuel des carrières</Button>
             </Link>
           </CardContent>
         </Card>
