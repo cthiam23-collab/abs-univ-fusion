@@ -147,6 +147,9 @@ export function SiteSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        // Le nom doit contenir le texte visible, y compris l'indication de
+        // raccourci : « Rechercher » seul échoue label-content-name-mismatch
+        // (WCAG 2.5.3), le <kbd> étant visible même s'il est aria-hidden.
         aria-label={`${t("nav.search")} Ctrl K`}
         aria-keyshortcuts="Control+K"
         title={t("nav.search")}
