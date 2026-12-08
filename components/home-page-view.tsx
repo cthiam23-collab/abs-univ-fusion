@@ -61,8 +61,19 @@ export default function HomePage() {
       {/* Bandeau principal — V3 §3.1 */}
       <section className="relative min-h-[620px] bg-slate-950 text-white">
         <picture>
-          <source media="(max-width: 767px)" srcSet="/images/campus/african-business-school-campus-portrait.jpg" />
-          <img src={heroUrl} alt="Campus de l’ABS — African Business School à Bamako" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/campus/hero-mobile-480.jpg 480w, /images/campus/hero-mobile-768.jpg 768w"
+            sizes="100vw"
+          />
+          <img
+            src={heroUrl}
+            alt="Campus de l’ABS — African Business School à Bamako"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-35"
+          />
         </picture>
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-blue-950/55" />
         <div className="container relative mx-auto flex min-h-[620px] items-center px-6 py-20 lg:px-8">

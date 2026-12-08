@@ -16,5 +16,28 @@ export const metadata: Metadata = buildMetadata({
 })
 
 export default function HomePage() {
-  return <HomeView />
+  return (
+    <>
+      {/* Le héros est l'élément LCP de l'accueil : on le déclare dans le <head>
+          pour qu'il démarre avant que React n'ait rendu le <picture>. Une seule
+          variante est préchargée grâce aux media queries. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/images/campus/african-business-school-campus.jpg"
+        media="(min-width: 768px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/images/campus/hero-mobile-768.jpg"
+        imageSrcSet="/images/campus/hero-mobile-480.jpg 480w, /images/campus/hero-mobile-768.jpg 768w"
+        imageSizes="100vw"
+        media="(max-width: 767px)"
+        fetchPriority="high"
+      />
+      <HomeView />
+    </>
+  )
 }
