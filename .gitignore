@@ -43,8 +43,8 @@ out/
 # Scratch probes and dumps from manual checks (never committed)
 .sm.xml
 sitemap-live.xml
-tmp-git-diff.txt
-abs-univ-fusion-test-*.mjs
+tmp-*.txt
+abs-univ-fusion-test-*
 
 # Local browser cookies: credentials, never versioned (AGENTS.md)
 cookies.txt
