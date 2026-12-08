@@ -44,7 +44,7 @@ export default function InternationalPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4">{service.description}</p>
-              <Link href={service.link}>
+              <Link href={service.link} aria-label={`${t("learnMore")} : ${service.title}`}>
                 <Button>{t("learnMore")}</Button>
               </Link>
             </CardContent>

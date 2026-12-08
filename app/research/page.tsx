@@ -230,9 +230,10 @@ export default function ResearchPage() {
                           <h3 className="text-lg font-semibold text-blue-900 group-hover:text-blue-700">
                             {center.title}
                           </h3>
-                          <span className="mt-auto inline-flex items-center text-sm font-medium text-blue-700">
-                            En savoir plus <ArrowRight className="ml-1 h-4 w-4" />
-                          </span>
+                          <Link href="/research/centers" className="mt-auto inline-flex items-center text-sm font-semibold text-blue-700 hover:text-blue-900" aria-label="En savoir plus sur les centres de recherche de l’ABS"
+                            >
+                            En savoir plus sur les centres de recherche <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+                          </Link>
                         </CardContent>
                       </Card>
                     </Link>

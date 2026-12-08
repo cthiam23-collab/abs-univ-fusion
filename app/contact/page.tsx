@@ -121,7 +121,7 @@ export default function ContactPage() {
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" className="bg-green-500 text-white hover:bg-green-600">
+              <Button size="lg" className="bg-green-700 text-white hover:bg-green-800">
                 <MessageCircle className="mr-2 h-5 w-5" />
                 Écrire sur WhatsApp
               </Button>

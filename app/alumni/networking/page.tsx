@@ -44,7 +44,7 @@ export default function AlumniNetworkingPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4">{opportunity.description}</p>
-              <Link href={opportunity.link}>
+              <Link href={opportunity.link} aria-label={`${t("exploreMore")} : ${opportunity.title}`}>
                 <Button>{t("exploreMore")}</Button>
               </Link>
             </CardContent>

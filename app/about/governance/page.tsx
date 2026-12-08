@@ -338,7 +338,7 @@ export default function GovernancePage() {
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
         <div className="container mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold">En savoir plus</h2>
+          <h2 className="text-3xl font-bold">En savoir plus sur la gouvernance et l’équipe académique</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">
             Découvrez l&apos;identité, la mission et les valeurs de l&apos;institution, ainsi que l&apos;équipe et la
             gouvernance académique.
