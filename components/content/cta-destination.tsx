@@ -1,8 +1,9 @@
-import { cookies } from "next/headers"
+import { headers } from "next/headers"
 import { DetailPage } from "@/components/content/detail-page"
+import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n"
 
-// Contenu du bloc « points forts », traduit selon la langue du visiteur
-// (cookie abs-language, cohérent avec DetailPage).
+// Contenu du bloc « points forts », traduit selon la locale de l'arbre visité
+// (x-abs-locale depuis l'URL, cohérent avec DetailPage et avec <html lang>).
 const HIGHLIGHTS = {
   fr: [
     "Un accompagnement clair par l’équipe de l’African Business School (ABS)",
@@ -45,8 +46,11 @@ const PRIMARY_LABELS = {
 } as const
 
 export async function CtaDestination({ title, description, primaryHref = "/contact" }: { title: string; description: string; primaryHref?: string }) {
-  const cookieLang = (await cookies()).get("abs-language")?.value as keyof typeof HIGHLIGHTS | undefined
-  const lang = cookieLang && cookieLang in HIGHLIGHTS ? cookieLang : "fr"
+  const urlLocale = (await headers()).get("x-abs-locale")
+  const lang =
+    urlLocale && (LOCALES as readonly string[]).includes(urlLocale)
+      ? (urlLocale as keyof typeof HIGHLIGHTS)
+      : DEFAULT_LOCALE
   return (
     <DetailPage
       title={title}
