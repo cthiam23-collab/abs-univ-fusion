@@ -120,12 +120,12 @@ export default function FaqPage() {
               « Que la contacten » : el equipo administrativo le responderá en el menor plazo
               posible.
             </p>
-            <Link href="/contact">
-              <Button className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/contact">
                 Contactar con ABS
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

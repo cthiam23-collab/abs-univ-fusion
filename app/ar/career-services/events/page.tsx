@@ -36,9 +36,9 @@ export default function CareerEventsPage() {
             <p className="mb-4">
               وقت للقاء بين الطلبة وشركات من قطاعات مختلفة، في خدمة الإدماج المهني.
             </p>
-            <Link href="/events/annual-career-fair">
-              <Button>اعرف المزيد</Button>
-            </Link>
+            <Button asChild>
+              <Link href="/events/annual-career-fair">اعرف المزيد</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -87,9 +87,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">بناء سيرة ذاتية ورسالة تحفيز واضحتين ومقنعتين.</p>
-            <Link href="/career-services/resume-workshop">
-              <Button variant="outline">اطّلعوا على ورشات السيرة الذاتية</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/resume-workshop">اطّلعوا على ورشات السيرة الذاتية</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -99,9 +99,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">التدرّب على تقديم مساركم والرد بثقة.</p>
-            <Link href="/career-services/counseling">
-              <Button variant="outline">اطّلعوا على استشارة التوجّه</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/counseling">اطّلعوا على استشارة التوجّه</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -120,14 +120,14 @@ export default function CareerEventsPage() {
       <p className="mb-8">
         هل تودّون احتضان فعالية، التدخّل كمهنيين أو اقتراح محور؟ تواصلوا مع الإدارة: سنكون سعداء بالتبادل معكم.
       </p>
-      <Link href="/contact">
-        <Button>تواصلوا معنا</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/contact">تواصلوا معنا</Link>
+      </Button>
 
       <div className="mt-12">
-        <Link href="/career-services">
-          <Button variant="outline">العودة إلى الخدمات المهنية</Button>
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/career-services">العودة إلى الخدمات المهنية</Link>
+        </Button>
       </div>
     </div>
   )

@@ -132,11 +132,11 @@ export default function MastersProgramsPage() {
               </CardHeader>
               <CardContent className="flex flex-col gap-4 flex-1">
                 <p className="text-muted-foreground text-sm flex-1">{master.description}</p>
-                <Link href={master.href!}>
-                  <Button variant="secondary" className="w-full">
+                <Button asChild variant="secondary" className="w-full">
+                  <Link href={master.href!}>
                     اكتشف المسار
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           ))}
@@ -161,11 +161,11 @@ export default function MastersProgramsPage() {
             <CardContent className="flex flex-col gap-4 flex-1">
               <CardDescription className="flex-1">{master.description}</CardDescription>
               {master.href ? (
-                <Link href={master.href}>
-                  <Button variant="secondary" size="sm" className="w-full">
+                <Button asChild variant="secondary" size="sm" className="w-full">
+                  <Link href={master.href}>
                     اطّلع على صفحة المسار
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               ) : (
                 <p className="text-xs text-muted-foreground italic">
                   مسار قيد التأكيد — اتصل بالإدارة.
@@ -251,14 +251,14 @@ export default function MastersProgramsPage() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-            <Link href="/contact">
-              <Button size="lg">اطلب معلومات</Button>
-            </Link>
-            <Link href="/apply">
-              <Button size="lg" variant="outline">
+            <Button asChild size="lg">
+              <Link href="/contact">اطلب معلومات</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href="/apply">
                 قدّم ترشّحك
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

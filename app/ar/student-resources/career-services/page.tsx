@@ -90,9 +90,9 @@ export default function CareerServicesPage() {
                 <li>نصائح حول بناء الشبكة والتواصل الأولي</li>
                 <li>آفاق مواصلة الدراسات، من الإجازة (ليسانس) إلى الماجستير</li>
               </ul>
-              <Link href="/career-services">
-                <Button className="mt-4">الولوج إلى الوسائل</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services">الولوج إلى الوسائل</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -107,9 +107,9 @@ export default function CareerServicesPage() {
                 منتدى المهن السنوي، مؤتمرات مع مهنيين ولقاءات حسب القطاع: تُعلن المواعيد عند البرمجة الرسمية
                 للفعاليات.
               </p>
-              <Link href="/career-services/events">
-                <Button className="mt-4">اطّلعوا على الفعاليات المهنية</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/career-services/events">اطّلعوا على الفعاليات المهنية</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -130,9 +130,9 @@ export default function CareerServicesPage() {
                 <li>اللقاء بالطلبة في إطار التجنيد</li>
                 <li>التبادل حول مشاريع الطلبة، وفق المخططات التربوية المعتمدة</li>
               </ul>
-              <Link href="/employers/recruit">
-                <Button>جنّدوا مواهب ABS</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/employers/recruit">جنّدوا مواهب ABS</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -155,9 +155,9 @@ export default function CareerServicesPage() {
               <p className="text-sm text-muted-foreground">
                 تواصلوا مع الإدارة لمعرفة الخدمات المفتوحة حالياً أمام الخريجين.
               </p>
-              <Link href="/alumni/career-services">
-                <Button>استكشفوا الخدمات الموجهة للخريجين</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/alumni/career-services">استكشفوا الخدمات الموجهة للخريجين</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -168,9 +168,9 @@ export default function CareerServicesPage() {
         <p className="mb-6">
           فريق الإدماج المهني موجود لمساعدتكم. اطلبوا لقاءً لمناقشة أهدافكم وتلقّي نصائح شخصية.
         </p>
-        <Link href="/contact">
-          <Button variant="default">طلب لقاء</Button>
-        </Link>
+        <Button asChild variant="default">
+          <Link href="/contact">طلب لقاء</Link>
+        </Button>
       </div>
     </div>
   )

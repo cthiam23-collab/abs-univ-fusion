@@ -224,21 +224,21 @@ export default function VisitPage() {
             احجزوا زيارة موجّهة للحرم الجامعي أو اتصلوا بنا لتخطيط قدومكم في التاريخ الذي يناسبكم.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/campus-tour">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50">
+              <Link href="/campus-tour">
                 حجز زيارة موجّهة
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white/40 bg-transparent text-white hover:bg-white/10"
               >
+              <Link href="/contact">
                 اتصل بنا
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

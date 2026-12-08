@@ -139,16 +139,16 @@ export default function LibraryPage() {
                 con una buena búsqueda documental.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/library/catalog">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/library/catalog">
                     Buscar en el catálogo
-                  </Button>
-                </Link>
-                <Link href="/library/hours">
-                  <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  <Link href="/library/hours">
                     Horario de apertura
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -201,11 +201,11 @@ export default function LibraryPage() {
                       acompaña a todas partes, del campus de Hamdallaye a su domicilio.
                     </p>
                   </div>
-                  <Link href="/resources/library">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                    <Link href="/resources/library">
                       Recursos en línea
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -238,18 +238,18 @@ export default function LibraryPage() {
               ))}
             </div>
             <div className="flex flex-wrap gap-4">
-              <Link href="/library/catalog">
-                <Button className="bg-blue-700 hover:bg-blue-900">
+              <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                <Link href="/library/catalog">
                   <Search className="mr-2 h-4 w-4" />
                   Explorar el catálogo
-                </Button>
-              </Link>
-              <Link href="/library/hours">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/library/hours">
                   <Clock className="mr-2 h-4 w-4" />
                   Planificar mi visita
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -285,11 +285,11 @@ export default function LibraryPage() {
                       Los horarios pueden variar durante los períodos de exámenes, las vacaciones académicas y los días
                       festivos malienses. Consulte la página dedicada para las actualizaciones.
                     </p>
-                    <Link href="/library/hours">
-                      <Button variant="outline" size="sm" className="mt-3 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-3 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/library/hours">
                         Horarios detallados
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -337,11 +337,11 @@ export default function LibraryPage() {
                       <Mail className="h-4 w-4 text-cyan-600 shrink-0" />
                       {ORGANIZATION.contact.email}
                     </p>
-                    <Link href="/contact">
-                      <Button variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/contact">
                         Enviar una pregunta
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -359,16 +359,16 @@ export default function LibraryPage() {
             es su primer socio de éxito. Venga a descubrirla.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/library/catalog">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/library/catalog">
                 Consultar el catálogo
-              </Button>
-            </Link>
-            <Link href="/campus-tour">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/campus-tour">
                 Visitar el campus
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

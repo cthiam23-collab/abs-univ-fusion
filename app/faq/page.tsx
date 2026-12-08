@@ -49,12 +49,12 @@ export default function FaqPage() {
               « Être recontacté » : l&apos;équipe administrative vous répondra dans les meilleurs
               délais.
             </p>
-            <Link href="/contact">
-              <Button className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/contact">
                 Contacter ABS
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

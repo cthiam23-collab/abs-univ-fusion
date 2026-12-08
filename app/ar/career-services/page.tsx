@@ -171,20 +171,20 @@ export default function CareerServicesPage() {
                 لا بشهادة فقط.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/career-services/job-board">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/career-services/job-board">
                     الاطلاع على لوح العروض
-                  </Button>
-                </Link>
-                <Link href="/career-services/counseling">
-                  <Button
+                  </Link>
+                </Button>
+                <Button asChild
                     size="lg"
                     variant="outline"
                     className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900"
                   >
+                  <Link href="/career-services/counseling">
                     حجز موعد
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -248,14 +248,14 @@ export default function CareerServicesPage() {
               </div>
             </div>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/career-services/counseling">
-                <Button className="bg-blue-700 hover:bg-blue-900">اكتشف المرافقة الفردية</Button>
-              </Link>
-              <Link href="/student-resources/career-services">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                <Link href="/career-services/counseling">اكتشف المرافقة الفردية</Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/student-resources/career-services">
                   موارد الطلبة
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -291,27 +291,27 @@ export default function CareerServicesPage() {
                   <p className="text-slate-300 text-sm mb-4">
                     تربصات أكاديمية، عقود مهنية، مهام حرة: اطّلع على الإعلانات، أودع سيرتك الذاتية وتتبّع ترشيحاتك.
                   </p>
-                  <Link href="/career-services/job-board">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold w-full">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold w-full">
+                    <Link href="/career-services/job-board">
                       الوصول إلى لوح العروض
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             </div>
             <div className="flex flex-wrap gap-4">
-              <Link href="/career-services/global-careers">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/career-services/global-careers">
                   <Globe className="mr-2 h-4 w-4" />
                   المسارات المهنية الدولية
-                </Button>
-              </Link>
-              <Link href="/career-services/events">
-                <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                <Link href="/career-services/events">
                   <Users className="mr-2 h-4 w-4" />
                   الفعاليات المهنية
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -337,11 +337,11 @@ export default function CareerServicesPage() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-slate-600 mb-4">{w.description}</p>
-                    <Link href={w.href}>
-                      <Button variant="outline" size="sm" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href={w.href}>
                         {w.cta}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -354,9 +354,9 @@ export default function CareerServicesPage() {
                     <strong>نصيحة ABS:</strong> شاركوا في ورشة واحدة على الأقل كل فصل دراسي وفي فعالية للشركات
                     سنوياً. هذا هو الإيقاع الذي يلتزم به الخريجون الأسرع في التحصيل.
                   </p>
-                  <Link href="/career-services/resume-workshop">
-                    <Button className="bg-blue-700 hover:bg-blue-900 shrink-0">اطّلع على ورشات السيرة الذاتية</Button>
-                  </Link>
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900 shrink-0">
+                    <Link href="/career-services/resume-workshop">اطّلع على ورشات السيرة الذاتية</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -396,12 +396,12 @@ export default function CareerServicesPage() {
                       شاركوا في بناء مشاريع بيداغوجية مع بُعد الممارسة بنسبة 80 في المائة في برامجنا.
                     </li>
                   </ul>
-                  <Link href="/employers/recruit">
-                    <Button className="bg-blue-700 hover:bg-blue-900">
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                    <Link href="/employers/recruit">
                       <Handshake className="mr-2 h-4 w-4" />
                       خدمات التوظيف
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
               <Card className="bg-blue-950 text-white border-0">
@@ -413,11 +413,11 @@ export default function CareerServicesPage() {
                     <li>الإنجليزية مدمجة منذ الإجازة عبر الأكاديمية الإنجليزية (English Academy) — ميزة داخل المجموعات الإقليمية.</li>
                     <li>قيم الاندماج والوحدة الأفريقية التي تُعنى بها المديرية العامة، السيدة سوخنا م. ثيام.</li>
                   </ul>
-                  <Link href="/academics/programs">
-                    <Button variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                  <Button asChild variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-blue-950">
+                    <Link href="/academics/programs">
                       برامجنا التكوينية
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </CardContent>
               </Card>
             </div>
@@ -436,16 +436,16 @@ export default function CareerServicesPage() {
             اطّلعوا الآن على عروض التربصات والتوظيف.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mb-8">
-            <Link href="/career-services/job-board">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/career-services/job-board">
                 الاطلاع على العروض
-              </Button>
-            </Link>
-            <Link href="/employers/recruit">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/employers/recruit">
                 أنا صاحب عمل
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-300">
             <span className="flex items-center gap-2">

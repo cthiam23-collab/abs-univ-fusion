@@ -139,11 +139,11 @@ export default function OrganizationsPage() {
             citoyen qui dépasse les murs du campus : à l&apos;ABS, la vie associative forme autant que les cours.
           </p>
           <div className="mt-8">
-            <Link href="/student-life/organizations">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/student-life/organizations">
                 Toute la vie associative
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -191,9 +191,9 @@ export default function OrganizationsPage() {
                     Vous souhaitez vous impliquer ? Contactez le BAGE ou le service de la vie étudiante pour découvrir
                     les mandats ouverts, les commissions et les modalités de candidature de l&apos;année en cours.
                   </p>
-                  <Link href="/contact">
-                    <Button className="bg-blue-700 hover:bg-blue-900 text-white">Nous écrire</Button>
-                  </Link>
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                    <Link href="/contact">Nous écrire</Link>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -218,9 +218,9 @@ export default function OrganizationsPage() {
               <p className="text-slate-600 mb-4">
                 Les inscriptions aux clubs se font en début de semestre, lors de la journée des associations.
               </p>
-              <Link href="/student-life/extracurricular-activities">
-                <Button className="bg-blue-700 hover:bg-blue-900 text-white">Activités extra-scolaires</Button>
-              </Link>
+              <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                <Link href="/student-life/extracurricular-activities">Activités extra-scolaires</Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -290,21 +290,21 @@ export default function OrganizationsPage() {
             étudiantes. Candidature ou simple curiosité, écrivez-nous.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/apply">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/apply">
                 Postuler maintenant
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/contact">
                 Contacter le BAGE via l&apos;administration
-              </Button>
-            </Link>
-            <Link href="/campus-life">
-              <Button size="lg" variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+              <Link href="/campus-life">
                 Retour à la vie de campus
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

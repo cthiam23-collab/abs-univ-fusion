@@ -94,9 +94,9 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Total Projects: {partnerData.activeProjects}</p>
-          <Link href="/external-partner/projects">
-            <Button className="mt-4 w-full">View Projects</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/external-partner/projects">View Projects</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -109,9 +109,9 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Current Interns: {partnerData.currentInterns}</p>
-          <Link href="/external-partner/interns">
-            <Button className="mt-4 w-full">Manage Interns</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/external-partner/interns">Manage Interns</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -124,9 +124,9 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Active Agreements: {partnerData.activeAgreements}</p>
-          <Link href="/external-partner/agreements">
-            <Button className="mt-4 w-full">View Agreements</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/external-partner/agreements">View Agreements</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -139,9 +139,9 @@ export function ExternalPartnerDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Unread Messages: {partnerData.unreadMessages}</p>
-          <Link href="/external-partner/messages">
-            <Button className="mt-4 w-full">View Messages</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/external-partner/messages">View Messages</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

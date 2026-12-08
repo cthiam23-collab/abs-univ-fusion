@@ -115,9 +115,9 @@ export default function LibraryServicesPage() {
                 The resources you can access depend on the subscriptions and agreements in force; the list is
                 communicated by the library.
               </p>
-              <Link href="/library/online-resources">
-                <Button className="mt-4">View all resources</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/library/online-resources">View all resources</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -156,9 +156,9 @@ export default function LibraryServicesPage() {
                 The library is located on the African Business School (ABS) campus, Hamdallaye ACI 2000, Bamako. Access and borrowing
                 conditions are set out by the administration.
               </p>
-              <Link href="/campus/map">
-                <Button>View the campus map</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/campus/map">View the campus map</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -170,9 +170,9 @@ export default function LibraryServicesPage() {
           The library team is here to support your research and guide you through the resources. Do not hesitate to
           reach out.
         </p>
-        <Link href="/contact/library">
-          <Button variant="secondary">Contact the library</Button>
-        </Link>
+        <Button asChild variant="secondary">
+          <Link href="/contact/library">Contact the library</Link>
+        </Button>
       </div>
     </div>
   )

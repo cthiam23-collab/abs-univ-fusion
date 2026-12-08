@@ -137,12 +137,12 @@ export default function PartnershipsPage() {
                 Zusammenarbeit vor. Das Team wird Ihren Vorschlag prüfen und sich entsprechend den Möglichkeiten
                 und Prioritäten der Institution wieder an Sie wenden.
               </p>
-              <Link href="/contact">
-                <Button size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+              <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+                <Link href="/contact">
                   Eine Partnerschaft vorschlagen
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         </div>

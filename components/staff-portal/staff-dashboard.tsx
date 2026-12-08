@@ -55,9 +55,9 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Total Students: {staffData.totalStudents}</p>
-          <Link href="/staff/students">
-            <Button className="mt-4 w-full">View Students</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/staff/students">View Students</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -70,9 +70,9 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Assigned Courses: {staffData.assignedCourses}</p>
-          <Link href="/staff/courses">
-            <Button className="mt-4 w-full">Manage Courses</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/staff/courses">Manage Courses</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -85,9 +85,9 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Upcoming Classes: {staffData.upcomingClasses}</p>
-          <Link href="/staff/schedule">
-            <Button className="mt-4 w-full">View Schedule</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/staff/schedule">View Schedule</Link>
+          </Button>
         </CardContent>
       </Card>
 
@@ -100,9 +100,9 @@ export function StaffDashboard({ user }: { user: SessionUser }) {
         </CardHeader>
         <CardContent>
           <p>Unread Messages: {staffData.unreadMessages}</p>
-          <Link href="/staff/messages">
-            <Button className="mt-4 w-full">View Messages</Button>
-          </Link>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/staff/messages">View Messages</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

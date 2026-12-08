@@ -101,11 +101,11 @@ export default function ExtracurricularActivitiesPage() {
                     <CardTitle>{item.name}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <Link
+                    <Button asChild>
+                      <Link
                       href={`/student-life/extracurricular-activities/${category.category}/${item.name.toLowerCase().replace(/\s+/g, "-")}`}
-                    >
-                      <Button>Learn More</Button>
-                    </Link>
+                    >Learn More</Link>
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -135,9 +135,9 @@ export default function ExtracurricularActivitiesPage() {
         <p className="mb-4">
           Ready to explore our extracurricular activities? Find the perfect fit for your interests and skills!
         </p>
-        <Link href="/student-life/extracurricular-activities/join">
-          <Button size="lg">Join an Activity</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/student-life/extracurricular-activities/join">Join an Activity</Link>
+        </Button>
       </section>
     </div>
   )

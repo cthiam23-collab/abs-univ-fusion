@@ -154,21 +154,21 @@ export default function CampusLifePage() {
             life at ABS.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/admissions">
-              <Button size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+            <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
+              <Link href="/admissions">
                 Apply
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-blue-700 text-blue-700 hover:bg-blue-50"
               >
+              <Link href="/contact">
                 Contact us
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

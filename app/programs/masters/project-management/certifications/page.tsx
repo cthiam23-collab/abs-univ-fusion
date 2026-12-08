@@ -25,12 +25,12 @@ export default function ProjectManagementCertificationsPage() {
       </div>
       <Card>
         <CardContent className="flex flex-col sm:flex-row gap-3 py-6">
-          <Link href="/programs/masters/project-management">
-            <Button variant="secondary">Retour à la fiche du Master</Button>
-          </Link>
-          <Link href="/contact">
-            <Button>Demander des informations</Button>
-          </Link>
+          <Button asChild variant="secondary">
+            <Link href="/programs/masters/project-management">Retour à la fiche du Master</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/contact">Demander des informations</Link>
+          </Button>
         </CardContent>
       </Card>
     </div>

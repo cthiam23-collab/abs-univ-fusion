@@ -111,9 +111,9 @@ export default function VirtualClassroomsPage() {
         <p className="mb-4">
           هل يوجد مشكل تقني مع الفصول الافتراضية؟ تواصلوا مع الإدارة لتوجيهكم نحو الدعم المناسب.
         </p>
-        <Link href="/e-campus/support">
-          <Button size="lg">الحصول على مساعدة تقنية</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/e-campus/support">الحصول على مساعدة تقنية</Link>
+        </Button>
       </section>
     </div>
   )

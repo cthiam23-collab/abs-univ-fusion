@@ -63,9 +63,9 @@ export default function ComponentsPage() {
               />
             </CardContent>
             <CardFooter>
-              <Link href={component.link}>
-                <Button>View Details</Button>
-              </Link>
+              <Button asChild>
+                <Link href={component.link}>View Details</Link>
+              </Button>
             </CardFooter>
           </Card>
         ))}

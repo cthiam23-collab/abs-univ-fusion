@@ -156,16 +156,16 @@ export default function DepartmentsPage() {
             ouverts et les frais sont confirmés par l&apos;administration pour chaque rentrée.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/academics/programs">
-              <Button className="bg-blue-700 hover:bg-blue-900 text-white">
+            <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+              <Link href="/academics/programs">
                 Voir l&apos;offre de formation <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/academics/pedagogy">
-              <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+              <Link href="/academics/pedagogy">
                 Découvrir la pédagogie ABS
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -181,20 +181,20 @@ export default function DepartmentsPage() {
             ambitions professionnelles.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/contact">
-              <Button size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg">
+            <Button asChild size="lg" className="bg-cyan-400 text-slate-950 hover:bg-cyan-300 font-semibold px-8 py-3 text-lg">
+              <Link href="/contact">
                 Demander des informations
-              </Button>
-            </Link>
-            <Link href="/admissions">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
+              <Link href="/admissions">
                 Conditions d&apos;admission
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

@@ -139,9 +139,9 @@ export default function ResumeWorkshopPage() {
       <Button>Solicitar una revisión</Button>
 
       <div className="mt-12">
-        <Link href="/career-services">
-          <Button variant="outline">Volver a los servicios de carrera</Button>
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/career-services">Volver a los servicios de carrera</Link>
+        </Button>
       </div>
     </div>
   )

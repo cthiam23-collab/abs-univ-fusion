@@ -204,20 +204,20 @@ export default function ResearchPage() {
             und Westafrikas.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/centers">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/centers">
                 Unsere Zentren entdecken <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/research/collaborate">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/research/collaborate">
                 Mit uns zusammenarbeiten
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -258,16 +258,16 @@ export default function ResearchPage() {
               Unternehmern und Bürgerinnen und Bürgern nützt.
             </p>
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Link href="/research/publications">
-                <Button variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+              <Button asChild variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                <Link href="/research/publications">
                   <BookOpen className="mr-2 h-4 w-4" /> Publikationen ansehen
-                </Button>
-              </Link>
-              <Link href="/about">
-                <Button variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" className="text-blue-700 hover:bg-cyan-50">
+                <Link href="/about">
                   Unsere Vision <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
           <div className="relative h-72 overflow-hidden rounded-2xl shadow-xl lg:h-96">
@@ -379,11 +379,11 @@ export default function ResearchPage() {
                 ))}
               </div>
               <div className="mt-8 text-center">
-                <Link href="/research/publications">
-                  <Button variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                <Button asChild variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                  <Link href="/research/publications">
                     Alle Publikationen <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </TabsContent>
 
@@ -402,11 +402,11 @@ export default function ResearchPage() {
                 ))}
               </div>
               <div className="mt-8 text-center">
-                <Link href="/research/partnerships">
-                  <Button variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                <Button asChild variant="outline" className="border-blue-900 text-blue-900 hover:bg-cyan-50">
+                  <Link href="/research/partnerships">
                     Unsere Forschungspartnerschaften <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </TabsContent>
           </Tabs>
@@ -447,20 +447,20 @@ export default function ResearchPage() {
             ABS-Forschung beizutragen. Sprechen wir darüber.
           </p>
           <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/research/collaborate">
-              <Button size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+            <Button asChild size="lg" className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+              <Link href="/research/collaborate">
                 Mit der ABS zusammenarbeiten
-              </Button>
-            </Link>
-            <Link href="/contact">
-              <Button
+              </Link>
+            </Button>
+            <Button asChild
                 size="lg"
                 variant="outline"
                 className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
+              <Link href="/contact">
                 Die Generaldirektion kontaktieren
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <p className="mt-8 text-sm text-slate-400">
             {ORGANIZATION.contact.address.formatted} · {ORGANIZATION.contact.phone} · {ORGANIZATION.contact.email}

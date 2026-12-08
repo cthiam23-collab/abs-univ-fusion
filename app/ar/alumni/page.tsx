@@ -121,16 +121,16 @@ export default function AlumniPage() {
                 المنطقة. مرة طالب، أبداً عضو في الشبكة.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Link href="/alumni/networking">
-                  <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+                  <Link href="/alumni/networking">
                     انضم إلى الشبكة
-                  </Button>
-                </Link>
-                <Link href="/alumni/career-services">
-                  <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+                  <Link href="/alumni/career-services">
                     خدمات الخريجين
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -206,11 +206,11 @@ export default function AlumniPage() {
                       هذه تقليد ABS — كلنا تلقّينا، وكلنا نعطي.
                     </p>
                   </div>
-                  <Link href="/alumni/networking">
-                    <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                  <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold shrink-0">
+                    <Link href="/alumni/networking">
                       اقترح توجّهي
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -253,9 +253,9 @@ export default function AlumniPage() {
                   <strong>هل أنتم خريج ABS؟</strong> شاركوا مساركم مع المجتمع: قصتكم قد ترشد الدفعات اللاحقة نحو
                   النجاح نفسه.
                 </p>
-                <Link href="/alumni/networking">
-                  <Button className="mt-4 bg-blue-700 hover:bg-blue-900">أرسل شهادتي</Button>
-                </Link>
+                <Button asChild className="mt-4 bg-blue-700 hover:bg-blue-900">
+                  <Link href="/alumni/networking">أرسل شهادتي</Link>
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>
@@ -308,14 +308,14 @@ export default function AlumniPage() {
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-4 mt-8">
-                  <Link href="/alumni/networking">
-                    <Button className="bg-blue-700 hover:bg-blue-900">انضم إلى الشبكة</Button>
-                  </Link>
-                  <Link href="/events">
-                    <Button variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                  <Button asChild className="bg-blue-700 hover:bg-blue-900">
+                    <Link href="/alumni/networking">انضم إلى الشبكة</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Link href="/events">
                       اطّلع على الفعاليات
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
               <div className="space-y-6">
@@ -344,11 +344,11 @@ export default function AlumniPage() {
                       <Mail className="h-4 w-4 text-cyan-600 shrink-0" />
                       {ORGANIZATION.contact.email}
                     </p>
-                    <Link href="/contact">
-                      <Button variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                    <Button asChild variant="outline" size="sm" className="mt-2 border-blue-700 text-blue-700 hover:bg-blue-50">
+                      <Link href="/contact">
                         راسلونا
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -367,16 +367,16 @@ export default function AlumniPage() {
             وخارجها في نمو دائم.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/alumni/networking">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
+              <Link href="/alumni/networking">
                 التسجيل في الشبكة
-              </Button>
-            </Link>
-            <Link href="/gallery">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/gallery">
                 اطّلع على حياة الحرم الجامعي
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

@@ -114,11 +114,11 @@ export default function HousingPage() {
             est la première clé d&apos;une année universitaire réussie.
           </p>
           <div className="mt-8">
-            <Link href="/contact">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/contact">
                 Demander de l&apos;aide pour le logement
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -187,9 +187,9 @@ export default function HousingPage() {
                 Avant tout engagement, prenez contact avec le service logement de l&apos;ABS : nous vérifions
                 l&apos;emplacement, l&apos;état du logement et les conditions du bail avec vous.
               </p>
-              <Link href="/contact">
-                <Button className="bg-blue-700 hover:bg-blue-900 text-white">Contacter le service</Button>
-              </Link>
+              <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
+                <Link href="/contact">Contacter le service</Link>
+              </Button>
             </div>
           </TabsContent>
 
@@ -241,19 +241,19 @@ export default function HousingPage() {
             </p>
           </div>
           <div className="flex flex-wrap md:justify-end gap-4">
-            <Link href="/admissions">
-              <Button className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">Admissions</Button>
-            </Link>
-            <Link href="/campus/map">
-              <Button variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+            <Button asChild className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/admissions">Admissions</Link>
+            </Button>
+            <Button asChild variant="outline" className="border-cyan-400 text-cyan-400 hover:bg-cyan-50 hover:text-blue-900">
+              <Link href="/campus/map">
                 Plan du campus
-              </Button>
-            </Link>
-            <Link href="/student-resources/health-services">
-              <Button variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/student-resources/health-services">
                 Santé étudiante
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -267,16 +267,16 @@ export default function HousingPage() {
             chaque étape.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/apply">
-              <Button size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+            <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-50 font-semibold">
+              <Link href="/apply">
                 Postuler maintenant
-              </Button>
-            </Link>
-            <Link href="/campus-tour">
-              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">
+              <Link href="/campus-tour">
                 Planifier une visite
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

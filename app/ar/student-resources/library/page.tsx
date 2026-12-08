@@ -113,9 +113,9 @@ export default function LibraryServicesPage() {
               <p className="mt-4 text-sm text-muted-foreground">
                 تعتمد الوسائل القابلة للاطلاع على الاشتراكات والاتفاقيات السارية؛ تُبلَّغ القائمة من طرف المكتبة.
               </p>
-              <Link href="/library/online-resources">
-                <Button className="mt-4">اطّلعوا على جميع الوسائل</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/library/online-resources">اطّلعوا على جميع الوسائل</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -153,9 +153,9 @@ export default function LibraryServicesPage() {
               <p className="mb-4">
                 تقع المكتبة في حرم جامعة ABS، حمدلاي ACI 2000، باماكو. تُحدَّد شروط الولوج والإعارة من طرف الإدارة.
               </p>
-              <Link href="/campus/map">
-                <Button>اطّلعوا على مخطط الحرم الجامعي</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/campus/map">اطّلعوا على مخطط الحرم الجامعي</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -166,9 +166,9 @@ export default function LibraryServicesPage() {
         <p className="mb-6">
           فريق المكتبة موجود لمرافقتكم في بحوثكم وتوجيهكم في الوسائل. لا تترددوا في الاستعانة بنا.
         </p>
-        <Link href="/library/contact">
-          <Button variant="secondary">التواصل مع المكتبة</Button>
-        </Link>
+        <Button asChild variant="secondary">
+          <Link href="/library/contact">التواصل مع المكتبة</Link>
+        </Button>
       </div>
     </div>
   )

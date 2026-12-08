@@ -111,9 +111,9 @@ export default function CareerCounselingPage() {
         </Card>
       </div>
 
-      <Link href="/career-services">
-        <Button variant="outline">Retour aux services carrières</Button>
-      </Link>
+      <Button asChild variant="outline">
+        <Link href="/career-services">Retour aux services carrières</Link>
+      </Button>
     </div>
   )
 }

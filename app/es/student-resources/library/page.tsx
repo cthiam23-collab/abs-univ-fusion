@@ -115,9 +115,9 @@ export default function LibraryServicesPage() {
                 Los recursos accesibles dependen de las suscripciones y acuerdos vigentes; la lista es comunicada por
                 la biblioteca.
               </p>
-              <Link href="/library/online-resources">
-                <Button className="mt-4">Ver todos los recursos</Button>
-              </Link>
+              <Button asChild className="mt-4">
+                <Link href="/library/online-resources">Ver todos los recursos</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -156,9 +156,9 @@ export default function LibraryServicesPage() {
                 La biblioteca se encuentra en el campus de la Universidad ABS, Hamdallaye ACI 2000, Bamako. Las
                 condiciones de acceso y de préstamo se precisan por la administración.
               </p>
-              <Link href="/campus/map">
-                <Button>Ver el plano del campus</Button>
-              </Link>
+              <Button asChild>
+                <Link href="/campus/map">Ver el plano del campus</Link>
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -170,9 +170,9 @@ export default function LibraryServicesPage() {
           El equipo de la biblioteca está ahí para acompañarle en sus búsquedas y orientarle entre los recursos. No
           dude en solicitarnos.
         </p>
-        <Link href="/contact/library">
-          <Button variant="secondary">Contactar a la biblioteca</Button>
-        </Link>
+        <Button asChild variant="secondary">
+          <Link href="/contact/library">Contactar a la biblioteca</Link>
+        </Button>
       </div>
     </div>
   )

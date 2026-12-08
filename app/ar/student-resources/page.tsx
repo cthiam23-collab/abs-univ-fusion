@@ -71,11 +71,11 @@ export default function StudentResourcesPage() {
               <CardDescription>{resource.description}</CardDescription>
             </CardHeader>
             <CardContent className="mt-auto">
-              <Link href={resource.link}>
-                <Button variant="outline" className="w-full">
+              <Button asChild variant="outline" className="w-full">
+                <Link href={resource.link}>
                   اطّلع على المزيد
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -149,9 +149,9 @@ export default function StudentResourcesPage() {
           فريق الخدمات الطلابية لدينا هنا لمساعدتكم. لا تترددوا في الاتصال بنا إذا كانت لديكم أسئلة أو احتجتم إلى
           دعم.
         </p>
-        <Link href="/contact">
-          <Button>الاتصال بالخدمات الطلابية</Button>
-        </Link>
+        <Button asChild>
+          <Link href="/contact">الاتصال بالخدمات الطلابية</Link>
+        </Button>
       </div>
     </div>
   )

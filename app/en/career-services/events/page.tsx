@@ -36,9 +36,9 @@ export default function CareerEventsPage() {
             <p className="mb-4">
               A meeting between students and companies from different sectors, in support of employability.
             </p>
-            <Link href="/events/annual-career-fair">
-              <Button>Learn more</Button>
-            </Link>
+            <Button asChild>
+              <Link href="/events/annual-career-fair">Learn more</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -88,9 +88,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">Build a clear, convincing CV and cover letter.</p>
-            <Link href="/career-services/resume-workshop">
-              <Button variant="outline">See CV workshops</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/resume-workshop">See CV workshops</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -100,9 +100,9 @@ export default function CareerEventsPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">Practise presenting your background and answering with confidence.</p>
-            <Link href="/career-services/counseling">
-              <Button variant="outline">See career counselling</Button>
-            </Link>
+            <Button asChild variant="outline">
+              <Link href="/career-services/counseling">See career counselling</Link>
+            </Button>
           </CardContent>
         </Card>
 
@@ -122,14 +122,14 @@ export default function CareerEventsPage() {
         Would you like to host an event, speak as a professional or suggest a topic? Contact the administration: we
         will be glad to talk with you.
       </p>
-      <Link href="/contact">
-        <Button>Contact us</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/contact">Contact us</Link>
+      </Button>
 
       <div className="mt-12">
-        <Link href="/career-services">
-          <Button variant="outline">Back to career services</Button>
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/career-services">Back to career services</Link>
+        </Button>
       </div>
     </div>
   )

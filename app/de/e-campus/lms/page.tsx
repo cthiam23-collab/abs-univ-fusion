@@ -92,9 +92,9 @@ export default function LMSPage() {
           Schwierigkeiten mit der Plattform? Kontaktieren Sie die Verwaltung: Das Team leitet Sie an die zuständige
           Unterstützung weiter und teilt Ihnen die Zugangsmodalitäten mit.
         </p>
-        <Link href="/e-campus/lms/support">
-          <Button size="lg">Unterstützung erhalten</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/e-campus/lms/support">Unterstützung erhalten</Link>
+        </Button>
       </section>
     </div>
   )

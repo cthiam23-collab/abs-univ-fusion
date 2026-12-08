@@ -113,9 +113,9 @@ export default function VirtualClassroomsPage() {
           Ein technisches Problem mit den virtuellen Klassenräumen? Kontaktieren Sie die Verwaltung, um an die
           zuständige Unterstützung weitergeleitet zu werden.
         </p>
-        <Link href="/e-campus/support">
-          <Button size="lg">Technische Unterstützung erhalten</Button>
-        </Link>
+        <Button asChild size="lg">
+          <Link href="/e-campus/support">Technische Unterstützung erhalten</Link>
+        </Button>
       </section>
     </div>
   )

@@ -117,17 +117,17 @@ export default function ContactGraduateAdmissionsPage() {
                 </span>
               </div>
               <div className="flex flex-col gap-3 border-t border-slate-100 pt-4">
-                <Link href="/admissions/graduate/apply">
-                  <Button className="w-full bg-blue-700 text-white hover:bg-blue-900">
+                <Button asChild className="w-full bg-blue-700 text-white hover:bg-blue-900">
+                  <Link href="/admissions/graduate/apply">
                     Déposer une candidature Master
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link href="/admissions/graduate/requirements">
-                  <Button variant="outline" className="w-full border-blue-700 text-blue-700 hover:bg-blue-50">
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="w-full border-blue-700 text-blue-700 hover:bg-blue-50">
+                  <Link href="/admissions/graduate/requirements">
                     Voir les exigences détaillées
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </CardContent>
           </Card>
