@@ -70,16 +70,21 @@ export function Carousel({ items, autoPlay = false, interval = 5000, className }
         <span className="sr-only">Next slide</span>
       </Button>
 
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 space-x-2">
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
         {items.map((_, index) => (
           <button
             key={index}
-            className={cn(
-              "h-2 w-2 rounded-full transition-all",
-              index === currentIndex ? "bg-white w-8" : "bg-white/50",
-            )}
+            type="button"
+            aria-current={index === currentIndex ? "true" : undefined}
+            className="flex h-6 min-w-6 items-center justify-center rounded-full bg-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             onClick={() => goToSlide(index)}
           >
+            <span
+              className={cn(
+                "block h-2 rounded-full transition-all",
+                index === currentIndex ? "w-6 bg-white" : "w-2 bg-white/50",
+              )}
+            />
             <span className="sr-only">Go to slide {index + 1}</span>
           </button>
         ))}
