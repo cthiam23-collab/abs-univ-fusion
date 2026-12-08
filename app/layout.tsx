@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { cookies } from "next/headers"
+import { headers } from "next/headers"
 import { Inter } from "next/font/google"
 import "./globals.css"
 import { SiteHeader } from "@/components/site-header"
@@ -42,10 +42,11 @@ export const metadata: Metadata = {
 }
 
 /**
- * La langue choisie est conservée dans le cookie abs-language. La lire ici pose
- * lang et dir dès le HTML servi : sans cela, une préférence arabe s'affiche de
- * gauche à droite jusqu'à l'hydratation, qui arrive après le premier rendu. Le
- * contexte client garde la synchronisation lors d'un changement de langue.
+ * La langue déclarée par <html> est celle de l'URL, transmise par le middleware
+ * dans x-abs-locale : /ar rend lang="ar" dir="rtl", /de rend lang="de". Le
+ * cookie abs-language ne décide plus de lang/dir — une préférence enregistrée
+ * ne peut donc plus faire déclarer arabe une page anglaise, ni faire partir
+ * /ar de gauche à droite avant l'hydratation.
  */
 function readLocale(value: string | undefined): Locale {
   return LOCALES.find((locale) => locale === value) ?? DEFAULT_LOCALE
@@ -56,7 +57,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const locale = readLocale((await cookies()).get("abs-language")?.value)
+  const locale = readLocale((await headers()).get("x-abs-locale") ?? undefined)
 
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>

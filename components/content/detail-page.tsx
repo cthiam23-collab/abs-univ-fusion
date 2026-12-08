@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { cookies } from "next/headers"
+import { headers } from "next/headers"
+import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -16,7 +17,9 @@ type DetailPageProps = {
   notice?: ReactNode
 }
 
-// Libellés internes traduits selon la langue du visiteur (cookie abs-language).
+// Libellés internes traduits selon la locale de l'arbre visité (x-abs-locale,
+// dérivé de l'URL par le middleware) : le cookie abs-language ne décide plus
+// de la langue affichée, comme pour lang/dir sur <html>.
 const LABELS = {
   fr: {
     kicker: "African Business School · Bamako, Mali",
@@ -52,11 +55,9 @@ const LABELS = {
 
 type Lang = keyof typeof LABELS
 
-const LOCALES: Lang[] = ["fr", "en", "es", "de", "ar"]
-
 export async function DetailPage({ title, description, highlights, primaryHref = "/contact", primaryLabel, notice }: DetailPageProps) {
-  const cookieLang = (await cookies()).get("abs-language")?.value as Lang | undefined
-  const lang: Lang = cookieLang && LOCALES.includes(cookieLang) ? cookieLang : "fr"
+  const urlLocale = (await headers()).get("x-abs-locale")
+  const lang: Lang = urlLocale && (LOCALES as readonly string[]).includes(urlLocale) ? (urlLocale as Lang) : DEFAULT_LOCALE
   const t = LABELS[lang]
   return (
     <main className="container mx-auto max-w-5xl px-4 py-12">

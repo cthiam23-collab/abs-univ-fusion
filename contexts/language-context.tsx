@@ -14,7 +14,14 @@ type Language = "fr" | "en" | "es" | "de" | "ar"
 
 interface LanguageContextType {
   language: Language
+  /** Choix explicite du visiteur (sélecteur) : écrit le cookie et pose lang/dir. */
   setLanguage: (lang: Language) => void
+  /**
+   * Aligne le contexte sur la locale de l'arbre visité, sans rien persister :
+   * lang/dir viennent déjà du serveur et le cookie ne doit enregistrer qu'un
+   * choix du sélecteur, jamais une page traversée.
+   */
+  syncLanguage: (lang: Language) => void
   t: (key: string) => string
 }
 
@@ -34,14 +41,30 @@ function applyDocumentLanguage(lang: Language) {
   document.documentElement.dir = RTL_LANGUAGES.includes(lang) ? "rtl" : "ltr"
 }
 
+/** Langue de l'arbre visité, lue dans le premier segment de l'URL. */
+function localeFromPath(pathname: string): Language | null {
+  const segment = pathname.split("/")[1]
+  return RTL_LANGUAGES.concat(["fr", "en", "es", "de"]).includes(segment as Language)
+    ? (segment as Language)
+    : null
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("fr")
 
   useEffect(() => {
+    // L'URL fait foi : le serveur a déjà déclaré lang/dir pour cet arbre, donc
+    // /ar reste arabe même si le cookie contient « fr ». Le cookie ne choisit
+    // plus que les libellés de navigation de l'arbre français.
+    const fromUrl = localeFromPath(window.location.pathname)
+    if (fromUrl) {
+      setLanguageState(fromUrl)
+      return
+    }
+
     const saved = document.cookie.match(/(?:^|; )abs-language=([^;]+)/)?.[1]
-    if (saved && ["fr", "en", "es", "de", "ar"].includes(saved)) {
+    if (saved && (["fr", "en", "es", "de", "ar"] as readonly string[]).includes(saved)) {
       setLanguageState(saved as Language)
-      applyDocumentLanguage(saved as Language)
     }
   }, [])
 
@@ -49,6 +72,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLanguageState(lang)
     document.cookie = `abs-language=${lang}; path=/; max-age=31536000; samesite=lax`
     applyDocumentLanguage(lang)
+  }
+
+  const syncLanguage = (lang: Language) => {
+    setLanguageState(lang)
   }
 
   const lookup = (source: Record<string, unknown>, key: string): string | undefined => {
@@ -68,7 +95,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const t = (key: string) => lookup(SOURCES[language], key) ?? lookup(en, key) ?? key
 
-  return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, syncLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  )
 }
 
 export function useLanguage() {
