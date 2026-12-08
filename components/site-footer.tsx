@@ -158,14 +158,14 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-5 border-t border-slate-800 pt-7 text-xs text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} {ORGANIZATION.name}. {t("nav.droits")}</p>
+        <div className="mt-10 flex flex-col gap-5 border-t border-slate-800 pt-7 text-xs text-footer-ink md:flex-row md:items-center md:justify-between">
+          <p className="text-footer-ink">© {new Date().getFullYear()} {ORGANIZATION.name}. {t("nav.droits")}</p>
           <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Legal">
-            <Link href="/privacy-policy" className="transition-colors hover:text-white">{t("nav.privacy")}</Link>
-            <Link href="/terms-of-service" className="transition-colors hover:text-white">{t("nav.terms")}</Link>
-            <Link href="/cookie-policy" className="transition-colors hover:text-white">{t("nav.cookies")}</Link>
+            <Link href="/privacy-policy" className="transition-colors hover:text-white text-footer-ink">{t("nav.privacy")}</Link>
+            <Link href="/terms-of-service" className="transition-colors hover:text-white text-footer-ink">{t("nav.terms")}</Link>
+            <Link href="/cookie-policy" className="transition-colors hover:text-white text-footer-ink">{t("nav.cookies")}</Link>
           </nav>
-          <Link href="/" className="inline-flex items-center gap-1 transition-colors hover:text-cyan-400">
+          <Link href="/" className="inline-flex items-center gap-1 transition-colors hover:text-cyan-400 text-footer-ink">
             {t("nav.backToTop")} <ArrowUpRight className="size-3" aria-hidden="true" />
           </Link>
         </div>

@@ -307,7 +307,7 @@ function FacetButton({
       <span
         className={cn(
           "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-          active ? "bg-white/15 text-cyan-200" : "bg-slate-100 text-slate-500",
+          active ? "bg-white/15 text-cyan-200" : "bg-slate-100 text-metadata-ink",
         )}
       >
         {count}
@@ -329,7 +329,7 @@ function SelectControl({
 }) {
   return (
     <label className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white pl-3 pr-1 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100">
-      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</span>
+      <span className="text-[11px] font-bold uppercase tracking-wide text-metadata-ink">{label}</span>
       <span className="relative inline-flex items-center">
         <select
           value={value}
@@ -365,12 +365,12 @@ function ResultCard({ item, terms }: { item: IndexedEntry & { score: number }; t
           <KindIcon aria-hidden className="size-3.5" />
           {KIND_LABELS[entry.kind]}
         </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200">
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-metadata-ink ring-1 ring-inset ring-slate-200">
           <AxisIcon aria-hidden className="size-3" />
           {AXIS_SHORT_LABELS[entry.axis]}
         </span>
         {entry.year ? (
-          <span className="ml-auto text-xs font-bold tabular-nums text-slate-400">{entry.year}</span>
+          <span className="ml-auto text-xs font-bold tabular-nums text-metadata-ink">{entry.year}</span>
         ) : null}
       </div>
 
@@ -386,7 +386,7 @@ function ResultCard({ item, terms }: { item: IndexedEntry & { score: number }; t
         {entry.keywords.slice(0, 4).map((keyword) => (
           <span
             key={keyword}
-            className="rounded-md bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200"
+            className="rounded-md bg-slate-50 px-2 py-1 text-[11px] font-medium text-metadata-ink ring-1 ring-inset ring-slate-200"
           >
             <HighlightedText text={keyword} terms={terms} />
           </span>
@@ -394,7 +394,7 @@ function ResultCard({ item, terms }: { item: IndexedEntry & { score: number }; t
       </div>
 
       <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-        <span className="line-clamp-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <span className="line-clamp-2 text-[11px] font-semibold uppercase tracking-wide text-metadata-ink">
           {entry.unit}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-700">
@@ -560,7 +560,7 @@ export default function ResearchExplorer() {
                 key={stat.label}
                 className="rounded-2xl border border-slate-200 bg-white/70 px-4 py-3 backdrop-blur"
               >
-                <dt className="order-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <dt className="order-2 text-[11px] font-semibold uppercase tracking-wide text-metadata-ink">
                   {stat.label}
                 </dt>
                 <dd className="text-2xl font-bold tabular-nums text-blue-900">{stat.value}</dd>
@@ -591,7 +591,7 @@ export default function ResearchExplorer() {
               aria-label="Rechercher dans la recherche ABS"
               aria-describedby="research-results-count"
               aria-controls="research-results"
-              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-12 pr-20 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full rounded-2xl border border-slate-300 bg-white pl-12 pr-20 text-base text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button
@@ -608,7 +608,7 @@ export default function ResearchExplorer() {
             ) : (
               <kbd
                 aria-hidden
-                className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-400 sm:block"
+                className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-metadata-ink sm:block"
               >
                 /
               </kbd>
@@ -651,7 +651,7 @@ export default function ResearchExplorer() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <SelectControl
+              <SelectControl aria-label="Filtrer par axe de recherche"
                 label="Axe"
                 value={axis}
                 onChange={(event) => setAxis(event.target.value as ResearchAxisKey | "all")}
@@ -664,7 +664,7 @@ export default function ResearchExplorer() {
                 ))}
               </SelectControl>
 
-              <SelectControl
+              <SelectControl aria-label="Filtrer par année de publication"
                 label="Année"
                 value={String(year)}
                 onChange={(event) =>
@@ -679,7 +679,7 @@ export default function ResearchExplorer() {
                 ))}
               </SelectControl>
 
-              <SelectControl
+              <SelectControl aria-label="Trier les résultats"
                 label="Tri"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as "relevance" | "recent" | "alpha")}
@@ -697,7 +697,7 @@ export default function ResearchExplorer() {
               {results.length === 0
                 ? "Aucun résultat"
                 : `${results.length} résultat${results.length > 1 ? "s" : ""}`}
-              <span className="font-normal text-slate-400">
+              <span className="font-normal text-metadata-ink">
                 {" "}
                 sur {RESEARCH_ENTRIES.length} travaux indexés
               </span>
@@ -766,7 +766,7 @@ export default function ResearchExplorer() {
                     Afficher {Math.min(PAGE_SIZE, results.length - visibleResults.length)} résultats de plus
                     <ChevronDown aria-hidden className="ml-2 size-4" />
                   </Button>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-600">
                     {visibleResults.length} sur {results.length} affichés
                   </p>
                 </div>
@@ -775,7 +775,7 @@ export default function ResearchExplorer() {
           )}
 
           <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-metadata-ink">
               Index local, aucune requête réseau : la recherche reste instantanée, même sur mobile.
             </p>
             <Link
