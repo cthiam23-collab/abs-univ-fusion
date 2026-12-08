@@ -148,7 +148,7 @@ export default function InternationalStudentsPage() {
               <div className="flex flex-wrap gap-4">
                 <Button asChild size="lg" className="bg-cyan-400 text-blue-950 hover:bg-cyan-300 font-semibold">
                   <Link href="/apply/international">
-                    Candidater en ligne
+                    Candidature internationale
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-blue-900">

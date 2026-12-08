@@ -140,7 +140,7 @@ function FeatureGrid({ items }: { items: { title: string; description: string; i
           <CardContent className="p-6">
             <h3 className="text-lg font-bold text-blue-900 mb-2">{item.title}</h3>
             <p className="text-sm text-slate-600 mb-4">{item.description}</p>
-            <Link href={item.link} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-cyan-400">
+            <Link href={item.link} aria-label={`Descubrir : ${item.title}`} className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-cyan-400">
               Descubrir <ArrowRight className="h-4 w-4" />
             </Link>
           </CardContent>

@@ -300,7 +300,7 @@ export default function AcademicProgramsPage() {
                           ).
                         </p>
                         <Button asChild className="bg-blue-700 hover:bg-blue-900 text-white">
-                          <Link href={f.link}>
+                          <Link href={f.link} aria-label={`اكتشف الفرع : ${f.title}`}>
                             اكتشف الفرع <ArrowRight className="ml-2 h-4 w-4" />
                           </Link>
                         </Button>

@@ -156,7 +156,7 @@ export default function CampusLifePage() {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Button asChild size="lg" className="bg-blue-700 text-white hover:bg-blue-900">
-              <Link href="/admissions">
+              <Link href="/apply">
                 Candidater
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>

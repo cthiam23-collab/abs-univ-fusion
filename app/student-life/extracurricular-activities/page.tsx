@@ -104,7 +104,7 @@ export default function ExtracurricularActivitiesPage() {
                     <Button asChild>
                       <Link
                       href={`/student-life/extracurricular-activities/${category.category}/${item.name.toLowerCase().replace(/\s+/g, "-")}`}
-                    >Learn More</Link>
+                     aria-label={`Learn More : ${item.name}`}>Learn More</Link>
                     </Button>
                   </CardContent>
                 </Card>
