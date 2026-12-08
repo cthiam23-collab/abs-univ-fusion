@@ -122,7 +122,7 @@ export default function ProgramsPage() {
                   <f.icon className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-cyan-600">{f.pole}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-eyebrow-ink">{f.pole}</p>
                   <CardTitle className="text-blue-900">{f.title}</CardTitle>
                 </div>
               </div>

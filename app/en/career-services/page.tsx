@@ -235,7 +235,7 @@ export default function CareerServicesPage() {
                             <s.icon className="h-6 w-6 text-cyan-400" />
                           </div>
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-600">{s.step}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-eyebrow-ink">{s.step}</p>
                             <CardTitle className="text-blue-900">{s.title}</CardTitle>
                           </div>
                         </div>
