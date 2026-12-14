@@ -1,0 +1,16 @@
+# Slug variants of the Master pages, before/after this change (local dev server, 2026-12-14)
+# Before: the five URLs answered 404 in English (and 200 in the French tree only where the slug exists).
+# After:
+308 http://127.0.0.1:3111/en/programs/masters/mba  ->  200   (/en/programs/masters/administration-des-affaires)
+308 http://127.0.0.1:3111/en/programs/masters/finance-entreprise-ingenierie-financiere  ->  200   (/en/programs/masters/finance-dentreprise-et-ingenierie-financiere)
+308 http://127.0.0.1:3111/en/programs/masters/relations-affaires-internationales  ->  200   (/en/programs/masters/relations-et-affaires-internationales)
+308 http://127.0.0.1:3111/en/programs/masters/strategie-politique-defense  ->  200   (/en/programs/masters/strategie-et-policie-de-defense)
+308 http://127.0.0.1:3111/en/programs/masters/ingenierie-informatique  ->  200   (/en/programs/masters/ing%C3%A9nierie-informatique)
+
+# Production (www.abs-univ.com) on 2026-12-14, before this change:
+404  /en/programs/masters/administration-des-affaires
+404  /en/programs/masters/finance-dentreprise-et-ingenierie-financiere
+404  /en/programs/masters/relations-et-affaires-internationales
+404  /en/programs/masters/strategie-et-policie-de-defense
+404  /en/programs/masters/ing%C3%A9nierie-informatique
+200  /en/programs/masters/finance-entreprise-ingenierie-financiere
