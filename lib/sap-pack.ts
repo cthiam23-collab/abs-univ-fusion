@@ -44,8 +44,14 @@ export function getSapModule(code: string): SapModule | undefined {
   return SAP_MODULES.find((module) => module.code === code)
 }
 
-/** Point d'entrée d'inscription : la plateforme e-campus de l'ABS. */
-export const ECAMPUS_PACK_URL = "https://www.ecampus.abs-univ.com"
+/**
+ * Lien direct vers la catégorie du pack sur l'e-campus de l'ABS (ILIAS ref 410,
+ * « SAP — Pack de cours »). Vérifié le 15 décembre 2026 : sans compte, le lien
+ * répond 200 après redirections et ouvre la page « SAP — Pack de cours ».
+ * Le client ILIAS est `default` ; `goto.php?target=cat_410` l'utilise déjà.
+ */
+export const ECAMPUS_PACK_URL =
+  "https://www.ecampus.abs-univ.com/goto.php?target=cat_410&client_id=default"
 
 /** Nom français de l'offre sur le site : le « Training Consultant Course » demandé par la Direction. */
 export const SAP_OFFER_LABEL = "Formation consultant"
