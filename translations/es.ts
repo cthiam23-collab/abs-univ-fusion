@@ -83,6 +83,7 @@ const es = {
     calendrierAcademique: "Calendario académico",
     innovation: "Innovación y Emprendimiento",
     englishAcademy: "English Academy",
+    packSap: "Pack SAP — Formación consultor",
     conditionsAdmission: "Requisitos de admisión",
     admissionBachelor: "Admisión Grado (Licencia)",
     admissionMaster: "Admisión Máster",

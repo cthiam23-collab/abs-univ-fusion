@@ -1,0 +1,587 @@
+{
+"_note": "Pack SAP : cinq pages GDDDM (Granular Deep Dive in Modules) pour les modules MM, SD, FI, CO et IBP, rédigées à partir de la documentation officielle SAP S/4HANA et SAP IBP.",
+"courses": {
+"mm": {
+"level": "formation",
+"title": "SAP MM — Materials Management : achats et gestion des stocks",
+"presentation": "Le module SAP MM (Materials Management) couvre les achats, la gestion des stocks, la réception des marchandises, la vérification des factures fournisseurs et la valorisation des stocks. Dans SAP S/4HANA, il s'appuie sur le Business Partner pour les fournisseurs et sur le Material Ledger, obligatoire pour la valorisation.",
+"prerequis": "Aucun prérequis SAP obligatoire. Des bases de comptabilité générale, de gestion des stocks et de logistique facilitent la compréhension des intégrations avec FI, CO et SD.",
+"objectives": [
+"expliquer le rôle du module MM dans la chaîne achats et stocks",
+"décrire les structures organisationnelles et les données de base utilisées par MM",
+"dérouler le processus source-to-pay, de la demande d'achat au paiement",
+"analyser les mouvements de stock et les règles de valorisation",
+"lire les intégrations MM-FI, MM-CO, MM-SD et MM-PP",
+"identifier les transactions et les tables clés pour diagnostiquer un incident"
+],
+"gdddm": [
+{
+"title": "4.1 Périmètre et processus couverts",
+"lines": [
+"Les achats (sourcing and procurement) : demande d'achat, appel d'offres, commande d'achat, contrats et programmes de livraison.",
+"La gestion des stocks (inventory management) : entrées, sorties, transferts, réservations, inventaire physique et états de stock.",
+"La vérification des factures logistiques (logistics invoice verification) : rapprochement commande, réception et facture.",
+"La valorisation des matières (material valuation) : prix moyen pondéré ou prix standard, écarts et clôture de période.",
+"Le calcul des besoins (MRP) côté achats : propositions de demande d'achat et de commande à partir des besoins nets."
+]
+},
+{
+"title": "4.2 Structures organisationnelles",
+"lines": [
+"Mandant (client) : niveau le plus haut, numéro de mandant dans le système.",
+"Code société (company code) : entité juridique et comptable.",
+"Site (plant) : unité de production ou de stockage rattachée à un code société.",
+"Magasin (storage location) : emplacement de stock à l'intérieur d'un site.",
+"Organisation d'achats (purchasing organization) : responsable des achats pour un ou plusieurs sites.",
+"Groupe d'achats (purchasing group) : acheteur ou équipe d'acheteurs qui traite les demandes et les commandes."
+]
+},
+{
+"title": "4.3 Données de base",
+"lines": [
+"Fiche article : type d'article, unité de mesure, division, vues achats, comptabilité, magasins et données de planification ; tables MARA, MAKT, MARC, MARD et MBEW.",
+"Fournisseur : géré comme Business Partner avec le rôle fournisseur ; les données d'achats sont dans LFM1 et les données société dans LFB1.",
+"Fiche info achat (purchasing info record) : prix, conditions et délai du couple article-fournisseur ; tables EINA et EINE.",
+"Liste de sources (source list) : fournisseurs autorisés pour un article sur une période ; table EORD.",
+"Conditions de prix : grilles de remises et de majorations, stockées dans les enregistrements de conditions et lues à la commande.",
+"Données MRP : délai d'approvisionnement, lot de commande, stock de sécurité et type de MRP portés par la fiche article."
+]
+},
+{
+"title": "4.4 Processus source-to-pay",
+"lines": [
+"Demande d'achat (ME51N) : exprime un besoin, avec un article ou un texte libre, une quantité, une date et une affectation.",
+"Validation (release strategy) : la demande ou la commande suit des seuils et des niveaux d'approbation définis dans le Customizing.",
+"Appel d'offres (ME41) et saisie des prix (ME47) : consultation des fournisseurs, puis comparaison des offres (ME49).",
+"Commande d'achat (ME21N) : types principaux NB (commande standard), FO (contrat-cadre), MK (contrat) et LP (programme de livraison).",
+"Réception des marchandises (MIGO) : constatation de l'entrée, contrôle éventuel par QM, puis mise à disposition du stock.",
+"Vérification de la facture (MIRO) : rapprochement des quantités et des prix avec la commande et la réception ; les écarts hors tolérance bloquent la facture.",
+"Paiement : la facture est comptabilisée dans FI ; le paiement suit le processus fournisseur, par exemple F110 ou F-53."
+]
+},
+{
+"title": "4.5 Mouvements de stock et valorisation",
+"lines": [
+"Entrée de marchandises : mouvement 101 pour une commande, 103 puis 105 pour une entrée en stock bloqué, 501 pour une entrée sans commande.",
+"Sortie de marchandises : mouvement 201 pour une affectation à un centre de coûts, 261 pour un ordre de fabrication, 551 pour une mise au rebut.",
+"Transfert : mouvement 301 entre sites et 311 entre magasins ; les mouvements 102, 202, 262 et 302 annulent les mouvements correspondants.",
+"Retour fournisseur : mouvement 122 ; il réduit le stock et génère la reprise de valeur correspondante.",
+"Inventaire physique : création du document (MI01), saisie des comptages (MI04), puis comptabilisation des écarts (MI07).",
+"Valorisation : prix moyen pondéré (V) ou prix standard (S) ; le Material Ledger est obligatoire dans SAP S/4HANA.",
+"Comptes : la détermination des comptes (OBYC) associe les mouvements aux comptes de stock, d'écart de prix et de rapprochement réception-facture (WRX).",
+"Clôture : clôture des périodes de valorisation (MMPV), traitement des écarts (MR11) et calcul du coût réel (CKMLCP) selon le périmètre."
+]
+},
+{
+"title": "4.6 Intégration avec les autres modules",
+"lines": [
+"FI : chaque mouvement valorisé et chaque facture génèrent une écriture comptable ; les comptes sont déterminés par OBYC et la facture fournisseur est suivie dans FI.",
+"CO : les sorties et les commandes consomment des centres de coûts, des ordres internes, des ordres de fabrication ou des projets.",
+"SD : la gestion des stocks fournit le contrôle de disponibilité (ATP) ; la livraison client crée une sortie de stock.",
+"PP : le MRP et les réservations alimentent les ordres de fabrication ; la réception du produit fini entre dans le stock.",
+"QM : une réception peut déclencher un lot de contrôle ; le stock bloqué est libéré après décision d'utilisation."
+]
+},
+{
+"title": "4.7 Transactions et tables clés",
+"lines": [
+"Fiche article : MM01, MM02 et MM03 ; affichage des stocks : MMBE ; analyse des besoins : MD04.",
+"Demande d'achat : ME51N, ME52N et ME53N ; commande d'achat : ME21N, ME22N et ME23N ; liste des commandes : ME2N.",
+"Fiche info achat : ME11, ME12 et ME13 ; appels d'offres : ME41, ME47 et ME49.",
+"Mouvements : MIGO, MB51, MB52 et MB5B ; factures : MIRO, MIR4, MIR7, MR8M et MR11 ; inventaire : MI01, MI04 et MI07.",
+"Customizing : OMJJ (types de mouvement), OBYC (détermination des comptes), MMPV (clôture des périodes) et CKMLCP (coût réel).",
+"Tables principales : MARA, MAKT, MARC, MARD, MBEW, EINA, EINE, EBAN, EKKO, EKPO, RBKP, RSEG, LFA1 et LFM1.",
+"Documents matière : dans SAP S/4HANA, MATDOC est la table de référence ; MKPF et MSEG restent disponibles comme vues de compatibilité."
+]
+},
+{
+"title": "4.8 Bonnes pratiques et points de contrôle",
+"lines": [
+"Contrôler les écarts de rapprochement réception-facture (compte WRX) avant la clôture.",
+"Définir des tolérances de facture claires et traiter les factures bloquées régulièrement.",
+"Utiliser les types de mouvement standard et documenter tout mouvement spécifique ajouté dans OMJJ.",
+"Vérifier les paramètres MRP et les données de base fournisseur avant de lancer un traitement automatique.",
+"Ne jamais corriger un stock ou une valorisation par une écriture SQL directe : passer par un mouvement ou un document de correction."
+]
+},
+{
+"title": "4.9 Métiers et compétences",
+"lines": [
+"Acheteur, gestionnaire de stocks, planificateur des achats, analyste logistique et consultant SAP S/4HANA Sourcing and Procurement.",
+"La certification SAP Certified Associate — Sourcing and Procurement couvre les fondamentaux du module."
+]
+}
+],
+"note": "GDDDM — Granular Deep Dive in Modules : page de synthèse structurée par thème, rédigée à partir de la documentation officielle SAP S/4HANA.",
+"biblio": [
+["SAP Help Portal", "SAP S/4HANA — Materials Management", "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"],
+["SAP Learning", "Sourcing and Procurement in SAP S/4HANA", "https://learning.sap.com/"],
+["SAP Community", "Questions et retours d'expérience SAP S/4HANA", "https://community.sap.com/"]
+]
+},
+"sd": {
+"level": "formation",
+"title": "SAP SD — Sales and Distribution : ventes, expédition et facturation",
+"presentation": "Le module SAP SD (Sales and Distribution) couvre le cycle de vente, du devis à la facture : commandes client, détermination des prix, contrôle de disponibilité et de crédit, livraison, expédition, facturation et intégration comptable. Dans SAP S/4HANA, le client est géré comme Business Partner et les statuts de document sont portés par les tables de vente elles-mêmes.",
+"prerequis": "Aucun prérequis SAP obligatoire. Des bases de commerce, de logistique et de comptabilité facilitent la compréhension des déterminations de prix et de comptes.",
+"objectives": [
+"expliquer les étapes du cycle de vente et leurs documents",
+"décrire les structures commerciales et les données de base client et article",
+"analyser la détermination des prix et celle des comptes de revenus",
+"maîtriser le contrôle de disponibilité, la livraison et la facturation",
+"suivre le flux de documents et les intégrations SD-FI, SD-MM et SD-CO",
+"identifier les transactions et les tables clés du module"
+],
+"gdddm": [
+{
+"title": "4.1 Périmètre et processus couverts",
+"lines": [
+"Avant-vente : demande de renseignements, devis et contrats-cadres.",
+"Traitement des commandes : saisie, contrôle de disponibilité (ATP), contrôle de crédit, fixation des prix et confirmation.",
+"Logistique de sortie : liste des livraisons à traiter, livraison, picking, emballage, expédition et sortie de stock.",
+"Facturation : facture, note de crédit et note de débit, avec mise à jour comptable et statistiques.",
+"Retours : commande de retour, réception, avoir éventuel et remise en stock."
+]
+},
+{
+"title": "4.2 Structures organisationnelles",
+"lines": [
+"Organisation commerciale (sales organization) : unité responsable des ventes pour une zone.",
+"Canal de distribution (distribution channel) : voie de vente, par exemple direct, détail ou distributeur.",
+"Division (division) : ligne de produits ; l'ensemble organisation commerciale, canal et division forme la zone commerciale (sales area).",
+"Bureau de vente (sales office) et groupe de vendeurs (sales group) : découpage géographique ou commercial.",
+"Point d'expédition (shipping point) : lieu de départ des livraisons, déterminé par le Customizing.",
+"Site (plant) et magasin (storage location) : origine du stock livré."
+]
+},
+{
+"title": "4.3 Données de base",
+"lines": [
+"Client : Business Partner avec rôles client ; données générales dans KNA1, données de vente par zone dans KNVV, données société dans KNB1.",
+"Article : données de vente dans MVKE (groupe de matières, unité de vente, division) en complément de la fiche article.",
+"Fiche info article-client : référence article utilisée par le client, utile en saisie de commande.",
+"Conditions de prix : enregistrements de conditions par article, client ou hiérarchie ; tables KONH et KONP, et PRCD_ELEMENTS pour les conditions de transaction dans SAP S/4HANA.",
+"Schéma de prix (pricing procedure) : enchaînement des types de condition, par exemple PR00 (prix), K004 ou K007 (remises), MWST (taxe) et KF00 (frais de port).",
+"Détermination des comptes de revenus (VKOA) : associe les clés de compte aux comptes du grand livre selon l'organisation commerciale, le canal et la division."
+]
+},
+{
+"title": "4.4 Processus order-to-cash",
+"lines": [
+"Devis (VA21) : proposition commerciale avec validité, prix et disponibilité ; la commande (VA01) peut s'y référer.",
+"Commande client (VA01) : type standard OR, avec contrôle de disponibilité, contrôle de crédit et calcul du prix.",
+"Contrôle de disponibilité (ATP) : compare le besoin à la date demandée avec le stock et les entrées prévues ; le résultat fixe la confirmation.",
+"Liste des livraisons à traiter (VL10A) : regroupe les commandes échéance par échéance ; la livraison est créée et le picking préparé.",
+"Livraison (VL01N, VL02N) : départ, picking, emballage, expédition ; la sortie de stock est comptabilisée à la fin du processus.",
+"Facturation (VF01) : facture générée depuis la livraison ou la commande ; types standards F1 (facture), G2 (note de crédit) et L2 (note de débit).",
+"Annulation : VL09 annule la sortie de stock d'une livraison ; VF11 annule une facture et crée l'écriture inverse.",
+"Paiement client : traité dans FI, par exemple F-28 pour un encaissement manuel ou F110 pour un traitement automatique."
+]
+},
+{
+"title": "4.5 Prix, marges et crédit",
+"lines": [
+"Le schéma de prix combine le prix de base, les remises, les majorations, les frais et la taxe ; chaque type de condition a une règle de calcul.",
+"Les conditions se maintiennent par enregistrements (VK11, VK12, VK13) ou se calculent en dynamique selon le Customizing.",
+"Le coût de revient (VPRS) peut être lu depuis le calcul de coût pour analyser la marge dans la commande et la facture.",
+"Le crédit client repose sur un domaine de contrôle du crédit et une limite ; une commande qui dépasse la limite est bloquée et doit être débloquée.",
+"Les remises accordées lors du paiement sont gérées dans FI et reportées dans l'analyse des marges."
+]
+},
+{
+"title": "4.6 Intégration avec les autres modules",
+"lines": [
+"FI : la facture crée un document comptable ; les comptes de produits sont déterminés par VKOA et la taxe est calculée par SD.",
+"CO : les revenus et les coûts associés alimentent l'analyse des marges (CO-PA ou analyse des marges dans SAP S/4HANA).",
+"MM : la disponibilité provient des stocks ; la sortie de stock et les éventuelles livraisons fournisseurs (tiers) passent par MM.",
+"WM / EWM : la préparation de livraison peut générer des tâches d'entreposage si la gestion d'entrepôt est active.",
+"PP : le contrôle de disponibilité et les besoins liés aux commandes clients alimentent le calcul des besoins."
+]
+},
+{
+"title": "4.7 Transactions et tables clés",
+"lines": [
+"Commandes : VA01, VA02, VA03 et VA05 (liste des commandes) ; devis : VA11 et VA21.",
+"Livraisons : VL10A, VL01N, VL02N, VL03N et VL09 ; expédition : VL06O.",
+"Facturation : VF01, VF02, VF03 et VF11 ; conditions : VK11, VK12 et VK13 ; comptes de revenus : VKOA.",
+"Client : BP (Business Partner) ; stocks : MMBE.",
+"Tables principales : VBAK, VBAP, VBEP, LIPS, LIKP, VBRK, VBRP, VBFA, VBBE, KNA1, KNVV, KNB1, MVKE et PRCD_ELEMENTS.",
+"Dans SAP S/4HANA, les tables de statut VBUK et VBUP sont remplacées par des champs de statut portés par VBAK, VBAP et VBFA."
+]
+},
+{
+"title": "4.8 Bonnes pratiques et points de contrôle",
+"lines": [
+"Vérifier la détermination du schéma de prix et la présence des enregistrements de conditions avant de facturer.",
+"Analyser les documents bloqués (prix, crédit, disponibilité) avant la clôture de période.",
+"Utiliser le flux de documents (VBFA) pour retrouver l'origine d'une livraison ou d'une facture.",
+"En cas d'annulation, corriger d'abord la facture, puis la livraison, pour garder les écritures cohérentes.",
+"Contrôler la correspondance des comptes de revenus (VKOA) après l'ajout d'une division ou d'un nouveau canal."
+]
+},
+{
+"title": "4.9 Métiers et compétences",
+"lines": [
+"Assistant commercial, gestionnaire de commandes, planificateur de livraisons, analyste de la marge et consultant SAP S/4HANA Sales.",
+"La certification SAP Certified Associate — Sales and Distribution couvre les fondamentaux du module."
+]
+}
+],
+"note": "GDDDM — Granular Deep Dive in Modules : page de synthèse structurée par thème, rédigée à partir de la documentation officielle SAP S/4HANA.",
+"biblio": [
+["SAP Help Portal", "SAP S/4HANA — Sales", "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"],
+["SAP Learning", "Sales in SAP S/4HANA", "https://learning.sap.com/"],
+["SAP Community", "Questions et retours d'expérience SAP S/4HANA", "https://community.sap.com/"]
+]
+},
+"fi": {
+"level": "formation",
+"title": "SAP FI — Financial Accounting : comptabilité financière",
+"presentation": "Le module SAP FI (Financial Accounting) regroupe la comptabilité financière : grand livre, comptes fournisseurs et clients, immobilisations, banques et clôture. Dans SAP S/4HANA, la comptabilité partage le journal universel ACDOCA avec le contrôle de gestion, et la comptabilité des immobilisations est intégrée à ce journal.",
+"prerequis": "Aucun prérequis SAP. Des bases de comptabilité générale, de fiscalité et de gestion financière sont utiles.",
+"objectives": [
+"décrire l'organisation comptable et les données de base de FI",
+"expliquer le cycle fournisseur, le cycle client et l'écriture au grand livre",
+"suivre les immobilisations et les opérations bancaires",
+"réaliser les opérations de clôture et lire les états financiers",
+"comprendre le journal universel et l'intégration FI-CO",
+"identifier les transactions et les tables clés"
+],
+"gdddm": [
+{
+"title": "4.1 Périmètre et processus couverts",
+"lines": [
+"Comptabilité générale (GL) : plan comptable, comptes généraux, écritures et soldes.",
+"Comptabilité fournisseurs (AP) : factures, avoirs, paiements et lettrage.",
+"Comptabilité clients (AR) : factures, encaissements, relances et lettrage.",
+"Comptabilité des immobilisations (AA) : acquisitions, amortissements et sorties.",
+"Trésorerie et banque : relevés bancaires, rapprochement et journal de caisse.",
+"Clôture comptable : écritures de clôture, valorisation en devise étrangère et états financiers."
+]
+},
+{
+"title": "4.2 Organisation comptable",
+"lines": [
+"Code société (company code) : périmètre juridique et comptable, avec sa devise et son exercice.",
+"Plan comptable opérationnel (chart of accounts) : comptes utilisés par un code société.",
+"Variante d'exercice (fiscal year variant) et variante de périodes (posting period variant) : découpent l'année et ouvrent ou ferment les périodes.",
+"Type de document (document type) et clé de comptabilisation (posting key) : classent l'écriture et contrôlent les comptes.",
+"Groupes de statuts de zones (field status group) : imposent les zones obligatoires d'un compte.",
+"Ledgers : le ledger principal et, si besoin, des ledgers parallèles pour d'autres référentiels comptables ; dans SAP S/4HANA, l'ensemble alimente ACDOCA.",
+"Centres de profit, segments et zones fonctionnelles : ajoutent des axes d'analyse aux écritures."
+]
+},
+{
+"title": "4.3 Données de base",
+"lines": [
+"Comptes généraux : SKA1 (plan comptable), SKB1 (données par code société) et SKAT (libellés).",
+"Business Partner client ou fournisseur : BUT000 pour les données générales, KNA1 et KNB1 ou LFA1 et LFB1 pour les données de client ou de fournisseur, KNVV et LFM1 pour les données de vente ou d'achat.",
+"Immobilisations : classe d'immobilisation, fiche (ANLA), livres d'amortissement (ANLB) et valeurs (ANLC).",
+"Banques : BNKA pour les banques ; conditions de paiement : T052.",
+"Taux de change : tables des taux et types de cours définis dans le Customizing."
+]
+},
+{
+"title": "4.4 Cycle fournisseur et cycle client",
+"lines": [
+"Facture fournisseur : saisie manuelle (FB60) ou facture logistique (MIRO) ; elle est comptabilisée au compte de charges ou d'immobilisation et au compte fournisseur.",
+"Paiement fournisseur : proposition et exécution du traitement automatique (F110) ou paiement manuel (F-53), puis lettrage avec la facture.",
+"Facture client : saisie manuelle (FB70) ou générée par la facturation SD (VF01).",
+"Encaissement client : saisie manuelle (F-28) ou intégration du relevé bancaire, puis lettrage avec la facture.",
+"Relance client : programme de relances (F150) avec niveaux, frais et délais.",
+"Affichage et lettrage : FBL1N (fournisseurs), FBL5N (clients), FBL3N (grand livre) ; F-32 et F-44 pour lettrer manuellement.",
+"Grand livre : écritures manuelles avec F-02 ou l'application Fiori Gérer les écritures ; comptes de rapprochement des clients et fournisseurs mis à jour automatiquement."
+]
+},
+{
+"title": "4.5 Immobilisations, banque et clôture",
+"lines": [
+"Création d'immobilisation avec AS01 ; acquisition depuis une commande d'achat affectée à une immobilisation, ou saisie directe.",
+"Amortissement : calcul et comptabilisation par le programme AFAB ; analyse dans AW01N.",
+"Sortie ou mise au rebut : document de sortie qui solde la valeur nette et génère l'écriture correspondante.",
+"Relevés bancaires : traitement des relevés (par exemple FEBAN) et rapprochement avec les paiements enregistrés.",
+"Clôture : répartition des charges et produits, valorisation en devises (par exemple FAGL_FC_VAL), puis contrôle des soldes (FAGLB03, FAGLL03 et FS10N).",
+"États financiers : bilan, compte de résultat et tableau des flux construits à partir des soldes du grand livre.",
+"Journal universel : ACDOCA regroupe les lignes FI et CO ; il est la source des analyses et des rapports de gestion."
+]
+},
+{
+"title": "4.6 Intégration FI-CO et FI-MM",
+"lines": [
+"MM : les mouvements de stock et les factures génèrent des écritures ; la détermination des comptes (OBYC) choisit le compte de stock, d'écart ou de rapprochement.",
+"SD : la facture de vente alimente les produits et la taxe ; VKOA détermine les comptes de revenus.",
+"CO : les écritures portent des centres de coûts, des ordres internes ou des comptes analytiques ; FI et CO partagent ACDOCA.",
+"AA : les acquisitions liées à une commande d'achat passent par MM avec une affectation d'immobilisation.",
+"Taxes : les codes de taxe sont définis dans le Customizing et calculés dans FI ou SD."
+]
+},
+{
+"title": "4.7 Transactions et tables clés",
+"lines": [
+"Grand livre : F-02, FBL3N, FAGLB03, FAGLL03 et FS10N.",
+"Fournisseurs : FB60, F-53, F110, FBL1N et F-44 ; clients : FB70, F-28, F150, FBL5N et F-32.",
+"Immobilisations : AS01, AS02, AS03, AFAB et AW01N ; banque : FEBAN.",
+"Depuis SD et MM : VF01 pour la facture de vente, MIRO pour la facture logistique.",
+"Tables principales : BKPF, ACDOCA, BSID, BSAD, BSIK, BSAK, SKA1, SKB1, KNA1, KNB1, LFA1, LFB1, ANLA, ANLC et BNKA.",
+"Dans SAP S/4HANA, ACDOCA porte les lignes du journal universel ; les anciennes tables de totaux ne sont plus alimentées comme en ECC."
+]
+},
+{
+"title": "4.8 Bonnes pratiques et points de contrôle",
+"lines": [
+"Saisir les écritures avec le bon type de document et la bonne clé de comptabilisation.",
+"Contrôler les comptes de rapprochement clients et fournisseurs par rapport aux soldes du grand livre.",
+"Analyser les écarts de réception-facture et les factures bloquées avant la clôture.",
+"Fermer les périodes comptables après validation des écritures et des rapprochements bancaires.",
+"Documenter les schémas de détermination (VKOA, OBYC) lors de tout changement d'organisation."
+]
+},
+{
+"title": "4.9 Métiers et compétences",
+"lines": [
+"Comptable, comptable fournisseurs ou clients, contrôleur financier et consultant SAP S/4HANA Finance.",
+"La certification SAP Certified Associate — Financial Accounting couvre les fondamentaux du module."
+]
+}
+],
+"note": "GDDDM — Granular Deep Dive in Modules : page de synthèse structurée par thème, rédigée à partir de la documentation officielle SAP S/4HANA.",
+"biblio": [
+["SAP Help Portal", "SAP S/4HANA — Finance", "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"],
+["SAP Learning", "Financial Accounting in SAP S/4HANA", "https://learning.sap.com/"],
+["SAP Community", "Questions et retours d'expérience SAP S/4HANA", "https://community.sap.com/"]
+]
+},
+"co": {
+"level": "formation",
+"title": "SAP CO — Controlling : contrôle de gestion",
+"presentation": "Le module SAP CO (Controlling) couvre le contrôle de gestion : centres de coûts, centres de profit, ordres internes, calcul du coût de revient, analyse des marges et allocations. Dans SAP S/4HANA, CO est intégré au journal universel ACDOCA, qui porte les lignes comptables et analytiques dans une même table.",
+"prerequis": "Aucun prérequis SAP. Des bases de comptabilité de gestion, de calcul de coûts et d'analyse financière facilitent l'apprentissage.",
+"objectives": [
+"expliquer le rôle du contrôle de gestion et son intégration à FI",
+"décrire les structures analytiques : centres de coûts, centres de profit et ordres internes",
+"suivre les coûts réels et les imputations analytiques",
+"comprendre le calcul du coût de revient produit et le Material Ledger",
+"analyser les marges et produire les rapports de gestion",
+"identifier les transactions et les tables clés"
+],
+"gdddm": [
+{
+"title": "4.1 Périmètre et processus couverts",
+"lines": [
+"Comptabilité analytique des coûts (cost center accounting) : coûts et produits par centre de coûts.",
+"Comptabilité des centres de profit (profit center accounting) : résultat par centre de profit, intégré au journal universel dans SAP S/4HANA.",
+"Ordres internes (internal orders) : suivi budgétaire et analyse de coûts ponctuels ou de projets internes.",
+"Calcul du coût de revient produit (product costing) : estimation du coût des produits à partir des nomenclatures et des gammes.",
+"Analyse de rentabilité (CO-PA ou analyse des marges) : résultat par marché, produit, client ou commande.",
+"Allocations : répartition et imputation des coûts entre centres, ordres et produits."
+]
+},
+{
+"title": "4.2 Structures analytiques",
+"lines": [
+"Domaine de contrôle (controlling area) : périmètre comptable du contrôle de gestion, partagé par un ou plusieurs codes société ; table TKA01.",
+"Centre de coûts : unité qui supporte des coûts ; il est regroupé dans une hiérarchie standard (tables CSKS et CSKA).",
+"Centre de profit : unité qui analyse un résultat ; il est rattaché à une hiérarchie (tables CEPC et CEPCT).",
+"Type d'activité (activity type) et tarif d'activité : valorisent les prestations internes entre centres de coûts (table CSLA).",
+"Élément de coût : en SAP S/4HANA, les comptes du grand livre servent d'éléments de coût ; la distinction primaire ou secondaire se règle dans le Customizing.",
+"Ordre interne (AUFK) : objet de collecte de coûts, avec budget, règles d'affectation et règlement éventuel.",
+"Groupes de coûts et clés de répartition : organisent les allocations et les états."
+]
+},
+{
+"title": "4.3 Données de base",
+"lines": [
+"Créer un centre de coûts avec KS01 (modifier KS02, afficher KS03) et le rattacher à la hiérarchie.",
+"Créer un centre de profit avec KE51 (modifier KE52, afficher KE53) et le rattacher à sa hiérarchie.",
+"Créer un ordre interne avec KO01 (modifier KO02, afficher KO03).",
+"Définir les types d'activité avec KL01, KL02 et KL03, puis les tarifs de plan avec KP26.",
+"Définir les clés de répartition et les cycles d'allocation : KSU1 pour l'imputation (assessment) ou KSV1 pour la distribution.",
+"Paramétrer le domaine de contrôle et les variantes de période dans le Customizing."
+]
+},
+{
+"title": "4.4 Suivi et imputations analytiques",
+"lines": [
+"Les écritures FI, MM et SD alimentent automatiquement les centres de coûts, ordres et centres de profit selon l'affectation.",
+"Les imputations manuelles de coûts (KB11N) corrigent une affectation analytique sans toucher au document comptable source.",
+"Les répartitions d'activité internes valorisent un temps ou une prestation avec un type d'activité.",
+"L'imputation (KSU5) transfère des coûts de centres donneurs vers des centres receveurs ; la distribution (KSV5) répartit des coûts sans changer leur nature.",
+"Les ordres internes collectent les coûts puis les règlent vers un centre de coûts, un ordre de fabrication ou un actif.",
+"Les budgets d'ordres internes sont contrôlés avant l'engagement des dépenses.",
+"Analyse des coûts : KSB1 pour les postes par centre de coûts et S_ALR_87013611 pour la comparaison réel/prévision."
+]
+},
+{
+"title": "4.5 Coût de revient et analyse des marges",
+"lines": [
+"Le calcul du coût de revient (CK11N) s'appuie sur la nomenclature, la gamme, les prix des composants et les tarifs d'activité.",
+"Le coût estimé est marqué et libéré (CK24) pour mettre à jour le prix standard d'un article dans le Material Ledger.",
+"Le Material Ledger, obligatoire dans SAP S/4HANA, calcule un prix réel par période et permet l'actual costing (CKMLCP).",
+"Les écarts entre le coût standard et le coût réel sont analysés par composant de coût.",
+"L'analyse des marges compare revenus et coûts par produit, client ou commande ; dans SAP S/4HANA, elle s'appuie sur ACDOCA et les vues analytiques associées.",
+"La clôture CO suit un ordre classique : imputations, répartitions, calcul de coût réel, clôture de période puis reporting."
+]
+},
+{
+"title": "4.6 Intégration avec FI, MM, SD et PP",
+"lines": [
+"FI : chaque écriture comptable peut porter une affectation analytique ; le journal universel ACDOCA rend cette information disponible à CO.",
+"MM : les sorties de stock, factures et écarts de prix sont affectés à un centre de coûts, un ordre ou un produit.",
+"SD : les factures de vente alimentent les revenus et les coûts de revient dans l'analyse des marges.",
+"PP : les ordres de fabrication collectent les coûts de matière, d'activité et de frais généraux ; le calcul de coût utilise les composants et les gammes.",
+"AA : les amortissements des immobilisations sont affectés à un centre de coûts ou à un ordre."
+]
+},
+{
+"title": "4.7 Transactions et tables clés",
+"lines": [
+"Centres de coûts : KS01, KS02 et KS03 ; centres de profit : KE51, KE52 et KE53.",
+"Éléments de coût : KA01, KA02 et KA03 ; types d'activité : KL01, KL02 et KL03 ; tarifs : KP26.",
+"Ordres internes : KO01, KO02 et KO03.",
+"Imputations : KB11N, KSU1 et KSU5, KSV1 et KSV5 ; coût de revient : CK11N, CK24 et CKMLCP ; analyses : KSB1, KE30 et S_ALR_87013611.",
+"Tables principales : ACDOCA, CSKS, CSKA, CSLA, CEPC, CEPCT, AUFK et TKA01.",
+"Dans SAP S/4HANA, les anciennes tables de totaux (COSP, COSS) et de postes (COEP) ne sont plus alimentées comme en ECC ; ACDOCA est la source de référence."
+]
+},
+{
+"title": "4.8 Bonnes pratiques et points de contrôle",
+"lines": [
+"Définir une hiérarchie de centres de coûts simple et stable avant la mise en production.",
+"Renseigner systématiquement l'affectation analytique dans les données de base (article, fournisseur, commande).",
+"Tester les cycles de répartition et d'imputation sur une période brouillon avant de les lancer en réel.",
+"Rapprocher CO et FI via le journal universel avant de publier les états de gestion.",
+"Verrouiller les périodes de contrôle de gestion après validation des imputations et du calcul de coût."
+]
+},
+{
+"title": "4.9 Métiers et compétences",
+"lines": [
+"Contrôleur de gestion, cost controller, analyste performance et consultant SAP S/4HANA Management Accounting.",
+"La certification SAP Certified Associate — Management Accounting couvre les fondamentaux de FI-CO."
+]
+}
+],
+"note": "GDDDM — Granular Deep Dive in Modules : page de synthèse structurée par thème, rédigée à partir de la documentation officielle SAP S/4HANA.",
+"biblio": [
+["SAP Help Portal", "SAP S/4HANA — Controlling", "https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE"],
+["SAP Learning", "Management Accounting in SAP S/4HANA", "https://learning.sap.com/"],
+["SAP Community", "Questions et retours d'expérience SAP S/4HANA", "https://community.sap.com/"]
+]
+},
+"ibp": {
+"level": "formation",
+"title": "SAP IBP — Integrated Business Planning : planification intégrée",
+"presentation": "SAP Integrated Business Planning for Supply Chain (SAP IBP) est une solution cloud qui réunit la planification de la demande, de l'approvisionnement, des stocks et de la réponse dans un modèle de données unique. Elle complète SAP S/4HANA : IBP planifie à moyen et long terme, S/4HANA exécute les commandes, les stocks et la facturation.",
+"prerequis": "Aucun prérequis SAP obligatoire. Des notions de supply chain, de prévision et de gestion des stocks sont utiles ; l'interface est web et Excel, sans code de transaction SAP GUI.",
+"objectives": [
+"expliquer la place de SAP IBP dans la planification de la chaîne logistique",
+"décrire les modules : demande, S&OP, approvisionnement, stocks et réponse",
+"modéliser un domaine de planification : dimensions, niveaux et indicateurs",
+"suivre le processus de prévision, d'équilibrage et de scénarios",
+"comprendre l'intégration des données avec SAP S/4HANA",
+"identifier les bonnes pratiques de performance et de gouvernance"
+],
+"gdddm": [
+{
+"title": "4.1 Périmètre et positionnement",
+"lines": [
+"SAP IBP est une solution cloud (SaaS) construite sur SAP HANA ; elle n'a pas de codes de transaction SAP GUI classiques.",
+"Elle couvre la planification intégrée : prévision de la demande, planification des approvisionnements, optimisation des stocks, réponse et processus S&OP.",
+"SAP S/4HANA reste le système d'exécution : commandes, stocks, achats, production et comptabilité ; IBP échange des données avec lui.",
+"Les applications principales sont : SAP IBP for demand, SAP IBP for sales and operations, SAP IBP for response and supply, SAP IBP for inventory et SAP Supply Chain Control Tower.",
+"Le module SAP IBP for demand-driven replenishment existe encore pour les licences antérieures ; SAP recommande l'offre actuelle."
+]
+},
+{
+"title": "4.2 Modèle de planification",
+"lines": [
+"Domaine de planification (planning area) : espace de données et de paramétrage d'un périmètre de planification.",
+"Dimensions : axes du modèle, par exemple produit, localisation, client, temps, version et scénario.",
+"Types de données de base et attributs : décrivent les membres de chaque dimension et leurs caractéristiques.",
+"Niveaux de planification (planning levels) : combinaison de dimensions sur laquelle on saisit et on agrège les indicateurs.",
+"Indicateurs (key figures) : quantités, valeurs, prix, prévisions, stocks et indicateurs calculés par des expressions.",
+"Profil temporel (time profile) : définit la granularité passé/futur, par exemple mois puis semaine.",
+"Versions et scénarios : la version est la vue de référence ; le scénario permet de simuler une variante (what-if) sans modifier le plan de travail."
+]
+},
+{
+"title": "4.3 Applications et processus",
+"lines": [
+"Demande : historique des ventes, prévisions statistiques, apprentissage automatique, ajustements collaboratifs et segmentation.",
+"S&OP : revue des produits, de la demande et de l'offre, équilibrage, scénarios et revue de direction.",
+"Approvisionnement (supply planning) : heuristique de planification ou optimisation sous contraintes de capacité et de coûts.",
+"Stocks (inventory planning and optimization) : calcul des stocks de sécurité et optimisation multi-échelons.",
+"Réponse et approvisionnement (response and supply) : planification opérationnelle, ordres planifiés, allocation et priorisation.",
+"Supply Chain Control Tower : visibilité, alertes, suivi des exceptions et gestion des cas.",
+"Processus type : charger les données, prévoir, ajuster, équilibrer l'offre et la demande, comparer les scénarios, valider en S&OP puis transmettre le plan."
+]
+},
+{
+"title": "4.4 Données et intégration avec SAP S/4HANA",
+"lines": [
+"Les données de base (produits, localisations, clients, fournisseurs) et les données transactionnelles (historique de ventes, commandes, stocks, ordres) proviennent en général de SAP S/4HANA.",
+"L'intégration périodique (time series) passe par SAP Cloud Integration et le complément SAP S/4HANA Supply Chain Integration Add-On for SAP IBP ; les jobs sont suivis dans l'application Data Integration Jobs.",
+"L'intégration temps réel (order-based planning, réponse) utilise la Core Interface (CIF) via bgRFC pour échanger commandes, stocks et ordres.",
+"Les prévisions validées peuvent être renvoyées vers SAP S/4HANA, par exemple comme besoins indépendants, selon le scénario d'intégration retenu.",
+"SAP Analytics Cloud peut compléter IBP pour des tableaux de bord et des analyses avancées.",
+"Fichiers CSV et chargement manuel dans Data Integration Jobs restent possibles pour les données de faible volume."
+]
+},
+{
+"title": "4.5 Prévision, scénarios et collaboration",
+"lines": [
+"Les algorithmes de prévision combinent tendance, saisonnalité, événements et corrections manuelles ; l'utilisateur garde la main sur l'ajustement.",
+"Les prévisions sont comparées à l'historique et aux objectifs pour mesurer la qualité (erreur de prévision, biais).",
+"Les scénarios permettent de tester une hausse de demande, une rupture d'approvisionnement ou un changement de capacité et de comparer les résultats.",
+"Les alertes signalent les écarts entre prévision et plan, les retards ou les dépassements de seuil.",
+"Les commentaires et les tâches facilitent la collaboration entre planificateurs, ventes, production et finance.",
+"Le modèle Excel et l'interface web partagent le même plan : chaque modification est visible par les autres utilisateurs."
+]
+},
+{
+"title": "4.6 Performance et exploitation",
+"lines": [
+"Le nombre de dimensions, de niveaux de planification et d'indicateurs influence directement les temps de calcul et le volume stocké.",
+"Les calculs lourds (prévisions, heuristiques, optimisation) s'exécutent en arrière-plan ; il faut surveiller les files et les journaux d'exécution.",
+"Les jobs d'intégration doivent être planifiés et contrôlés (volumes, erreurs, données manquantes) avant chaque cycle de planification.",
+"Les données de base doivent être propres et alignées avec SAP S/4HANA : un code produit ou un site inconnu bloque la planification.",
+"Les évolutions du modèle passent par la gestion des versions et une phase de test avant la production."
+]
+},
+{
+"title": "4.7 Concepts et objets clés",
+"lines": [
+"Il n'existe pas de tables SAP classiques de type MARA ou VBAK : les données résident dans le tenant SAP IBP (SAP HANA Cloud).",
+"Objets de modélisation : planning area, dimension, master data type, planning level, key figure et time profile.",
+"Applications web : Data Integration Jobs, Manage Planning Areas, Planning Views, Analytics et Alert Management.",
+"Interfaces : complément Microsoft Excel pour SAP IBP, interface web et accès mobile.",
+"Outils : expressions de calcul, scripts de prévision, modèles d'optimisation, API et flux d'intégration SAP Cloud Integration."
+]
+},
+{
+"title": "4.8 Bonnes pratiques",
+"lines": [
+"Commencer par un modèle simple, avec les dimensions strictement nécessaires, puis l'étendre.",
+"Fixer la granularité temporelle et les versions avant de charger les données.",
+"Documenter les règles de prévision, les scénarios et les responsabilités de chaque étape S&OP.",
+"Mesurer la qualité de la prévision et l'écart au plan à chaque cycle.",
+"Prévoir la reprise des données et la réconciliation avec SAP S/4HANA avant la mise en production."
+]
+},
+{
+"title": "4.9 Métiers et compétences",
+"lines": [
+"Planificateur de la demande, planificateur approvisionnement, responsable S&OP, consultant SAP IBP et analyste supply chain.",
+"La certification SAP Certified Associate — SAP IBP for Supply Chain couvre les fondamentaux de la solution."
+]
+}
+],
+"note": "GDDDM — Granular Deep Dive in Modules : les applications et fonctionnalités citées suivent la documentation officielle SAP IBP.",
+"biblio": [
+["SAP Help Portal", "SAP Integrated Business Planning for Supply Chain", "https://help.sap.com/docs/SAP_INTEGRATED_BUSINESS_PLANNING"],
+["SAP Learning", "Exploring Planning Processes in SAP IBP", "https://learning.sap.com/courses/exploring-planning-processes-in-sap-ibp"],
+["SAP", "SAP IBP — Fonctionnalités", "https://www.sap.com/products/scm/integrated-business-planning/features.html"]
+]
+}
+}
+}

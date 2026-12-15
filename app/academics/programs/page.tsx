@@ -5,19 +5,23 @@ import { buildMetadata } from "@/lib/seo"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
 import {
   ArrowRight,
   Award,
   BookOpen,
   Briefcase,
   Cpu,
+  ExternalLink,
   GraduationCap,
   Globe2,
   Languages,
   Mountain,
   Newspaper,
+  Sparkles,
   Sprout,
 } from "lucide-react"
+import { ECAMPUS_PACK_URL, SAP_MODULES, SAP_OFFER_LABEL } from "@/lib/sap-pack"
 
 export const metadata: Metadata = buildMetadata({
   title: "Formations Licence et Master | ABS Bamako",
@@ -245,6 +249,62 @@ export default function AcademicProgramsPage() {
                 Conditions d&apos;admission
               </Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Pack SAP — mis en avant en tête des formations */}
+      <section className="bg-slate-50 pt-12" aria-labelledby="pack-sap-titre">
+        <div className="container mx-auto px-4">
+          <div className="rounded-2xl border-2 border-cyan-400 bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 p-6 text-white shadow-xl md:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-cyan-400 text-slate-950 hover:bg-cyan-300">
+                <Sparkles className="mr-1 size-3.5" /> Nouveau
+              </Badge>
+              <Badge variant="outline" className="border-cyan-300/60 text-cyan-200">
+                {SAP_OFFER_LABEL} · Training Consultant Course
+              </Badge>
+            </div>
+            <h2 id="pack-sap-titre" className="mt-4 text-2xl font-bold md:text-3xl">
+              Pack SAP — SAP S/4HANA et SAP IBP : cinq modules en GDDDM
+            </h2>
+            <p className="mt-3 max-w-3xl text-blue-100">
+              MM (Materials Management), SD (Sales and Distribution), FI (Financial Accounting), CO
+              (Controlling) et IBP (Integrated Business Planning) : une page complète par module,
+              rédigée à partir de la documentation officielle SAP. Inscription sur l&apos;e-campus.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {SAP_MODULES.map((module) => (
+                <li key={module.code}>
+                  <Link
+                    href={`/programs/sap/${module.code}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-semibold text-white transition-colors hover:bg-cyan-400 hover:text-slate-950"
+                    aria-label={`Module SAP ${module.code.toUpperCase()} : ${module.title}`}
+                  >
+                    <span className="uppercase">{module.code}</span>
+                    <span className="font-normal">
+                      {module.title.split(" — ")[1]?.split(" : ")[0] ?? module.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Button asChild className="bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300">
+                <Link href="/programs/sap">
+                  Découvrir le pack SAP <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="border-white bg-transparent font-semibold text-white hover:bg-white hover:text-blue-900"
+              >
+                <a href={ECAMPUS_PACK_URL} target="_blank" rel="noopener noreferrer">
+                  S&apos;inscrire sur l&apos;e-campus <ExternalLink className="ml-2 size-4" />
+                </a>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

@@ -90,6 +90,7 @@ export const fr = {
     calendrierAcademique: "Calendrier académique",
     innovation: "Innovation & entrepreneuriat",
     englishAcademy: "English Academy",
+    packSap: "Pack SAP — Formation consultant",
     // Admissions
     conditionsAdmission: "Conditions d'admission",
     admissionBachelor: "Admission Bachelor (Licence)",

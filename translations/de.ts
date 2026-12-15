@@ -83,6 +83,7 @@ const de = {
     calendrierAcademique: "Akademischer Kalender",
     innovation: "Innovation & Unternehmertum",
     englishAcademy: "English Academy",
+    packSap: "SAP-Paket — Beraterschulung",
     conditionsAdmission: "Zulassungsvoraussetzungen",
     admissionBachelor: "Bewerbung Bachelor (Licence)",
     admissionMaster: "Bewerbung Master",

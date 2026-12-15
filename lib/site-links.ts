@@ -57,6 +57,8 @@ const masters: NavLink[] = [
 ]
 
 const academicsLinks: NavLink[] = [
+  // Pack SAP (GDDDM) : mis en tête de la colonne pour être trouvé en un coup d'œil.
+  { labelKey: "nav.packSap", href: "/programs/sap" },
   { labelKey: "nav.catalogueProgrammes", href: "/academics/programs" },
   { labelKey: "nav.approchePedagogique", href: "/academics/pedagogy" },
   { labelKey: "nav.catalogueCours", href: "/academics/course-catalog" },

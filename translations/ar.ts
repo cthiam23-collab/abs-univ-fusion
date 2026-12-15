@@ -83,6 +83,7 @@ const ar = {
     calendrierAcademique: "التقويم الأكاديمي",
     innovation: "الابتكار وريادة الأعمال",
     englishAcademy: "أكاديمية الإنجليزية",
+    packSap: "حزمة SAP — تكوين المستشار",
     conditionsAdmission: "شروط القبول",
     admissionBachelor: "الترشيح للإجازة",
     admissionMaster: "الترشيح للماجستير",

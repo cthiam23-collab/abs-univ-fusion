@@ -24,6 +24,7 @@ const universiteLinks: FooterLink[] = [
 ]
 
 const formationsLinks: FooterLink[] = [
+  { labelKey: "nav.packSap", href: "/programs/sap" },
   { labelKey: "nav.catalogueProgrammes", href: "/academics/programs" },
   { labelKey: "nav.approchePedagogique", href: "/academics/pedagogy" },
   { labelKey: "nav.innovation", href: "/innovation" },

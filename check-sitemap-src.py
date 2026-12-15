@@ -6,7 +6,7 @@ Two things are asserted:
 1. Consistency — no duplicate <loc>, no route that LEGACY_REDIRECTS serves as a
    redirect, every canonical route the source declares is served, and every
    served <loc> is declared by a source.
-2. The published contract — 121 URLs, made of 104 editorial routes, 4
+2. The published contract — 127 URLs, made of 110 editorial routes, 4
    campus-life routes and 13 master pages under /programs/masters/<slug>, with
    no <lastmod> at all. These numbers are the contract, not a copy of the last
    build: if the route set changes, the sitemap and this block move together.
@@ -30,16 +30,18 @@ BUILD_BODIES = (
 )
 MASTER_PREFIX = "/programs/masters/"
 
-# Contrat de publication : 104 routes éditoriales + 4 pages campus-life + 13
-# masters = 121 URL, et aucun <lastmod> (les dates venaient de l'heure de clone
+# Contrat de publication : 110 routes éditoriales + 4 pages campus-life + 13
+# masters = 127 URL, et aucun <lastmod> (les dates venaient de l'heure de clone
 # Coolify, pas du contenu, et ont été retirées du sitemap).
 #
 # EXPECTED_CANONICAL compte les routes éditoriales hors campus-life ; les pages
 # campus-life sont comptées à part. /campus-life/dining et /campus-life/housing
 # sont arrivées le 2026-12-08 (les anciennes URL /dining et /housing y mènent),
 # d'où 2 -> 4 ici sans toucher au total éditorial.
-EXPECTED_TOTAL = 121
-EXPECTED_CANONICAL = 104
+# Le pack SAP ajoute 6 routes le 2026-12-15 (/programs/sap + les 5 modules), d'où
+# 104 -> 110 routes éditoriales.
+EXPECTED_TOTAL = 127
+EXPECTED_CANONICAL = 110
 EXPECTED_CAMPUS_LIFE = 4
 EXPECTED_MASTERS = 13
 EXPECTED_LASTMOD = 0
