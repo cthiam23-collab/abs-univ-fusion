@@ -80,17 +80,44 @@ const TRANSLATED = new Set<string>(TRANSLATED_PATHS)
 // Préfixes de routes dynamiques dont toutes les sous-pages sont traduites.
 export const TRANSLATED_DYNAMIC_PREFIXES: readonly string[] = ["/programs/masters/"]
 
+// Pages traduites dans une partie seulement des arbres de locale : le pack SAP
+// est publié en français et en anglais ; es, de et ar n'ont pas encore ces
+// pages et retombent sur la version française (repli documenté ci-dessus).
+// Ne pas ajouter ces chemins à TRANSLATED_PATHS tant que les quatre arbres ne
+// les contiennent pas : check-i18n-coverage.py compare les deux.
+export const TRANSLATED_PATHS_BY_LOCALE: Readonly<Partial<Record<Locale, readonly string[]>>> = {
+  en: ["/programs/sap"],
+}
+
+// Même principe pour les routes dynamiques : /programs/sap/<code> n'existe
+// qu'en français et en anglais, pas encore dans les trois autres arbres.
+export const TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE: Readonly<
+  Partial<Record<Locale, readonly string[]>>
+> = {
+  en: ["/programs/sap/"],
+}
+
+const TRANSLATED_BY_LOCALE: Record<string, Set<string>> = Object.fromEntries(
+  LOCALES.filter((locale) => locale !== "fr").map((locale) => [
+    locale,
+    new Set(TRANSLATED_PATHS_BY_LOCALE[locale] ?? []),
+  ]),
+)
+
 /**
  * Renvoie l'URL à utiliser pour un chemin donné selon la langue active.
  * - fr : chemin d'origine
- * - autre langue : préfixe /{locale} si la page est traduite, sinon chemin d'origine.
+ * - autre langue : préfixe /{locale} si la page est traduite dans cet arbre,
+ *   sinon chemin d'origine (repli sur le français).
  * Les routes dynamiques traduites (ex. /programs/masters/[slug]) sont préfixées
  * par correspondance de préfixe.
  */
 export function localizedPath(language: string, path: string): string {
   if (language === "fr" || language === DEFAULT_LOCALE) return path
-  if (TRANSLATED.has(path)) return `/${language}${path === "/" ? "" : path}`
-  if (isTranslatedDynamic(path)) return `/${language}${path}`
+  if (TRANSLATED.has(path) || TRANSLATED_BY_LOCALE[language]?.has(path)) {
+    return `/${language}${path === "/" ? "" : path}`
+  }
+  if (isTranslatedDynamicFor(language, path)) return `/${language}${path}`
   return path
 }
 
@@ -102,8 +129,8 @@ export function localizedPath(language: string, path: string): string {
  * alternates hreflang vers /en|es|de|ar/programs/masters/project-management/
  * certifications, qui répondaient 404, et le sélecteur de langue y menait.
  */
-function isTranslatedDynamic(path: string): boolean {
-  return TRANSLATED_DYNAMIC_PREFIXES.some((dyn) => {
+function matchesDynamic(path: string, prefixes: readonly string[]): boolean {
+  return prefixes.some((dyn) => {
     const prefix = dyn.endsWith("/") ? dyn : `${dyn}/`
     if (!path.startsWith(prefix)) return false
     const rest = path.slice(prefix.length)
@@ -111,9 +138,38 @@ function isTranslatedDynamic(path: string): boolean {
   })
 }
 
-/** Indique si un chemin de page française possède une version traduite. */
+function isTranslatedDynamicFor(language: string, path: string): boolean {
+  const prefixes = [
+    ...TRANSLATED_DYNAMIC_PREFIXES,
+    ...(TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE[language as Locale] ?? []),
+  ]
+  return matchesDynamic(path, prefixes)
+}
+
+/**
+ * Langues dans lesquelles un chemin français a une version traduite, français
+ * compris. Le français est toujours présent ; les autres langues ne le sont
+ * que si leur arbre contient la page. Sert aussi au hreflang de buildMetadata,
+ * pour ne jamais annoncer /es, /de ou /ar sur une page qui n'y existe pas.
+ */
+export function translatedLocales(path: string): Locale[] {
+  const result: Locale[] = ["fr"]
+  for (const language of LOCALES) {
+    if (language === "fr") continue
+    if (
+      TRANSLATED.has(path) ||
+      TRANSLATED_BY_LOCALE[language]?.has(path) ||
+      isTranslatedDynamicFor(language, path)
+    ) {
+      result.push(language)
+    }
+  }
+  return result
+}
+
+/** Indique si un chemin de page française possède au moins une version traduite. */
 export function isTranslated(path: string): boolean {
-  return TRANSLATED.has(path) || isTranslatedDynamic(path)
+  return translatedLocales(path).length > 1
 }
 
 /** Libellés des jours d'ouverture, traduits par langue. */

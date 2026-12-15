@@ -8,6 +8,7 @@
  */
 
 import raw from "@/data/sap-pack-2026-12.json"
+import rawEn from "@/data/sap-pack-2026-12.en.json"
 
 export const SAP_MODULE_CODES = ["mm", "sd", "fi", "co", "ibp"] as const
 export type SapModuleCode = (typeof SAP_MODULE_CODES)[number]
@@ -32,16 +33,26 @@ export type SapModule = {
 
 type SapCourseRecord = Omit<SapModule, "code">
 
-const courses = (raw as unknown as { courses: Record<SapModuleCode, SapCourseRecord> }).courses
+type SapCorpus = { courses: Record<SapModuleCode, SapCourseRecord> }
 
-/** Les cinq modules du pack, dans l'ordre MM, SD, FI, CO, IBP. */
+const courses = (raw as unknown as SapCorpus).courses
+const coursesEn = (rawEn as unknown as SapCorpus).courses
+
+/** Les cinq modules du pack, dans l'ordre MM, SD, FI, CO, IBP (texte français, source e-campus). */
 export const SAP_MODULES: SapModule[] = SAP_MODULE_CODES.map((code) => ({
   code,
   ...courses[code],
 }))
 
-export function getSapModule(code: string): SapModule | undefined {
-  return SAP_MODULES.find((module) => module.code === code)
+/** Traduction anglaise des cinq modules (data/sap-pack-2026-12.en.json). */
+export const SAP_MODULES_EN: SapModule[] = SAP_MODULE_CODES.map((code) => ({
+  code,
+  ...coursesEn[code],
+}))
+
+export function getSapModule(code: string, lang: "fr" | "en" = "fr"): SapModule | undefined {
+  const modules = lang === "en" ? SAP_MODULES_EN : SAP_MODULES
+  return modules.find((module) => module.code === code)
 }
 
 /**
@@ -55,3 +66,6 @@ export const ECAMPUS_PACK_URL =
 
 /** Nom français de l'offre sur le site : le « Training Consultant Course » demandé par la Direction. */
 export const SAP_OFFER_LABEL = "Formation consultant"
+
+/** Libellé anglais de la même offre (pages /en du pack). */
+export const SAP_OFFER_LABEL_EN = "Training Consultant Course"

@@ -7,6 +7,12 @@ expected file count is len(TRANSLATED_PATHS) + 1. This check proves that, and
 names the exact path when it stops being true, instead of leaving a count to
 be remembered.
 
+A page translated in only some of the locale trees is listed in
+TRANSLATED_PATHS_BY_LOCALE (and its dynamic route in
+TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE) in lib/i18n.ts: today the SAP pack is
+French + English only (/programs/sap and /programs/sap/<code> under app/en).
+Those entries count as expected for that locale, and for no other.
+
 stdlib only. Exit codes: 0 in sync, 1 drift, 2 usage error.
 """
 
@@ -43,6 +49,17 @@ def listed_paths(root: pathlib.Path) -> tuple[list[str], list[str]]:
     return static, prefixes
 
 
+def locale_map(source: str, marker: str) -> dict[str, list[str]]:
+    """Read a `{ en: ["..."], ... }` map in lib/i18n.ts into {locale: [paths]}."""
+    if marker not in source:
+        return {}
+    block = source.split(marker, 1)[1].split("}", 1)[0]
+    out: dict[str, list[str]] = {}
+    for locale, body in re.findall(r"(en|es|de|ar)\s*:\s*\[([^\]]*)\]", block, re.S):
+        out[locale] = re.findall(r'"([^"]+)"', body)
+    return out
+
+
 def tree(root: pathlib.Path, locale: str) -> tuple[set[str], set[str]]:
     base = root / "app" / locale
     static: set[str] = set()
@@ -56,29 +73,55 @@ def tree(root: pathlib.Path, locale: str) -> tuple[set[str], set[str]]:
 
 def main() -> int:
     root = repo_root()
+    source = (root / "lib" / "i18n.ts").read_text(encoding="utf-8")
     static_listed, dynamic_prefixes = listed_paths(root)
     listed = set(static_listed)
     dupes = sorted({p for p in static_listed if static_listed.count(p) > 1})
+    per_locale_static = locale_map(source, "TRANSLATED_PATHS_BY_LOCALE")
+    per_locale_prefixes = locale_map(source, "TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE")
 
     problems: list[str] = []
     if dupes:
         problems.append(f"TRANSLATED_PATHS repeats: {', '.join(dupes)}")
     if len(static_listed) != len(listed):
         problems.append(f"TRANSLATED_PATHS has {len(static_listed)} entries, {len(listed)} unique")
+    for locale, paths in per_locale_static.items():
+        if locale not in LOCALES:
+            problems.append(f"TRANSLATED_PATHS_BY_LOCALE names unknown locale: {locale}")
+        for path in paths:
+            if path in listed:
+                problems.append(
+                    f"TRANSLATED_PATHS_BY_LOCALE[{locale}]: {path} is already in TRANSLATED_PATHS"
+                )
+        if len(paths) != len(set(paths)):
+            problems.append(f"TRANSLATED_PATHS_BY_LOCALE[{locale}] repeats a path")
+    for locale, prefixes in per_locale_prefixes.items():
+        if locale not in LOCALES:
+            problems.append(f"TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE names unknown locale: {locale}")
+        for prefix in prefixes:
+            if prefix in dynamic_prefixes:
+                problems.append(
+                    f"TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE[{locale}]: {prefix} is already in "
+                    "TRANSLATED_DYNAMIC_PREFIXES"
+                )
 
     print(f"TRANSLATED_PATHS: {len(static_listed)} static path(s)")
+    print(f"TRANSLATED_PATHS_BY_LOCALE: {per_locale_static or 'none'}")
     print(f"TRANSLATED_DYNAMIC_PREFIXES: {dynamic_prefixes or 'none'}")
+    print(f"TRANSLATED_DYNAMIC_PREFIXES_BY_LOCALE: {per_locale_prefixes or 'none'}")
 
     for locale in LOCALES:
         if not (root / "app" / locale).is_dir():
             problems.append(f"app/{locale}: tree missing")
             continue
+        expected_static = listed | set(per_locale_static.get(locale, []))
+        expected_prefixes = list(dynamic_prefixes) + list(per_locale_prefixes.get(locale, []))
         pages, dynamic_pages = tree(root, locale)
-        missing_entry = sorted(pages - listed)     # page exists, list does not name it
-        stale_entry = sorted(listed - pages)       # list names it, no page exists
+        missing_entry = sorted(pages - expected_static)     # page exists, list does not name it
+        stale_entry = sorted(expected_static - pages)       # list names it, no page exists
         uncovered_dynamic = [
             d for d in sorted(dynamic_pages)
-            if not any(d.startswith(prefix) for prefix in dynamic_prefixes)
+            if not any(d.startswith(prefix) for prefix in expected_prefixes)
         ]
         total = len(pages) + len(dynamic_pages)
         status = "OK" if not (missing_entry or stale_entry or uncovered_dynamic) else "DRIFT"

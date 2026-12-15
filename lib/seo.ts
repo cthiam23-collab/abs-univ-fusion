@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { isTranslated } from "@/lib/i18n"
+import { isTranslated, translatedLocales } from "@/lib/i18n"
 
 /**
  * Hôte canonique. Le site est servi et indexé sur www.abs-univ.com : l'apex
@@ -57,7 +57,10 @@ export function buildMetadata({ title, description, path, locale = "fr", images,
 
   const languages: Record<string, string> = {}
   if (translated && isTranslated(path)) {
-    for (const l of LOCALEalternates) {
+    // Seules les langues qui ont réellement la page reçoivent un alternate :
+    // une page traduite en français et en anglais seulement (le pack SAP)
+    // n'annonce pas /es, /de ou /ar, qui répondraient 404.
+    for (const l of translatedLocales(path)) {
       languages[l] = l === "fr" ? `${SITE_URL}${path}` : `${SITE_URL}/${l}${path === "/" ? "" : path}`
     }
     languages["x-default"] = `${SITE_URL}${path}`
