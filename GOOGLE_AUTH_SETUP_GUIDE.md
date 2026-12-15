@@ -65,6 +65,32 @@ This guide walks you through enabling Google Sign-In for both the **Next.js app*
 7. Click **Create**
 8. **Copy the Client ID and Client Secret** — you'll need these for Supabase
 
+### 1.5 Register the Open WebUI callback (`chat.abs-univ.com`)
+
+Open WebUI (the chat service) has its own callback path. Add this URI, exactly as written, to **Authorized redirect URIs**:
+
+```
+https://chat.abs-univ.com/oauth/google/callback
+```
+
+Also add this origin to **Authorized JavaScript origins**:
+
+```
+https://chat.abs-univ.com
+```
+
+The client must hold this string byte for byte. On 2026-12-10 the client listed only `https://chat.abs-univ.com`, with no path. Sign-in failed with `redirect_uri_mismatch`. Do not register only the bare host. Do not add a trailing slash.
+
+Open WebUI builds the callback from its own base URL. To read the value it sends:
+
+```bash
+curl -s -o /dev/null -D - "https://chat.abs-univ.com/oauth/google/login" | grep -i '^location:'
+```
+
+The `Location` header holds `redirect_uri=`. It must decode to `https://chat.abs-univ.com/oauth/google/callback`. Register that value, not a value you type from memory.
+
+To check the result, open the `Location` URL in a browser. If Google shows the sign-in form, the URI matches. If Google goes to `https://accounts.google.com/signin/oauth/error?authError=...redirect_uri_mismatch`, the URI is still wrong. See the last section of this guide.
+
 ---
 
 ## Step 2: Supabase Google Provider Configuration
@@ -251,6 +277,7 @@ After setup, verify:
 - [ ] Client ID and Client Secret are in `.env.production`
 - [ ] Supabase Google provider is enabled with correct credentials
 - [ ] Redirect URLs match exactly in Google Cloud + Supabase + Next.js
+- [ ] `https://chat.abs-univ.com/oauth/google/callback` is on the client, and Google shows the sign-in form for `https://chat.abs-univ.com/oauth/google/login`
 - [ ] `https://abs-univ.com/api/auth/callback/google` returns a valid session
 - [ ] Login page shows Google button
 - [ ] Admin user has `app_metadata.role = "admin"` in Supabase
@@ -262,8 +289,26 @@ After setup, verify:
 
 | Issue | Fix |
 |-------|-----|
-| "redirect_uri_mismatch" | Ensure redirect URI exactly matches Google Cloud + Supabase settings |
+| "redirect_uri_mismatch" | The URI the app sends is not on the client's Authorized redirect URIs list. Copy the exact value the app sends (see 1.5) into the Console. See the last section. |
 | "invalid_client" | Check Client ID and Client Secret in `.env.production` |
 | "provider not enabled" | Enable Google in Supabase Dashboard → Authentication → Providers |
 | "admin not authorized" | Set `app_metadata.role = "admin"` for the user in Supabase Dashboard |
 | CORS error on `/api/auth/callback/google` | Verify `CORS_ORIGINS` includes `https://abs-univ.com` |
+
+---
+
+## What `redirect_uri_mismatch` means
+
+The page is titled `Error 400: redirect_uri_mismatch`. Google refused the request because the `redirect_uri` the app sent is not on the client's **Authorized redirect URIs** list. Google compares the two full strings. A difference in any part fails the check:
+
+| Difference | Example that fails |
+| --- | --- |
+| host | `www.chat.abs-univ.com` where the app sends `chat.abs-univ.com` |
+| scheme | `http://` where the app sends `https://` |
+| path | `/oauth/google/callback` missing, or a trailing slash added |
+| port | `:443` written out |
+| wildcard | `https://*.abs-univ.com/...` — Google does not accept `*` in redirect URIs |
+
+The list is not a prefix match. `https://chat.abs-univ.com` does not cover `https://chat.abs-univ.com/oauth/google/callback`.
+
+Google stops before the login form. No Google account is used and no consent screen appears. The fault is only in the Console list, not in Open WebUI, the proxy or the DNS. Add the exact URI, save, wait about 5 minutes, then test again. You do not need a new client ID or secret. Do not change the app to send a different URI unless the Console entry is already right.
