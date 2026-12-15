@@ -1,0 +1,11 @@
+# Production state Mon Dec 14 20:21:26 UTC 2026 — commit 9225f6b pushed to origin/main, site not rebuilt yet
+
+/en/programs/masters/administration-des-affaires               404
+/en/programs/masters/finance-dentreprise-et-ingenierie-financiere 404
+/en/programs/masters/relations-et-affaires-internationales     404
+/en/programs/masters/strategie-et-policie-de-defense           404
+/en/programs/masters/ing%C3%A9nierie-informatique              404
+/programs/masters/project-management/certifications            200
+/                                                              200
+/programs/masters/project-management                           200
+/admissions                                                    200

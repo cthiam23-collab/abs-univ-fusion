@@ -1,0 +1,32 @@
+# Production check Mon Dec 14 20:33:47 UTC 2026 — deployment ybrplxvxqjrihqzxdwu4h7fy finished
+
+## Old addresses (expect 308 -> real Master page)
+/en/programs/masters/administration-des-affaires                 308 -> https://www.abs-univ.com/en/programs/masters/mba
+/en/programs/masters/finance-dentreprise-et-ingenierie-financiere 308 -> https://www.abs-univ.com/en/programs/masters/finance-entreprise-ingenierie-financiere
+/en/programs/masters/relations-et-affaires-internationales       308 -> https://www.abs-univ.com/en/programs/masters/relations-affaires-internationales
+/en/programs/masters/strategie-et-policie-de-defense             308 -> https://www.abs-univ.com/en/programs/masters/strategie-politique-defense
+/en/programs/masters/ing%C3%A9nierie-informatique                308 -> https://www.abs-univ.com/en/programs/masters/ingenierie-informatique
+
+## Real Master pages, French and English (expect 200)
+/programs/masters/mba                                                  200
+/en/programs/masters/mba                                               200
+/programs/masters/finance-entreprise-ingenierie-financiere             200
+/en/programs/masters/finance-entreprise-ingenierie-financiere          200
+/programs/masters/relations-affaires-internationales                   200
+/en/programs/masters/relations-affaires-internationales                200
+/programs/masters/strategie-politique-defense                          200
+/en/programs/masters/strategie-politique-defense                       200
+/programs/masters/ingenierie-informatique                              200
+/en/programs/masters/ingenierie-informatique                           200
+
+## New certifications text
+certifications page: 200
+  contains "Offre en cours de confirmation"         1
+  contains "Les références citées par le Master" 1
+  contains "pmi.org/certifications"                 1
+  contains "axelos.com/certifications"              1
+
+## Untouched pages (expect 200)
+/                                        200
+/programs/masters/project-management     200
+/admissions                              200
