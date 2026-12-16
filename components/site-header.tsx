@@ -63,7 +63,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 shadow-sm backdrop-blur">
-      <div className="container flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-4 xl:gap-2">
+      <div className="container mx-auto flex h-16 items-center gap-2 px-4 sm:gap-4 xl:gap-2">
         <Logo size="sm" className="shrink-0" />
 
         {/* Navigation desktop — menus déroulants en CSS pur (fonctionnent sans JS) */}
