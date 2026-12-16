@@ -254,7 +254,7 @@ export default function ContactPage() {
       </section>
 
       {/* Formulaire « Être recontacté » — document V3, §14.2 */}
-      <section className="container mx-auto py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl">
           <h2 className="mb-2 text-2xl font-bold text-blue-900">Que la contacten</h2>
           <p className="mb-8 text-slate-600">

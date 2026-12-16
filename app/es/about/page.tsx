@@ -100,7 +100,7 @@ export default function AboutPage() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/85 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">¿Quiénes somos?</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Una institución pluridisciplinar: ciencias, ingeniería, digital, ciencias sociales e
@@ -116,7 +116,7 @@ export default function AboutPage() {
       </section>
 
       {/* Présentation institutionnelle */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div className="mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-white p-8 shadow-xl">
             <Image
@@ -152,7 +152,7 @@ export default function AboutPage() {
 
       {/* Les cinq grands domaines de formation */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-3xl font-bold text-slate-900">Nuestros cinco grandes ámbitos de formación</h2>
             <p className="mt-3 leading-7 text-slate-600">
@@ -187,7 +187,7 @@ export default function AboutPage() {
       </section>
 
       {/* Approche pédagogique */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Nuestro enfoque</p>
@@ -248,7 +248,7 @@ export default function AboutPage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold">Únase a la comunidad ABS</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">
             Descubra nuestras ramas, conozca a nuestros equipos e inicie su proceso de inscripción.
