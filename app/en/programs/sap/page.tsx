@@ -45,6 +45,13 @@ const structure = [
   },
 ]
 
+/** Key facts of the pack, in the same format as the site's programme sheets. */
+const keyFacts = [
+  { icon: GraduationCap, label: "Content", value: "5 modules — MM, SD, FI, CO and IBP" },
+  { icon: Layers, label: "Framework", value: "GDDDM — Granular Deep Dive in Modules" },
+  { icon: Building2, label: "Access", value: "Online at ecampus.abs-univ.com" },
+]
+
 /** Audience of the pack, taken from the "4.9 Roles and skills" sections of the five modules. */
 const publics = [
   "Buyers, inventory managers, purchasing planners and logistics analysts (MM).",
@@ -72,17 +79,17 @@ export default function SapPackPageEn() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero */}
-      <section className="bg-gradient-to-b from-blue-950 via-blue-900 to-blue-950 text-white">
-        <div className="container mx-auto max-w-5xl px-4 py-16 md:py-20">
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            <Badge className="bg-cyan-400 text-slate-950 hover:bg-cyan-300">
+      <section className="relative bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 py-16 text-white md:py-20">
+        <div className="container mx-auto px-4">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <Badge className="border border-cyan-400/40 bg-cyan-400/20 text-cyan-300 hover:bg-cyan-400/20">
               <Sparkles className="mr-1 size-3.5" /> New
             </Badge>
-            <Badge variant="outline" className="border-cyan-300/60 text-cyan-200">
+            <Badge variant="outline" className="border-cyan-400/40 text-cyan-200">
               {SAP_OFFER_LABEL_EN}
             </Badge>
           </div>
-          <h1 className="mb-5 text-4xl font-bold leading-tight md:text-5xl">
+          <h1 className="mb-4 text-4xl font-bold leading-tight md:text-5xl">
             SAP Pack — SAP S/4HANA and SAP IBP
           </h1>
           <p className="mb-8 max-w-3xl text-lg text-slate-200 md:text-xl">
@@ -107,24 +114,35 @@ export default function SapPackPageEn() {
               </Link>
             </Button>
           </div>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm text-blue-100">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1">
-              <GraduationCap className="size-4 text-cyan-300" /> {SAP_MODULES_EN.length} modules
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1">
-              <Layers className="size-4 text-cyan-300" /> GDDDM — Granular Deep Dive in Modules
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1">
-              <Building2 className="size-4 text-cyan-300" /> Online at ecampus.abs-univ.com
-            </span>
+        </div>
+      </section>
+
+      {/* Key facts of the pack — information bar under the hero */}
+      <section className="border-b border-slate-200 bg-slate-50 py-12">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {keyFacts.map((fact) => (
+              <div
+                key={fact.label}
+                className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+              >
+                <fact.icon className="size-5 shrink-0 text-blue-700" />
+                <div>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
+                    {fact.label}
+                  </p>
+                  <p className="text-sm text-slate-700">{fact.value}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* How the pack is built */}
-      <section className="bg-white py-14">
-        <div className="container mx-auto max-w-5xl px-4">
-          <h2 className="mb-3 text-2xl font-bold text-blue-900 md:text-3xl">
+      <section className="bg-white py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="mb-3 text-3xl font-bold text-blue-900 md:text-4xl">
             How the pack is built
           </h2>
           <p className="mb-8 max-w-3xl text-slate-600">
@@ -162,9 +180,9 @@ export default function SapPackPageEn() {
       </section>
 
       {/* The five modules */}
-      <section id="modules" className="bg-slate-50 py-14">
-        <div className="container mx-auto max-w-5xl px-4">
-          <h2 className="mb-2 text-2xl font-bold text-blue-900 md:text-3xl">The five modules</h2>
+      <section id="modules" className="border-y border-slate-200 bg-slate-50 py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="mb-3 text-3xl font-bold text-blue-900 md:text-4xl">The five modules</h2>
           <p className="mb-8 max-w-3xl text-slate-600">
             Each module has its own page: the module code in the title, then presentation,
             prerequisites, objectives, the detailed GDDDM analysis and the bibliography.
@@ -200,10 +218,10 @@ export default function SapPackPageEn() {
       </section>
 
       {/* Who the pack is for */}
-      <section className="bg-white py-14">
-        <div className="container mx-auto max-w-5xl px-4">
-          <h2 className="mb-3 flex items-center gap-2 text-2xl font-bold text-blue-900 md:text-3xl">
-            <Users className="size-7 text-blue-700" /> Who the pack is for
+      <section className="bg-white py-16">
+        <div className="container mx-auto px-4">
+          <h2 className="mb-3 flex items-center gap-2 text-3xl font-bold text-blue-900 md:text-4xl">
+            <Users className="size-8 text-blue-700" /> Who the pack is for
           </h2>
           <p className="mb-6 max-w-3xl text-slate-600">
             The pack is aimed at professionals and future consultants who want to understand how a
@@ -227,10 +245,10 @@ export default function SapPackPageEn() {
       </section>
 
       {/* Enrolment */}
-      <section className="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 py-14 text-white">
-        <div className="container mx-auto max-w-5xl px-4 text-center">
-          <h2 className="mb-4 text-2xl font-bold md:text-3xl">Enrol in the SAP pack</h2>
-          <p className="mx-auto mb-8 max-w-2xl text-slate-200">
+      <section className="bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 py-16 text-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="mb-4 text-3xl font-bold md:text-4xl">Enrol in the SAP pack</h2>
+          <p className="mx-auto mb-8 max-w-2xl text-lg text-slate-200">
             The pack is published on the ABS e-campus. Create your account or log in on the
             platform to open the five modules and enrol.
           </p>

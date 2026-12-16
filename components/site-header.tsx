@@ -50,8 +50,11 @@ export function SiteHeader() {
     setLanguage(lang)
     const basePath = pathname.replace(/^\/(en|es|de|ar)(\/|$)/, "/")
     const target = localizedPath(lang, basePath)
-    if (target !== basePath) router.push(target)
-    else if (basePath !== pathname && basePath === "/") router.push("/")
+    // Vers la version traduite si elle existe ; sinon la cible est le chemin
+    // français de repli, vers lequel on navigue aussi depuis une URL préfixée
+    // (ex. /en/programs/sap sans version es : on revient à /programs/sap au
+    // lieu de garder le préfixe /en avec la langue espagnole).
+    if (target !== pathname) router.push(target)
     setMobileOpen(false)
   }
 
