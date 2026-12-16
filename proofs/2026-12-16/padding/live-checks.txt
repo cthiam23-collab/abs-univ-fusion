@@ -1,0 +1,23 @@
+Live check on https://www.abs-univ.com after deploy bnump5qsxqzgy7e2wnatsuuh (commit 153e434), 2026-12-16 06:33:25Z
+
+Home HTML containers (curl): 5x 'container mx-auto px-4', 1x 'container mx-auto px-4 py-14 lg:py-20' (footer), 2x 'container mx-auto px-4 text-center', 1x 'container relative mx-auto flex min-h-[620px] items-center px-4 py-20', 1x 'container relative mx-auto px-4'; no container uses px-6 or lg:px-8. Home HTTP 200, /programs/sap HTTP 200.
+Widths: 1024, 1280, 1440, 1920 (clientWidth 1009 / 1265 / 1425 / 1905 with the scrollbar).
+
+== Alignment: header logo / page text / footer text (headless Chromium via CDP) ==
+/              @1024: scrollWidth=1009 headerHeight=65 navWrapped=0 | logoLeft=16 rightActionsRight=993 | containers=10 ({'page': 9, 'footer': 1}) paddingLeft=[16] contentEdges=[(16, 993)] | OK
+/              @1280: scrollWidth=1265 headerHeight=65 navWrapped=0 | logoLeft=16 rightActionsRight=1249 | containers=10 ({'page': 9, 'footer': 1}) paddingLeft=[16] contentEdges=[(16, 1249)] | OK
+/              @1440: scrollWidth=1425 headerHeight=65 navWrapped=0 | logoLeft=89 rightActionsRight=1337 | containers=10 ({'page': 9, 'footer': 1}) paddingLeft=[16] contentEdges=[(89, 1337)] | OK
+/              @1920: scrollWidth=1905 headerHeight=65 navWrapped=0 | logoLeft=201 rightActionsRight=1705 | containers=10 ({'page': 9, 'footer': 1}) paddingLeft=[16] contentEdges=[(201, 1705)] | OK
+/programs/sap  @1024: scrollWidth=1009 headerHeight=65 navWrapped=0 | logoLeft=16 rightActionsRight=993 | containers=7 ({'page': 6, 'footer': 1}) paddingLeft=[16] contentEdges=[(16, 993)] | OK
+/programs/sap  @1280: scrollWidth=1265 headerHeight=65 navWrapped=0 | logoLeft=16 rightActionsRight=1249 | containers=7 ({'page': 6, 'footer': 1}) paddingLeft=[16] contentEdges=[(16, 1249)] | OK
+/programs/sap  @1440: scrollWidth=1425 headerHeight=65 navWrapped=0 | logoLeft=89 rightActionsRight=1337 | containers=7 ({'page': 6, 'footer': 1}) paddingLeft=[16] contentEdges=[(89, 1337)] | OK
+/programs/sap  @1920: scrollWidth=1905 headerHeight=65 navWrapped=0 | logoLeft=201 rightActionsRight=1705 | containers=7 ({'page': 6, 'footer': 1}) paddingLeft=[16] contentEdges=[(201, 1705)] | OK
+all rows OK: True (8 rows)
+
+Home has 10 containers outside the header: 9 page sections (hero, intro, ResearchExplorer, domains, CTA, etc.) and 1 footer; all use padding-left/right 16px and share the header content edges (16..993, 16..1249, 89..1337, 201..1705).
+Programme page /programs/sap unchanged: 6 page containers + footer, all at the same edges and 16px padding.
+Vertical padding classes kept: hero py-20, sections py-20, footer py-14 lg:py-20; only px-6/lg:px-8 changed to px-4.
+
+== Local checks before push ==
+pnpm typecheck exit 0; pnpm build exit 0 (i18n coverage OK, sitemap OK 127 URLs).
+Local CDP matched live numbers; 390px: scrollWidth 375 = clientWidth, all home/footer containers 16px, no overflow.
