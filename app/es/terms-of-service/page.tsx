@@ -12,7 +12,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function TermsOfServicePage() {
   return (
-    <div className="container py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold text-primary mb-8">Condiciones de uso</h1>
 
       <Card>

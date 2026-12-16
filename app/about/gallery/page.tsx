@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function GalleryPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">University Gallery</h1>
       <p className="text-xl mb-12">
         Explore life at African Business School (ABS) through our collection of images showcasing academic excellence, cultural

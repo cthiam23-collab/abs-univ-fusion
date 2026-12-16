@@ -83,7 +83,7 @@ export default function VisitPage() {
       </section>
 
       {/* Was man sehen kann */}
-      <section className="container mx-auto py-14">
+      <section className="container mx-auto px-4 py-14">
         <h2 className="mb-2 text-2xl font-bold text-blue-900">Ihren Besuch planen</h2>
         <p className="mb-8 max-w-2xl text-slate-600">
           Bei Ihrem Besuch zeigen Ihnen unsere Teams die markanten Orte des Campus.
@@ -107,7 +107,7 @@ export default function VisitPage() {
 
       {/* Praktische Infos + Karte */}
       <section className="bg-slate-50 py-14">
-        <div className="container mx-auto grid items-start gap-8 lg:grid-cols-3">
+        <div className="container mx-auto px-4 grid items-start gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-1">
             <Card className="border-slate-200">
               <CardHeader>
@@ -200,7 +200,7 @@ export default function VisitPage() {
         </div>
 
         {/* Campusplan-Bild */}
-        <div className="container mx-auto mt-12">
+        <div className="container mx-auto px-4 mt-12">
           <h3 className="mb-4 text-xl font-bold text-blue-900">Lageplan des Campus</h3>
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-slate-200 shadow-md">
             <Image
@@ -221,7 +221,7 @@ export default function VisitPage() {
       </section>
 
       {/* CTA */}
-      <section className="container mx-auto py-14">
+      <section className="container mx-auto px-4 py-14">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-2xl bg-gradient-to-r from-blue-900 to-blue-700 p-10 text-center text-white">
           <h2 className="text-2xl font-bold sm:text-3xl">Organisieren wir Ihren Besuch</h2>
           <p className="text-blue-100">

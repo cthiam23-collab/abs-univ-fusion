@@ -89,7 +89,7 @@ export default function HistoryPage() {
           className="object-cover opacity-30"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/80 to-blue-900/40" />
-        <div className="container relative py-20 md:py-28">
+        <div className="container relative mx-auto px-4 py-20 md:py-28">
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-cyan-400">
             À propos · Notre parcours
           </p>
@@ -118,7 +118,7 @@ export default function HistoryPage() {
       </section>
 
       {/* Timeline « Notre parcours » */}
-      <section className="container py-16 md:py-20">
+      <section className="container mx-auto px-4 py-16 md:py-20">
         <div className="mx-auto mb-12 max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-blue-900 md:text-4xl">Notre parcours</h2>
           <p className="mt-4 text-lg text-slate-600">
@@ -158,7 +158,7 @@ export default function HistoryPage() {
 
       {/* Repères documentés */}
       <section className="bg-blue-900 py-14 text-white">
-        <div className="container">
+        <div className="container mx-auto px-4">
           <dl className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {landmarks.map((stat) => (
               <div key={stat.label}>
@@ -171,7 +171,7 @@ export default function HistoryPage() {
       </section>
 
       {/* Identité institutionnelle */}
-      <section className="container py-16 md:py-20">
+      <section className="container mx-auto px-4 py-16 md:py-20">
         <div className="mx-auto mb-10 max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-blue-900 md:text-4xl">Une identité qui perdure</h2>
           <p className="mt-4 text-lg text-slate-600">
@@ -252,7 +252,7 @@ export default function HistoryPage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-16 text-center text-white">
-        <div className="container">
+        <div className="container mx-auto px-4">
           <TrendingUp className="mx-auto h-10 w-10 text-cyan-400" aria-hidden="true" />
           <h2 className="mt-4 text-3xl font-bold md:text-4xl">Écrivez la suite avec nous</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-200">

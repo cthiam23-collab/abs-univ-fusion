@@ -54,7 +54,7 @@ export default function StudentResourcesPage() {
   ]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Student Resources</h1>
       <p className="text-xl mb-12">
         At African Business School (ABS), we're committed to supporting your academic journey and personal growth. Explore the wide

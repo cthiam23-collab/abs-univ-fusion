@@ -99,7 +99,7 @@ export default function PedagogyPage() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/85 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">Pedagogy</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Learning by understanding and by doing
@@ -114,7 +114,7 @@ export default function PedagogyPage() {
       </section>
 
       {/* The six dimensions of the educational approach */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-slate-900">Our educational approach</h2>
           <p className="mt-3 leading-7 text-slate-600">
@@ -140,7 +140,7 @@ export default function PedagogyPage() {
 
       {/* French-English bilingualism */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
             <div>
               <p className="flex items-center gap-2 font-semibold uppercase tracking-[0.2em] text-blue-700">
@@ -194,7 +194,7 @@ export default function PedagogyPage() {
       </section>
 
       {/* Defences + English by speciality */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-bold text-slate-900">Defences in French and in English</h2>
@@ -251,7 +251,7 @@ export default function PedagogyPage() {
 
       {/* Immersions and personal development */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="grid gap-10 lg:grid-cols-2">
             <div className="relative overflow-hidden rounded-3xl bg-white shadow-xl">
               <Image
@@ -301,7 +301,7 @@ export default function PedagogyPage() {
 
       {/* Conclusion */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold">A coherent whole in the service of success</h2>
           <p className="mx-auto mt-4 max-w-3xl text-lg leading-8 text-blue-100">
             At ABS, French-English bilingualism, applied projects, defences, immersions, field trips

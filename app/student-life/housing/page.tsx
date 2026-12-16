@@ -50,7 +50,7 @@ export default function HousingPage() {
   const categories = ["Tout", "Logement", "Vie quotidienne"]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8 text-center">Logement étudiant</h1>
       <p className="text-xl mb-4 text-center">
         Informations et accompagnement pour se loger à Bamako pendant vos études à l'ABS

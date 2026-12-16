@@ -51,7 +51,7 @@ export default function HousingPage() {
   const categories = ["الكل", "السكن", "الحياة اليومية"]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8 text-center">السكن الطلابي</h1>
       <p className="text-xl mb-4 text-center">
         معلومات ومرافقة للسكن في باماكو خلال دراستكم في جامعة ABS

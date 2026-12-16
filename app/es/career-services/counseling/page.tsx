@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function CareerCounselingPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Orientación profesional</h1>
       <p className="text-xl mb-8">
         Benefíciese de un acompañamiento personalizado en la definición de su proyecto profesional, en coherencia con

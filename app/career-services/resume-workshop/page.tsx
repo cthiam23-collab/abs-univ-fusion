@@ -14,7 +14,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ResumeWorkshopPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Ateliers CV et lettre de motivation</h1>
       <p className="text-xl mb-8">
         Apprenez à construire un CV et une lettre de motivation clairs et professionnels qui mettent en valeur votre

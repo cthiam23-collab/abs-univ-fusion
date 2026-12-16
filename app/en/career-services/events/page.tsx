@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function CareerEventsPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Career events</h1>
       <p className="text-xl mb-8">
         Meetings with professionals, sector conferences and moments of exchange to prepare your entry into professional

@@ -53,7 +53,7 @@ const events = [
 
 export default function EventsPage() {
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-4">African Business School (ABS) events</h1>
       <p className="text-lg text-muted-foreground mb-8">
         Conferences, guidance days, meetings with professionals and cultural activities shape life at the institution.

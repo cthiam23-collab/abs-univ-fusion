@@ -163,7 +163,7 @@ export default function GovernancePage() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/85 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">Über uns · Governance</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Leitung und Governance
@@ -177,7 +177,7 @@ export default function GovernancePage() {
       </section>
 
       {/* Cadre juridique */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Rechtlicher Rahmen</p>
@@ -225,7 +225,7 @@ export default function GovernancePage() {
 
       {/* Finalité et ambition : la Gérante statutaire */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Zweck der Funktion</p>
             <h2 className="mt-3 text-3xl font-bold text-slate-900">
@@ -268,7 +268,7 @@ export default function GovernancePage() {
       </section>
 
       {/* Chaîne de gouvernance */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl text-center">
           <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Organisation</p>
           <h2 className="mt-3 text-3xl font-bold text-slate-900">Die Governance-Kette</h2>
@@ -305,7 +305,7 @@ export default function GovernancePage() {
 
       {/* Services supervisés */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="mx-auto mb-10 max-w-3xl text-center">
             <h2 className="text-3xl font-bold text-slate-900">Beaufsichtigte Funktionen und Dienste</h2>
             <p className="mt-3 leading-7 text-slate-600">
@@ -338,7 +338,7 @@ export default function GovernancePage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold">Mehr erfahren</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">
             Entdecken Sie die Identität, die Mission und die Werte der Institution sowie das Team und die

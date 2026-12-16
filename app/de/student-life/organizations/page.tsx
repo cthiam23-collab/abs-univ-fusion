@@ -68,7 +68,7 @@ export default function StudentOrganizationsPage() {
   }
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8 text-center">Studentenorganisationen</h1>
       <p className="text-xl mb-4 text-center">
         Das Vereinsleben der ABS-Universität entsteht gemeinsam mit den Studierenden und entwickelt sich jedes Jahr

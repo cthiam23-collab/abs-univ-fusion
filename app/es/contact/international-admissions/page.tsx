@@ -68,7 +68,7 @@ export default function ContactInternationalAdmissionsPage() {
       </section>
 
       {/* Resources */}
-      <section className="container mx-auto py-14">
+      <section className="container mx-auto px-4 py-14">
         <h2 className="mb-8 text-2xl font-bold text-blue-900">Recursos útiles</h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {resources.map((res) => (
@@ -91,7 +91,7 @@ export default function ContactInternationalAdmissionsPage() {
 
       {/* Contact + form */}
       <section className="bg-slate-50 py-14">
-        <div className="container mx-auto grid items-start gap-8 lg:grid-cols-5">
+        <div className="container mx-auto px-4 grid items-start gap-8 lg:grid-cols-5">
           <Card className="border-slate-200 lg:col-span-2">
             <CardHeader>
               <CardTitle className="text-blue-900">Oficina de estudiantes internacionales</CardTitle>

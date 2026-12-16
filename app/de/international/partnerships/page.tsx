@@ -84,7 +84,7 @@ export default function PartnershipsPage() {
       </section>
 
       {/* Formes de collaboration — document V3, §11.1 */}
-      <section className="container mx-auto py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <div>
             <h2 className="mb-4 text-2xl font-bold text-blue-900">Zusammenarbeiten im Dienst der Ausbildung</h2>
@@ -125,7 +125,7 @@ export default function PartnershipsPage() {
 
       {/* Proposer une collaboration — document V3, §11.2 */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto">
+        <div className="container mx-auto px-4">
           <Card className="mx-auto max-w-3xl border-slate-200 shadow-md">
             <CardHeader>
               <CardTitle className="text-2xl text-blue-900">Eine Zusammenarbeit vorschlagen</CardTitle>
@@ -149,7 +149,7 @@ export default function PartnershipsPage() {
       </section>
 
       {/* Règle de publication — document V3, §11.3 */}
-      <section className="container mx-auto py-12">
+      <section className="container mx-auto px-4 py-12">
         <div className="mx-auto flex max-w-3xl items-start gap-4 rounded-xl border border-amber-200 bg-amber-50 p-6">
           <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" />
           <div>

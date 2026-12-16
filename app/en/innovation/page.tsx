@@ -44,7 +44,7 @@ export default function InnovationPage() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/85 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">Innovation &amp; entrepreneurship</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Turning ideas into useful projects
@@ -58,7 +58,7 @@ export default function InnovationPage() {
       </section>
 
       {/* The three strands */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-slate-900">Three strands, the same demand for realism</h2>
           <p className="mt-3 leading-7 text-slate-600">
@@ -83,7 +83,7 @@ export default function InnovationPage() {
 
       {/* Supervision and criteria */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Working framework</p>
@@ -131,7 +131,7 @@ export default function InnovationPage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold">An idea, a project, an ambition?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">
             Talk with the ABS team to discover the support actually offered and the avenues for

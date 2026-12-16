@@ -51,7 +51,7 @@ export default function HousingPage() {
   const categories = ["All", "Housing", "Daily life"]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8 text-center">Student housing</h1>
       <p className="text-xl mb-4 text-center">
         Information and support for finding accommodation in Bamako during your studies at African Business School (ABS)

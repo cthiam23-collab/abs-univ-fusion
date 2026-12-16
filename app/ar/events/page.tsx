@@ -53,7 +53,7 @@ const events = [
 
 export default function EventsPage() {
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-4">فعاليات جامعة ABS</h1>
       <p className="text-lg text-muted-foreground mb-8">
         مؤتمرات وأيام توجّه ولقاءات مع مهنيين وأنشطة ثقافية تُقطِّع حياة المؤسسة. تُعلن المواعيد على هذه الصفحة عند

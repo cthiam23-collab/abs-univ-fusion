@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function FacultyPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Faculty & Staff</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[

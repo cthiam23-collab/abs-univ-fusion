@@ -13,7 +13,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function AnnualCareerFairPage() {
   return (
-    <div className="container mx-auto py-8">
+    <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-4">Jährliches Karriereforum</h1>
       <p className="text-xl mb-8 text-muted-foreground">
         Ein Treffen zwischen Studierenden und Unternehmen, organisiert von der ABS — African Business School.

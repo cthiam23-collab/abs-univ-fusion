@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function CareerCounselingPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Career counselling</h1>
       <p className="text-xl mb-8">
         Benefit from personalised support in defining your career plan, in line with your academic school.

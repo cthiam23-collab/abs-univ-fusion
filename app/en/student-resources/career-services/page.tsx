@@ -40,7 +40,7 @@ export default function CareerServicesPage() {
   ]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">Career services</h1>
       <p className="text-xl mb-12">
         At African Business School (ABS), we support you in preparing for your professional life. The team in charge of guidance and

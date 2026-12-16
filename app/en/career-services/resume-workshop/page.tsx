@@ -15,7 +15,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ResumeWorkshopPage() {
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">CV and cover letter workshops</h1>
       <p className="text-xl mb-8">
         Learn to build a clear, professional CV and cover letter that showcase your background.

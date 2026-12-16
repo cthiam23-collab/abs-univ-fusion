@@ -40,7 +40,7 @@ export default function LibraryServicesPage() {
   ]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">المكتبة والوسائل الوثائقية</h1>
       <p className="text-xl mb-12">
         مكتبة جامعة ABS هي بابكم إلى الوسائل الأكاديمية. ترافق تعلّمكم وأعمالكم في الأقطاب الخمسة للتكوين بالمؤسسة.

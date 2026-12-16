@@ -44,7 +44,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   const event = events.find((e) => e.id === Number.parseInt(params.id)) || events[0]
 
   return (
-    <div className="container py-12">
+    <div className="container mx-auto px-4 py-12">
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Image

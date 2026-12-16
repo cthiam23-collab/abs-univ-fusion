@@ -52,7 +52,7 @@ export default function LibraryContactPage() {
       </section>
 
       {/* Info + links */}
-      <section className="container mx-auto py-14">
+      <section className="container mx-auto px-4 py-14">
         <div className="grid items-start gap-8 lg:grid-cols-3">
           <Card className="border-slate-200">
             <CardHeader>
@@ -124,7 +124,7 @@ export default function LibraryContactPage() {
 
       {/* Form */}
       <section className="bg-slate-50 py-14">
-        <div className="container mx-auto">
+        <div className="container mx-auto px-4">
           <Card className="mx-auto max-w-3xl border-slate-200 shadow-md">
             <CardHeader>
               <CardTitle className="text-blue-900">Écrire à la bibliothèque</CardTitle>

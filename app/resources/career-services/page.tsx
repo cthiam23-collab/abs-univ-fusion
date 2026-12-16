@@ -54,7 +54,7 @@ export default function CareerServicesPage() {
   const categories = ["All", "Advising", "Workshops", "Resources", "Events"]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8 text-center">Career Services</h1>
       <p className="text-xl mb-12 text-center">Empowering African Business School (ABS) students and alumni for career success</p>
 

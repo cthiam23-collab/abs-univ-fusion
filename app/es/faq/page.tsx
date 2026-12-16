@@ -100,7 +100,7 @@ export default function FaqPage() {
       </section>
 
       {/* Questions / réponses — document V3, §12 */}
-      <section className="container mx-auto py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl">
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((faq, index) => (

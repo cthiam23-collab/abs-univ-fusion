@@ -60,7 +60,7 @@ export default function ContactGraduateAdmissionsPage() {
       </section>
 
       {/* Übersicht der Voraussetzungen */}
-      <section className="container mx-auto py-14">
+      <section className="container mx-auto px-4 py-14">
         <h2 className="mb-2 text-2xl font-bold text-blue-900">Zulassungsvoraussetzungen in Kürze</h2>
         <p className="mb-8 max-w-2xl text-slate-600">
           Das Wichtigste, bevor Sie uns kontaktieren — die vollständigen Einzelheiten finden Sie auf der
@@ -85,7 +85,7 @@ export default function ContactGraduateAdmissionsPage() {
 
       {/* Kontakt + Formular */}
       <section className="bg-slate-50 py-14">
-        <div className="container mx-auto grid items-start gap-8 lg:grid-cols-5">
+        <div className="container mx-auto px-4 grid items-start gap-8 lg:grid-cols-5">
           <Card className="border-slate-200 lg:col-span-2">
             <CardHeader>
               <CardTitle className="text-blue-900">Büro der Graduate-Zulassungen</CardTitle>

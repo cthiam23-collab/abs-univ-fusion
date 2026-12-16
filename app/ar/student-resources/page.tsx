@@ -55,7 +55,7 @@ export default function StudentResourcesPage() {
   ]
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <h1 className="text-4xl font-bold mb-8">موارد الطلبة</h1>
       <p className="text-xl mb-12">
         في جامعة ABS، نلتزم بدعم مساركم الأكاديمي ونموّكم الشخصي. استكشفوا مجموعة الموارد الواسعة المتاحة لمساعدتكم

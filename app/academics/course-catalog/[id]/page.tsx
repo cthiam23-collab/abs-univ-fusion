@@ -35,7 +35,7 @@ export default function CoursePage({ params }: { params: { id: string } }) {
   }
 
   return (
-    <div className="container mx-auto py-12">
+    <div className="container mx-auto px-4 py-12">
       <Card>
         <CardHeader>
           <CardTitle className="text-3xl">

@@ -33,7 +33,7 @@ export default function MotDeLaDirectricePage() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-blue-950 py-20 text-white">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/90 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">Institution</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Word from the Director General
@@ -45,7 +45,7 @@ export default function MotDeLaDirectricePage() {
       </section>
 
       {/* Letter */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[240px_1fr] lg:items-start">
           <div className="relative mx-auto overflow-hidden rounded-3xl bg-white shadow-xl lg:sticky lg:top-24">
             <Image
@@ -102,7 +102,7 @@ export default function MotDeLaDirectricePage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold">Welcome to ABS — African Business School</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">
             Join a community that reveals talent and transforms trajectories.

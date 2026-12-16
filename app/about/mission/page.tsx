@@ -73,7 +73,7 @@ export default function MissionPage() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-950/85 to-blue-900/60" />
-        <div className="container relative mx-auto px-6">
+        <div className="container relative mx-auto px-4">
           <p className="font-semibold uppercase tracking-[0.25em] text-cyan-300">Notre raison d&apos;être</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
             Mission et vision de ABS — African Business School
@@ -86,7 +86,7 @@ export default function MissionPage() {
       </section>
 
       {/* Vision (V3 §4.2 — texte officiel) */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="mx-auto max-w-3xl text-center">
           <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Notre vision</p>
           <blockquote className="mt-5 border-l-4 border-cyan-400 pl-6 text-left text-2xl font-semibold leading-9 text-slate-900 md:text-3xl md:leading-10">
@@ -103,7 +103,7 @@ export default function MissionPage() {
 
       {/* Mission (V3 §4.3 — texte officiel) */}
       <section className="bg-slate-50 py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-4">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Notre mission</p>
             <h2 className="mt-3 text-3xl font-bold text-slate-900">Cinq axes, une même ambition</h2>
@@ -130,7 +130,7 @@ export default function MissionPage() {
       </section>
 
       {/* Excellence académique ↔ pratique professionnelle (CM1 §2) */}
-      <section className="container mx-auto px-6 py-16">
+      <section className="container mx-auto px-4 py-16">
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Concrètement</p>
@@ -199,7 +199,7 @@ export default function MissionPage() {
 
       {/* CTA */}
       <section className="bg-blue-950 py-14 text-white">
-        <div className="container mx-auto px-6 text-center">
+        <div className="container mx-auto px-4 text-center">
           <Users className="mx-auto size-10 text-cyan-300" aria-hidden="true" />
           <h2 className="mt-4 text-3xl font-bold">Prêt à écrire votre propre chapitre ?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-blue-100">

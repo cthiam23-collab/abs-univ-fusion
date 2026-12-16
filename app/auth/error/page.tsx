@@ -19,7 +19,7 @@ export default function AuthError({
   }, [error])
 
   return (
-    <div className="container flex flex-col items-center justify-center min-h-screen py-12">
+    <div className="container mx-auto px-4 flex flex-col items-center justify-center min-h-screen py-12">
       <Alert variant="destructive" className="max-w-md">
         <AlertTitle>Authentication Error</AlertTitle>
         <AlertDescription>
