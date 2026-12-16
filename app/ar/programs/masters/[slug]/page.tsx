@@ -101,7 +101,7 @@ export default async function MasterProgramPage({
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/80 to-blue-950/40" />
-        <div className="relative container h-full flex flex-col justify-end pb-10">
+        <div className="relative container mx-auto px-4 h-full flex flex-col justify-end pb-10">
           <div className="flex items-center gap-2 text-cyan-300 text-sm mb-3">
             <Link href="/ar/programs/masters" className="hover:underline underline-offset-4">
               الماسترات
@@ -121,7 +121,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* بطاقات المعلومات */}
-      <section className="container -mt-6 relative z-10">
+      <section className="container mx-auto px-4 -mt-6 relative z-10">
         <div className="flex flex-wrap gap-3">
           {[
             { icon: Clock3, label: "المدة", value: master.duration },
@@ -143,7 +143,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* التقديم + التبويبات */}
-      <section className="container py-12">
+      <section className="container mx-auto px-4 py-12">
         <div className="grid gap-10 lg:grid-cols-3 mb-10">
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold text-primary mb-4">تقديم الماستر</h2>
@@ -287,7 +287,7 @@ export default async function MasterProgramPage({
 
       {/* شروط الولوج */}
       <section className="bg-slate-50 border-y">
-        <div className="container py-10">
+        <div className="container mx-auto px-4 py-10">
           <h2 className="text-2xl font-bold text-primary mb-6">شروط الولوج</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {prerequisites.map((prereq) => (
@@ -306,7 +306,7 @@ export default async function MasterProgramPage({
 
       {/* شريط الدعوة إلى الترشح */}
       <section className="bg-blue-900">
-        <div className="container py-12">
+        <div className="container mx-auto px-4 py-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
@@ -346,7 +346,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* التنقل السابق / الموالي */}
-      <nav aria-label="التنقل بين الماسترات" className="container py-10">
+      <nav aria-label="التنقل بين الماسترات" className="container mx-auto px-4 py-10">
         <div className="grid gap-4 sm:grid-cols-2">
           <Link
             href={`/ar/programs/masters/${prev.slug}`}

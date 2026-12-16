@@ -112,7 +112,7 @@ export default async function MasterProgramPage({
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-blue-950 via-blue-950/80 to-blue-950/40" />
-        <div className="relative container h-full flex flex-col justify-end pb-10">
+        <div className="relative container mx-auto px-4 h-full flex flex-col justify-end pb-10">
           <div className="flex items-center gap-2 text-cyan-300 text-sm mb-3">
             <Link href="/de/programs/masters" className="hover:underline underline-offset-4">
               Masterstudiengänge
@@ -132,7 +132,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* Informations-Chips */}
-      <section className="container -mt-6 relative z-10">
+      <section className="container mx-auto px-4 -mt-6 relative z-10">
         <div className="flex flex-wrap gap-3">
           {[
             { icon: Clock3, label: "Dauer", value: master.duration },
@@ -154,7 +154,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* Präsentation + Tabs */}
-      <section className="container py-12">
+      <section className="container mx-auto px-4 py-12">
         <div className="grid gap-10 lg:grid-cols-3 mb-10">
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold text-primary mb-4">Präsentation des Masterstudiengangs</h2>
@@ -299,7 +299,7 @@ export default async function MasterProgramPage({
 
       {/* Voraussetzungen */}
       <section className="bg-slate-50 border-y">
-        <div className="container py-10">
+        <div className="container mx-auto px-4 py-10">
           <h2 className="text-2xl font-bold text-primary mb-6">Zugangsvoraussetzungen</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {prerequisites.map((prereq) => (
@@ -319,7 +319,7 @@ export default async function MasterProgramPage({
 
       {/* Handlungsaufforderung */}
       <section className="bg-blue-900">
-        <div className="container py-12">
+        <div className="container mx-auto px-4 py-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">
@@ -360,7 +360,7 @@ export default async function MasterProgramPage({
       </section>
 
       {/* Navigation vorher / nachher */}
-      <nav aria-label="Navigation zwischen den Masterstudiengängen" className="container py-10">
+      <nav aria-label="Navigation zwischen den Masterstudiengängen" className="container mx-auto px-4 py-10">
         <div className="grid gap-4 sm:grid-cols-2">
           <Link
             href={`/de/programs/masters/${prev.slug}`}

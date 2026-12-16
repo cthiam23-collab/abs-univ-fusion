@@ -53,7 +53,7 @@ const organismes = [
 
 export default function ProjectManagementCertificationsPage() {
   return (
-    <div className="container py-12 max-w-4xl">
+    <div className="container mx-auto px-4 py-12 max-w-4xl">
       <Badge variant="outline" className="mb-4">
         <ClipboardList className="size-4 mr-1" /> Master en Gestion de Projets
       </Badge>

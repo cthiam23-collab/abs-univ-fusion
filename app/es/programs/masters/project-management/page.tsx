@@ -41,7 +41,7 @@ const infos = [
 
 export default function ProjectManagementPage() {
   return (
-    <div className="container py-12">
+    <div className="container mx-auto px-4 py-12">
       <div className="max-w-3xl mb-10">
         <Badge variant="outline" className="mb-4">
           <ClipboardList className="size-4 mr-1" /> Máster — eje de formación
