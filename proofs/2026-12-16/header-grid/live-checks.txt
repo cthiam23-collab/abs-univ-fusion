@@ -1,0 +1,24 @@
+Live check on https://www.abs-univ.com after deploy uwgjbsyx1ogxo1xv4xpmfzf3 (commit f55a13e), 2026-12-16 06:24:29Z
+
+Header container class on live HTML: 'container mx-auto flex h-16 items-center gap-2 px-4 sm:gap-4 xl:gap-2' (home, /programs/sap, /programs/masters/mba, /en all HTTP 200).
+Widths requested: 1024, 1280, 1440, 1920. clientWidth is 1009 / 1265 / 1425 / 1905 because the vertical scrollbar takes 15px.
+
+== Header vs page container (headless Chromium via CDP) ==
+/              @1024: scrollWidth=1009 headerHeight=65 navVisible=False navWrapped=0 | header container [0..1009] w=1009 pl=16 logoLeft=16 rightActionsRight=993 contentEdges=[16, 993] | page container [0..1009] w=1009 pageContentEdges=[32, 977] | sameBox=True sameContentEdges=False | fitOK=True
+/              @1280: scrollWidth=1265 headerHeight=65 navVisible=True navWrapped=0 | header container [0..1265] w=1265 pl=16 logoLeft=16 rightActionsRight=1249 contentEdges=[16, 1249] | page container [0..1265] w=1265 pageContentEdges=[32, 1233] | sameBox=True sameContentEdges=False | fitOK=True
+/              @1440: scrollWidth=1425 headerHeight=65 navVisible=True navWrapped=0 | header container [73..1353] w=1280 pl=16 logoLeft=89 rightActionsRight=1337 contentEdges=[89, 1337] | page container [73..1353] w=1280 pageContentEdges=[105, 1321] | sameBox=True sameContentEdges=False | fitOK=True
+/              @1920: scrollWidth=1905 headerHeight=65 navVisible=True navWrapped=0 | header container [185..1721] w=1536 pl=16 logoLeft=201 rightActionsRight=1705 contentEdges=[201, 1705] | page container [185..1721] w=1536 pageContentEdges=[217, 1689] | sameBox=True sameContentEdges=False | fitOK=True
+/programs/sap  @1024: scrollWidth=1009 headerHeight=65 navVisible=False navWrapped=0 | header container [0..1009] w=1009 pl=16 logoLeft=16 rightActionsRight=993 contentEdges=[16, 993] | page container [0..1009] w=1009 pageContentEdges=[16, 993] | sameBox=True sameContentEdges=True | fitOK=True
+/programs/sap  @1280: scrollWidth=1265 headerHeight=65 navVisible=True navWrapped=0 | header container [0..1265] w=1265 pl=16 logoLeft=16 rightActionsRight=1249 contentEdges=[16, 1249] | page container [0..1265] w=1265 pageContentEdges=[16, 1249] | sameBox=True sameContentEdges=True | fitOK=True
+/programs/sap  @1440: scrollWidth=1425 headerHeight=65 navVisible=True navWrapped=0 | header container [73..1353] w=1280 pl=16 logoLeft=89 rightActionsRight=1337 contentEdges=[89, 1337] | page container [73..1353] w=1280 pageContentEdges=[89, 1337] | sameBox=True sameContentEdges=True | fitOK=True
+/programs/sap  @1920: scrollWidth=1905 headerHeight=65 navVisible=True navWrapped=0 | header container [185..1721] w=1536 pl=16 logoLeft=201 rightActionsRight=1705 contentEdges=[201, 1705] | page container [185..1721] w=1536 pageContentEdges=[201, 1705] | sameBox=True sameContentEdges=True | fitOK=True
+all rows fit, height unchanged (65px incl. 1px border), no wrapping: True (8 rows)
+
+Notes:
+- /programs/sap: header content edges equal page content edges at all four widths (16..993, 16..1249, 89..1337, 201..1705).
+- / (home): header container box equals the home container box at all four widths. Home sections use px-6 lg:px-8 (32px padding), so home text starts 16px inside the header edge (32..977, 32..1233, 105..1321, 217..1689). Home padding was not changed.
+- Footer container already had mx-auto (class: 'container mx-auto px-6 py-14 lg:px-8 lg:py-20'); it is centred in the same box with px-6 lg:px-8 (padding 32px; content starts at 32px at 1024/1280, 105px at 1440 and 217px at 1920). Footer was not changed.
+
+== Local checks before push ==
+pnpm typecheck exit 0; pnpm build exit 0 (i18n coverage OK, sitemap OK 127 URLs).
+Local CDP at 1024/1280/1440/1920 on / and /programs/sap matched the live numbers; 390px also checked: scrollWidth 375 = clientWidth, header height 65, no overflow.
