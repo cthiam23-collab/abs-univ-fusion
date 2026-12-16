@@ -1,0 +1,85 @@
+Live check on https://www.abs-univ.com after deploy 6bdcawnnyqlftvy9c9fipypc (commit 8a2ab64), 2026-12-16 06:06:50Z
+
+== Header fit (headless Chrome 1440/1280/1024 via CDP; scrollW = document scrollWidth) ==
+/                        @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[546,1008] headerScrollW=1024/1024 OK
+/                        @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1280/1280 OK
+/                        @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1440/1440 OK
+/                        @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1536/1536 OK
+/                        @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1920/1920 OK
+/programs/sap            @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[546,1008] headerScrollW=1024/1024 OK
+/programs/sap            @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1280/1280 OK
+/programs/sap            @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1440/1440 OK
+/programs/sap            @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1536/1536 OK
+/programs/sap            @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1920/1920 OK
+/programs/masters/mba    @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[546,1008] headerScrollW=1024/1024 OK
+/programs/masters/mba    @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1280/1280 OK
+/programs/masters/mba    @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[956,1264] headerScrollW=1440/1440 OK
+/programs/masters/mba    @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1536/1536 OK
+/programs/masters/mba    @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1212,1520] headerScrollW=1920/1920 OK
+/en                      @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[610,1008] headerScrollW=1024/1024 OK
+/en                      @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[990,1264] headerScrollW=1280/1280 OK
+/en                      @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[990,1264] headerScrollW=1440/1440 OK
+/en                      @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1246,1520] headerScrollW=1536/1536 OK
+/en                      @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1246,1520] headerScrollW=1920/1920 OK
+/en/programs/sap         @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[610,1008] headerScrollW=1024/1024 OK
+/en/programs/sap         @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[990,1264] headerScrollW=1280/1280 OK
+/en/programs/sap         @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[990,1264] headerScrollW=1440/1440 OK
+/en/programs/sap         @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1246,1520] headerScrollW=1536/1536 OK
+/en/programs/sap         @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1246,1520] headerScrollW=1920/1920 OK
+/es                      @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[579,1008] headerScrollW=1024/1024 OK
+/es                      @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[958,1264] headerScrollW=1280/1280 OK
+/es                      @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[958,1264] headerScrollW=1440/1440 OK
+/es                      @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1214,1520] headerScrollW=1536/1536 OK
+/es                      @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1214,1520] headerScrollW=1920/1920 OK
+/de                      @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[582,1008] headerScrollW=1024/1024 OK
+/de                      @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[965,1264] headerScrollW=1280/1280 OK
+/de                      @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[965,1264] headerScrollW=1440/1440 OK
+/de                      @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[1221,1520] headerScrollW=1536/1536 OK
+/de                      @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[1221,1520] headerScrollW=1920/1920 OK
+/ar                      @1024: scrollW=1024/1024 navVisible=False navItems=8 wrapped=0 rightBox=[364,734] headerScrollW=1024/1024 OK
+/ar                      @1280: scrollW=1280/1280 navVisible=True navItems=8 wrapped=0 rightBox=[16,287] headerScrollW=1280/1280 OK
+/ar                      @1440: scrollW=1440/1440 navVisible=True navItems=8 wrapped=0 rightBox=[176,447] headerScrollW=1440/1440 OK
+/ar                      @1536: scrollW=1536/1536 navVisible=True navItems=8 wrapped=0 rightBox=[16,287] headerScrollW=1536/1536 OK
+/ar                      @1920: scrollW=1920/1920 navVisible=True navItems=8 wrapped=0 rightBox=[400,671] headerScrollW=1920/1920 OK
+header rows all OK: True
+Note: on / the single element extending past the viewport is a decorative absolute blob inside the hero (pointer-events-none); document scrollWidth stays equal to the viewport width.
+
+== Language switcher real clicks (mouse events via CDP) ==
+/programs/sap -> Español: before=/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=es dir=ltr cookie=es switcher=ES menuOpen=False frenchPack=True is404=False
+/programs/sap -> Deutsch: before=/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=de dir=ltr cookie=de switcher=DE menuOpen=False frenchPack=True is404=False
+/programs/sap -> العربية: before=/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=ar dir=rtl cookie=ar switcher=AR menuOpen=False frenchPack=True is404=False
+/en/programs/sap -> Español: before=/en/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=es dir=ltr cookie=es switcher=ES menuOpen=False frenchPack=True is404=False
+/en/programs/sap -> Deutsch: before=/en/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=de dir=ltr cookie=de switcher=DE menuOpen=False frenchPack=True is404=False
+/en/programs/sap -> العربية: before=/en/programs/sap after=/programs/sap | pathname=/programs/sap htmlLang=ar dir=rtl cookie=ar switcher=AR menuOpen=False frenchPack=True is404=False
+
+== SAP pages: horizontal overflow check (innerWidth 390 and 1280) ==
+/programs/sap            @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap            @1280: scrollWidth=1280 overflowingElements=0 OK
+/programs/sap/mm         @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap/mm         @1280: scrollWidth=1280 overflowingElements=0 OK
+/programs/sap/sd         @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap/sd         @1280: scrollWidth=1280 overflowingElements=0 OK
+/programs/sap/fi         @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap/fi         @1280: scrollWidth=1280 overflowingElements=0 OK
+/programs/sap/co         @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap/co         @1280: scrollWidth=1280 overflowingElements=0 OK
+/programs/sap/ibp        @390: scrollWidth=390 overflowingElements=0 OK
+/programs/sap/ibp        @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap         @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap         @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap/mm      @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap/mm      @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap/sd      @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap/sd      @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap/fi      @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap/fi      @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap/co      @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap/co      @1280: scrollWidth=1280 overflowingElements=0 OK
+/en/programs/sap/ibp     @390: scrollWidth=390 overflowingElements=0 OK
+/en/programs/sap/ibp     @1280: scrollWidth=1280 overflowingElements=0 OK
+sap checks: problems=0
+
+== Content markers on live (curl) ==
+/academics/programs and /en/academics/programs: HTTP 200, both contain the hero/CTA button class 'bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg'.
+/programs/sap/ibp and /en/programs/sap/ibp: HTTP 200, both contain '[overflow-wrap:anywhere]' on the bibliography URL span.
+HTTP 200 for /, /en, /es, /de, /ar, /programs/sap, /programs/sap/mm|sd|fi|co|ibp, /en/programs/sap, /en/programs/sap/mm|sd|fi|co|ibp, /english-academy, /admissions, /programs/masters/mba.
