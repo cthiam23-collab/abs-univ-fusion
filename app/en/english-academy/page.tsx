@@ -132,7 +132,7 @@ export default function EnglishAcademyPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/contact">Ask a question</Link>
             </Button>
@@ -346,7 +346,7 @@ export default function EnglishAcademyPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/admissions">ABS Admissions</Link>
             </Button>
@@ -354,7 +354,7 @@ export default function EnglishAcademyPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/international">International dimension</Link>
             </Button>

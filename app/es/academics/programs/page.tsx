@@ -218,7 +218,7 @@ export default function AcademicProgramsPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
               <Link href="/admissions">
                 Condiciones de admisión
@@ -421,7 +421,7 @@ export default function AcademicProgramsPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold px-8 py-3 text-lg"
               >
               <Link href="/contact">
                 Contactarnos

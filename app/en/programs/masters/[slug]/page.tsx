@@ -348,7 +348,7 @@ export default async function MasterProgramPage({
               <Button asChild
                   size="lg"
                   variant="outline"
-                  className="border-cyan-400 text-cyan-100 hover:bg-cyan-950 hover:text-white w-full sm:w-auto"
+                  className="bg-transparent border-cyan-400 text-cyan-100 hover:bg-cyan-950 hover:text-white w-full sm:w-auto"
                 >
                 <Link href="/en/contact">
                   Request information

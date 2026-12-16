@@ -502,7 +502,7 @@ export default function AdmissionsPage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
                 <Link href="/apply">Presentar una candidatura</Link>
               </Button>
@@ -510,7 +510,7 @@ export default function AdmissionsPage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
                 <Link href="/contact">Contactarnos</Link>
               </Button>

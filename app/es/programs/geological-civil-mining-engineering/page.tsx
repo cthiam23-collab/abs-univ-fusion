@@ -558,7 +558,7 @@ export default function GeologicalCivilMiningEngineeringPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
                 <Phone className="mr-2 h-4 w-4" /> Contactar a ABS por WhatsApp
               </Button>
@@ -566,7 +566,7 @@ export default function GeologicalCivilMiningEngineeringPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
               <Link href="/apply">
                 Postularse

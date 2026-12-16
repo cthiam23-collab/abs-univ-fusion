@@ -211,7 +211,7 @@ export default function ResearchPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
               <Link href="/research/collaborate">
                 Collaborate with us
@@ -454,7 +454,7 @@ export default function ResearchPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
               <Link href="/contact">
                 Contact the General Management

@@ -40,6 +40,7 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const languageMenuRef = React.useRef<HTMLDetailsElement>(null)
 
   // Préfixe les liens par la locale lorsque la page existe dans l'arbre traduit.
   const L = React.useCallback((href: string) => localizedPath(language, href), [language])
@@ -47,6 +48,8 @@ export function SiteHeader() {
   // Changement de langue : met à jour le chrome ET navigue vers la version
   // traduite de la page courante lorsqu'elle existe.
   const switchLanguage = (lang: "fr" | "en" | "es" | "de" | "ar") => {
+    // Le menu natif <details> reste ouvert après le choix : on le referme.
+    if (languageMenuRef.current) languageMenuRef.current.open = false
     setLanguage(lang)
     const basePath = pathname.replace(/^\/(en|es|de|ar)(\/|$)/, "/")
     const target = localizedPath(lang, basePath)
@@ -60,7 +63,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white/95 shadow-sm backdrop-blur">
-      <div className="container flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-4">
+      <div className="container flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-4 xl:gap-2">
         <Logo size="sm" className="shrink-0" />
 
         {/* Navigation desktop — menus déroulants en CSS pur (fonctionnent sans JS) */}
@@ -172,9 +175,9 @@ export function SiteHeader() {
         </details>
 
         {/* Actions à droite — sélecteur de langue en <details> natif */}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 xl:gap-1.5">
           <SiteSearch />
-          <details className="group relative">
+          <details ref={languageMenuRef} className="group relative">
             <summary className="flex h-9 cursor-pointer list-none items-center gap-1 rounded-md px-3 text-sm font-medium hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
               {/* Pas de drapeau ici : Windows ne rend pas les indicateurs régionaux et
                   dessine « DE » à la place, ce qui affichait « DE DE » à côté du code.
@@ -222,7 +225,7 @@ function NavItem({ label, href }: { label: string; href: string }) {
     <li>
       <Link
         href={href}
-        className="rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-blue-700"
+        className="rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 hover:text-blue-700 xl:px-2"
       >
         {label}
       </Link>
@@ -247,7 +250,7 @@ function DropdownNavItem({
     <li className="group relative">
       <button
         type="button"
-        className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors group-hover:bg-slate-100 group-hover:text-blue-700"
+        className="flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium text-slate-800 transition-colors group-hover:bg-slate-100 group-hover:text-blue-700 xl:px-2"
       >
         {label}
         <ChevronDown className="size-4 transition-transform group-hover:rotate-180" />

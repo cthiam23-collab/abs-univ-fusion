@@ -188,7 +188,7 @@ export default function FacultyStaffPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/about">À propos d&apos;ABS</Link>
             </Button>
@@ -361,7 +361,7 @@ export default function FacultyStaffPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/academics/programs">Nos formations</Link>
             </Button>

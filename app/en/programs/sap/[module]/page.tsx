@@ -219,7 +219,7 @@ export default async function SapModulePageEn({
               {module.biblio.map(([source, title, url]) => (
                 <li key={url + title} className="flex items-start gap-2">
                   <ExternalLink className="mt-0.5 size-4 shrink-0 text-cyan-600" />
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <a
                       href={url}
                       target="_blank"
@@ -228,7 +228,9 @@ export default async function SapModulePageEn({
                     >
                       {title}
                     </a>
-                    <span className="block text-muted-foreground">{source} — {url}</span>
+                    <span className="block text-muted-foreground [overflow-wrap:anywhere]">
+                      {source} — {url}
+                    </span>
                   </span>
                 </li>
               ))}

@@ -153,11 +153,11 @@ export function SiteSearch() {
         aria-label={`${t("nav.search")} Ctrl K`}
         aria-keyshortcuts="Control+K"
         title={t("nav.search")}
-        className="flex h-9 items-center gap-2 rounded-md border border-slate-200 px-2 text-sm font-medium text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 sm:px-3"
+        className="flex h-9 items-center gap-2 rounded-md border border-slate-200 px-2 text-sm font-medium text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 sm:px-3 xl:px-2"
       >
         <Search aria-hidden className="size-4" />
-        <span className="hidden md:inline">{t("nav.search")}</span>{" "}
-        <kbd aria-hidden className="hidden shrink-0 items-center whitespace-nowrap rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 lg:inline-flex">
+        <span className="hidden md:inline xl:hidden">{t("nav.search")}</span>{" "}
+        <kbd aria-hidden className="hidden shrink-0 items-center whitespace-nowrap rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 lg:inline-flex xl:hidden">
           Ctrl K
         </kbd>
       </button>

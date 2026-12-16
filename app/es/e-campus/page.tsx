@@ -70,7 +70,7 @@ export default function ECampusPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/e-campus/lms">Descubrir la plataforma LMS</Link>
             </Button>
@@ -395,7 +395,7 @@ export default function ECampusPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/admissions">Unirse a ABS</Link>
             </Button>

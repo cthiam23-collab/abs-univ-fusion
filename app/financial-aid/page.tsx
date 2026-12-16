@@ -329,7 +329,7 @@ export default function FinancialAidPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/admissions">Découvrir les admissions</Link>
             </Button>
@@ -337,7 +337,7 @@ export default function FinancialAidPage() {
               asChild
               size="lg"
               variant="outline"
-              className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+              className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
             >
               <Link href="/contact">Nous contacter</Link>
             </Button>

@@ -541,7 +541,7 @@ export default function JournalismCommunicationPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
                 <Phone className="mr-2 h-4 w-4" /> Contacter ABS sur WhatsApp
               </Button>
@@ -549,7 +549,7 @@ export default function JournalismCommunicationPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
               <Link href="/apply">
                 Candidater

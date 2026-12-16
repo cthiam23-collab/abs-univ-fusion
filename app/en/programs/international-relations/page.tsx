@@ -546,7 +546,7 @@ export default function InternationalRelationsPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
                 <Phone className="mr-2 h-4 w-4" /> Contact ABS on WhatsApp
               </Button>
@@ -554,7 +554,7 @@ export default function InternationalRelationsPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
+                className="bg-transparent border-white text-white hover:bg-white hover:text-blue-900 font-semibold"
               >
               <Link href="/apply">
                 Apply now

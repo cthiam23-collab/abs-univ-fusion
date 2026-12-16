@@ -59,7 +59,7 @@ export default function ResearchPublicationsPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
               <Link href="/research/centers">
                 Découvrir nos centres
@@ -219,7 +219,7 @@ export default function ResearchPublicationsPage() {
             <Button asChild
                 size="lg"
                 variant="outline"
-                className="border-white font-semibold text-white hover:bg-white hover:text-blue-900"
+                className="bg-transparent border-white font-semibold text-white hover:bg-white hover:text-blue-900"
               >
               <Link href="/apply">
                 Candidater à un master
