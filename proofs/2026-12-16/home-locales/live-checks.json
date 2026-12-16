@@ -1,0 +1,453 @@
+{
+  "measuredAt": "2026-12-16T07:37:19.677Z",
+  "base": "https://www.abs-univ.com",
+  "rows": [
+    {
+      "locale": "fr",
+      "path": "/",
+      "width": 1024,
+      "lang": "fr",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 9,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1009/1009",
+      "screenshot": "fr-1024.png",
+      "screenshotHeight": 8133
+    },
+    {
+      "locale": "fr",
+      "path": "/",
+      "width": 1280,
+      "lang": "fr",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 9,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1265/1265",
+      "screenshot": "fr-1280.png",
+      "screenshotHeight": 7488
+    },
+    {
+      "locale": "fr",
+      "path": "/",
+      "width": 1440,
+      "lang": "fr",
+      "dir": "ltr",
+      "headerLeft": 88.5,
+      "footerLeft": 88.5,
+      "pageCount": 9,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1425/1425",
+      "screenshot": "fr-1440.png",
+      "screenshotHeight": 7488
+    },
+    {
+      "locale": "fr",
+      "path": "/",
+      "width": 1920,
+      "lang": "fr",
+      "dir": "ltr",
+      "headerLeft": 200.5,
+      "footerLeft": 200.5,
+      "pageCount": 9,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1905/1905",
+      "screenshot": "fr-1920.png",
+      "screenshotHeight": 7259
+    },
+    {
+      "locale": "en",
+      "path": "/en",
+      "width": 1024,
+      "lang": "en",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1009/1009",
+      "screenshot": "en-1024.png",
+      "screenshotHeight": 5807
+    },
+    {
+      "locale": "en",
+      "path": "/en",
+      "width": 1280,
+      "lang": "en",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1265/1265",
+      "screenshot": "en-1280.png",
+      "screenshotHeight": 5579
+    },
+    {
+      "locale": "en",
+      "path": "/en",
+      "width": 1440,
+      "lang": "en",
+      "dir": "ltr",
+      "headerLeft": 88.5,
+      "footerLeft": 88.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1425/1425",
+      "screenshot": "en-1440.png",
+      "screenshotHeight": 5555
+    },
+    {
+      "locale": "en",
+      "path": "/en",
+      "width": 1920,
+      "lang": "en",
+      "dir": "ltr",
+      "headerLeft": 200.5,
+      "footerLeft": 200.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1905/1905",
+      "screenshot": "en-1920.png",
+      "screenshotHeight": 5371
+    },
+    {
+      "locale": "es",
+      "path": "/es",
+      "width": 1024,
+      "lang": "es",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1009/1009",
+      "screenshot": "es-1024.png",
+      "screenshotHeight": 6115
+    },
+    {
+      "locale": "es",
+      "path": "/es",
+      "width": 1280,
+      "lang": "es",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1265/1265",
+      "screenshot": "es-1280.png",
+      "screenshotHeight": 5643
+    },
+    {
+      "locale": "es",
+      "path": "/es",
+      "width": 1440,
+      "lang": "es",
+      "dir": "ltr",
+      "headerLeft": 88.5,
+      "footerLeft": 88.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1425/1425",
+      "screenshot": "es-1440.png",
+      "screenshotHeight": 5643
+    },
+    {
+      "locale": "es",
+      "path": "/es",
+      "width": 1920,
+      "lang": "es",
+      "dir": "ltr",
+      "headerLeft": 200.5,
+      "footerLeft": 200.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1905/1905",
+      "screenshot": "es-1920.png",
+      "screenshotHeight": 5495
+    },
+    {
+      "locale": "de",
+      "path": "/de",
+      "width": 1024,
+      "lang": "de",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1009/1009",
+      "screenshot": "de-1024.png",
+      "screenshotHeight": 6275
+    },
+    {
+      "locale": "de",
+      "path": "/de",
+      "width": 1280,
+      "lang": "de",
+      "dir": "ltr",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1265/1265",
+      "screenshot": "de-1280.png",
+      "screenshotHeight": 5867
+    },
+    {
+      "locale": "de",
+      "path": "/de",
+      "width": 1440,
+      "lang": "de",
+      "dir": "ltr",
+      "headerLeft": 88.5,
+      "footerLeft": 88.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1425/1425",
+      "screenshot": "de-1440.png",
+      "screenshotHeight": 5867
+    },
+    {
+      "locale": "de",
+      "path": "/de",
+      "width": 1920,
+      "lang": "de",
+      "dir": "ltr",
+      "headerLeft": 200.5,
+      "footerLeft": 200.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1905/1905",
+      "screenshot": "de-1920.png",
+      "screenshotHeight": 5715
+    },
+    {
+      "locale": "ar",
+      "path": "/ar",
+      "width": 1024,
+      "lang": "ar",
+      "dir": "rtl",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1009/1009",
+      "screenshot": "ar-1024.png",
+      "screenshotHeight": 5115
+    },
+    {
+      "locale": "ar",
+      "path": "/ar",
+      "width": 1280,
+      "lang": "ar",
+      "dir": "rtl",
+      "headerLeft": 16,
+      "footerLeft": 16,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1265/1265",
+      "screenshot": "ar-1280.png",
+      "screenshotHeight": 4963
+    },
+    {
+      "locale": "ar",
+      "path": "/ar",
+      "width": 1440,
+      "lang": "ar",
+      "dir": "rtl",
+      "headerLeft": 88.5,
+      "footerLeft": 88.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1425/1425",
+      "screenshot": "ar-1440.png",
+      "screenshotHeight": 4963
+    },
+    {
+      "locale": "ar",
+      "path": "/ar",
+      "width": 1920,
+      "lang": "ar",
+      "dir": "rtl",
+      "headerLeft": 200.5,
+      "footerLeft": 200.5,
+      "pageCount": 8,
+      "pagePadding": [
+        16
+      ],
+      "badPage": 0,
+      "badFooter": 0,
+      "oldClasses": [],
+      "overflow": false,
+      "doc": "1905/1905",
+      "screenshot": "ar-1920.png",
+      "screenshotHeight": 4915
+    }
+  ],
+  "htmlChecks": [
+    {
+      "locale": "fr",
+      "path": "/",
+      "status": 200,
+      "containerClasses": 11,
+      "px4Containers": 11,
+      "oldContainers": 0,
+      "oldSamples": []
+    },
+    {
+      "locale": "en",
+      "path": "/en",
+      "status": 200,
+      "containerClasses": 10,
+      "px4Containers": 10,
+      "oldContainers": 0,
+      "oldSamples": []
+    },
+    {
+      "locale": "es",
+      "path": "/es",
+      "status": 200,
+      "containerClasses": 10,
+      "px4Containers": 10,
+      "oldContainers": 0,
+      "oldSamples": []
+    },
+    {
+      "locale": "de",
+      "path": "/de",
+      "status": 200,
+      "containerClasses": 10,
+      "px4Containers": 10,
+      "oldContainers": 0,
+      "oldSamples": []
+    },
+    {
+      "locale": "ar",
+      "path": "/ar",
+      "status": 200,
+      "containerClasses": 10,
+      "px4Containers": 10,
+      "oldContainers": 0,
+      "oldSamples": []
+    }
+  ]
+}

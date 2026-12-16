@@ -1,0 +1,37 @@
+Live checks — home pages, 16px gutter alignment
+Measured at: 2026-12-16T07:37:19.677Z
+Site: https://www.abs-univ.com
+Method: headless Chromium over CDP, 900px-high viewport for geometry, full-page PNG screenshots.
+
+Geometry (header container, page containers and footer container content-box left edge)
+fr / @1024: lang=fr dir=ltr header=16 footer=16 pageContainers=9 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1009/1009 screenshot=fr-1024.png (8133px)
+fr / @1280: lang=fr dir=ltr header=16 footer=16 pageContainers=9 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1265/1265 screenshot=fr-1280.png (7488px)
+fr / @1440: lang=fr dir=ltr header=88.5 footer=88.5 pageContainers=9 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1425/1425 screenshot=fr-1440.png (7488px)
+fr / @1920: lang=fr dir=ltr header=200.5 footer=200.5 pageContainers=9 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1905/1905 screenshot=fr-1920.png (7259px)
+en /en @1024: lang=en dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1009/1009 screenshot=en-1024.png (5807px)
+en /en @1280: lang=en dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1265/1265 screenshot=en-1280.png (5579px)
+en /en @1440: lang=en dir=ltr header=88.5 footer=88.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1425/1425 screenshot=en-1440.png (5555px)
+en /en @1920: lang=en dir=ltr header=200.5 footer=200.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1905/1905 screenshot=en-1920.png (5371px)
+es /es @1024: lang=es dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1009/1009 screenshot=es-1024.png (6115px)
+es /es @1280: lang=es dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1265/1265 screenshot=es-1280.png (5643px)
+es /es @1440: lang=es dir=ltr header=88.5 footer=88.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1425/1425 screenshot=es-1440.png (5643px)
+es /es @1920: lang=es dir=ltr header=200.5 footer=200.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1905/1905 screenshot=es-1920.png (5495px)
+de /de @1024: lang=de dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1009/1009 screenshot=de-1024.png (6275px)
+de /de @1280: lang=de dir=ltr header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1265/1265 screenshot=de-1280.png (5867px)
+de /de @1440: lang=de dir=ltr header=88.5 footer=88.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1425/1425 screenshot=de-1440.png (5867px)
+de /de @1920: lang=de dir=ltr header=200.5 footer=200.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1905/1905 screenshot=de-1920.png (5715px)
+ar /ar @1024: lang=ar dir=rtl header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1009/1009 screenshot=ar-1024.png (5115px)
+ar /ar @1280: lang=ar dir=rtl header=16 footer=16 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1265/1265 screenshot=ar-1280.png (4963px)
+ar /ar @1440: lang=ar dir=rtl header=88.5 footer=88.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1425/1425 screenshot=ar-1440.png (4963px)
+ar /ar @1920: lang=ar dir=rtl header=200.5 footer=200.5 pageContainers=8 padding=[16] badPage=0 badFooter=0 oldClasses=0 overflow=False doc=1905/1905 screenshot=ar-1920.png (4915px)
+
+Live HTML (container class attributes)
+fr /: HTTP 200 containerClasses=11 px4=11 old(px-6/lg:px-8)=0
+en /en: HTTP 200 containerClasses=10 px4=10 old(px-6/lg:px-8)=0
+es /es: HTTP 200 containerClasses=10 px4=10 old(px-6/lg:px-8)=0
+de /de: HTTP 200 containerClasses=10 px4=10 old(px-6/lg:px-8)=0
+ar /ar: HTTP 200 containerClasses=10 px4=10 old(px-6/lg:px-8)=0
+
+Screenshot pixel check: every PNG shows the full-width hero and footer background spanning x=0..width-1.
+
+Result: 20/20 geometry rows pass; 5/5 HTML checks pass; 0 old px-6/lg:px-8 containers on the home pages.
