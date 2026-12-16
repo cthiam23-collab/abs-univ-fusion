@@ -1,0 +1,44 @@
+Live check on https://www.abs-univ.com after deploy eqs6ngk214fulfytylkzl56c (commit a52089c), 2026-12-16 06:16:53Z
+
+== Master pages and reference programme pages, headless Chromium via CDP ==
+Widths requested: 1024, 1280, 1440. clientWidth values are 1009 / 1265 / 1425 because the vertical scrollbar takes 15px.
+Each row lists every .container on the page (outside the footer/header): left..right (width), computed padding-left, content left.
+/programs/masters/mba                                    @1009: scrollWidth=1009 containers=1 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/programs/masters/mba                                    @1265: scrollWidth=1265 containers=1 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/programs/masters/mba                                    @1425: scrollWidth=1425 containers=1 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+/programs/masters/finance-entreprise-ingenierie-financiere @1009: scrollWidth=1009 containers=6 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/programs/masters/finance-entreprise-ingenierie-financiere @1265: scrollWidth=1265 containers=6 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/programs/masters/finance-entreprise-ingenierie-financiere @1425: scrollWidth=1425 containers=6 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+/en/programs/masters/mba                                 @1009: scrollWidth=1009 containers=1 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/en/programs/masters/mba                                 @1265: scrollWidth=1265 containers=1 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/en/programs/masters/mba                                 @1425: scrollWidth=1425 containers=1 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+/programs/masters                                        @1009: scrollWidth=1009 containers=1 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/programs/masters                                        @1265: scrollWidth=1265 containers=1 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/programs/masters                                        @1425: scrollWidth=1425 containers=1 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+/programs/sap                                            @1009: scrollWidth=1009 containers=6 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/programs/sap                                            @1265: scrollWidth=1265 containers=6 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/programs/sap                                            @1425: scrollWidth=1425 containers=6 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+/programs/business-administration                        @1009: scrollWidth=1009 containers=6 OK | 0..1009 (w=1009, pl=16, contentLeft=16)
+/programs/business-administration                        @1265: scrollWidth=1265 containers=6 OK | 0..1265 (w=1265, pl=16, contentLeft=16)
+/programs/business-administration                        @1425: scrollWidth=1425 containers=6 OK | 73..1353 (w=1280, pl=16, contentLeft=89)
+all rows OK: True (18 rows)
+
+Reference geometry for unchanged pages (identical at each width):
+  1024 viewport/client 1009: container 0..1009 (w=1009), padding-left 16, contentLeft 16
+  1280 viewport/client 1265: container 0..1265 (w=1265), padding-left 16, contentLeft 16
+  1440 viewport/client 1425: container 73..1353 (w=1280, centred), padding-left 16, contentLeft 89
+Master pages now report the same geometry as /programs/sap and /programs/business-administration at every width.
+
+== Content markers on live (curl, HTTP 200) ==
+/programs/masters/mba: HTTP 200
+/programs/masters/finance-entreprise-ingenierie-financiere: HTTP 200
+/en/programs/masters/mba: HTTP 200
+/programs/masters: HTTP 200
+/programs/masters/project-management/certifications: HTTP 200
+/programs/sap: HTTP 200
+/programs/business-administration: HTTP 200
+Master pages contain 'container mx-auto px-4' (bare containers replaced); the only remaining container without mx-auto is the site header container, unchanged on SAP and business-administration too.
+
+== Local checks before push ==
+pnpm typecheck exit 0; pnpm build exit 0 (i18n coverage OK, sitemap OK 127 URLs).
+Local CDP measurements at 1024/1280/1440 matched the reference geometry; screenshots opened and read.
