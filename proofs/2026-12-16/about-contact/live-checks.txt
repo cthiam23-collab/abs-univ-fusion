@@ -1,0 +1,18 @@
+Live checks — About and Contact pages, 1440px header alignment
+Measured at: 2026-12-16T09:48:12.516Z
+Site: https://www.abs-univ.com
+Method: headless Chromium over CDP, 1440x900 viewport for geometry, full-height PNG screenshots.
+
+Geometry (header, page and footer container content-box edges)
+fr /about @1440: PASS lang=fr dir=ltr header=88.5 footer=88.5 pageContainers=5 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=fr-about-1440.png (4142px)
+en /en/about @1440: PASS lang=en dir=ltr header=88.5 footer=88.5 pageContainers=5 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=en-about-1440.png (4150px)
+es /es/about @1440: PASS lang=es dir=ltr header=88.5 footer=88.5 pageContainers=5 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=es-about-1440.png (4166px)
+de /de/about @1440: PASS lang=de dir=ltr header=88.5 footer=88.5 pageContainers=5 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=de-about-1440.png (4360px)
+ar /ar/about @1440: PASS lang=ar dir=rtl header=88.5 footer=88.5 pageContainers=5 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=ar-about-1440.png (3422px)
+fr /contact @1440: PASS lang=fr dir=ltr header=88.5 footer=88.5 pageContainers=6 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=fr-contact-1440.png (4597px)
+en /en/contact @1440: PASS lang=en dir=ltr header=88.5 footer=88.5 pageContainers=6 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=en-contact-1440.png (4467px)
+es /es/contact @1440: PASS lang=es dir=ltr header=88.5 footer=88.5 pageContainers=6 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=es-contact-1440.png (4601px)
+de /de/contact @1440: PASS lang=de dir=ltr header=88.5 footer=88.5 pageContainers=6 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=de-contact-1440.png (4577px)
+ar /ar/contact @1440: PASS lang=ar dir=rtl header=88.5 footer=88.5 pageContainers=6 paddingL=[16] paddingR=[16] badPage=0 badFooter=0 oldClasses=0 overflow=false doc=1425/1425 screenshot=ar-contact-1440.png (4335px)
+
+Result: 10/10 rows pass.
