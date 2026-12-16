@@ -87,7 +87,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-slate-800 bg-slate-950 text-white">
-      <div className="container mx-auto px-6 py-14 lg:px-8 lg:py-20">
+      <div className="container mx-auto px-4 py-14 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.85fr_0.95fr_0.85fr_0.9fr]">
           <div className="max-w-sm">
             <Link href={L("/")} className="group inline-flex items-center gap-3" aria-label="ABS — African Business School, accueil">

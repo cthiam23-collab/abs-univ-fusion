@@ -533,7 +533,7 @@ export default function ResearchExplorer() {
         className="pointer-events-none absolute -right-32 bottom-0 size-[26rem] rounded-full bg-blue-200/40 blur-3xl"
       />
 
-      <div className="container relative mx-auto px-6 lg:px-8">
+      <div className="container relative mx-auto px-4">
         <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div>
             <p className="font-semibold uppercase tracking-[0.2em] text-blue-700">Recherche & innovation</p>
